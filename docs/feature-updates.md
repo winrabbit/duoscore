@@ -195,3 +195,8 @@ editor.downloadPDF();
 - **明暗模式开关**：`createEditor` 新增 `themeEnabled`（默认 `true`），新增 `setThemeEnabled()` / `isThemeEnabled()`；关闭时隐藏主题切换按钮、忽略 `setTheme()` 与 localStorage 手动主题，实时跟随系统 `prefers-color-scheme`；重新开启恢复原配置/已存主题。
 - **多国语言开关**：新增 `languageEnabled`（默认 `true`）与 `setLanguageEnabled()` / `isLanguageEnabled()`；关闭时隐藏语言切换按钮、忽略 `setLanguage()` 与 localStorage 手动语言，实时跟随浏览器/系统语言（监听 `languagechange`）；重新开启恢复原配置/已存语言。
 - **封装同步**：`<duoscore-editor>` 新增 `theme-enabled` / `language-enabled` 属性及同名方法，`@duoscore/react` 新增 `themeEnabled` / `languageEnabled` props 与 ref 方法；中英文 API / 集成 / AI Agent 文档同步更新。
+
+## 18. 落地页版本号与特性同步
+
+- **版本号自动同步**：落地页头部版本徽标改为构建时读取 `@duoscore/editor` 的 `package.json` 版本号（当前 `v0.2.0`），后续发版无需手动修改，避免与 npm 发布版本不一致。
+- **全部特性上落地页**：特性卡片扩展为 12 张，覆盖双谱视图与印刷谱版式、键盘编辑与多选复制粘贴、音频时钟播放、外部音频/乐器同步与自动滚动、JSON/MusicXML/MIDI 导入与 JSON/MusicXML/MIDI/SVG/PNG/PDF 导出、倚音音级编辑、水印、只读模式、Web Component/React/API 开关、中英双语与明暗主题 API 开关及 MITNC-1.0 协议；首屏文案、Demo 说明与包描述同步更新。

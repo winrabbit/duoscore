@@ -1,11 +1,18 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const fromLanding = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
+const editorPackage = JSON.parse(readFileSync(fromLanding('../../packages/editor/package.json'), 'utf8')) as {
+  version: string;
+};
 
 export default defineConfig({
   plugins: [react()],
+  define: {
+    __DUOSCORE_VERSION__: JSON.stringify(editorPackage.version),
+  },
   resolve: {
     alias: {
       '@duoscore/core': fromLanding('../../packages/core/src/index.ts'),

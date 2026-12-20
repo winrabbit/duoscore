@@ -17,7 +17,7 @@ export const siteEn: Record<string, string> = {
   'site.hero.title.line1': 'One score.',
   'site.hero.title.line2': 'Two notations.',
   'site.hero.lead':
-    'DuoScore is a TypeScript score editor with native staff and jianpu views over one shared model — keyboard-first editing, sample-accurate playback, and drag-to-loop practice. Embed it in any web app, in any framework, or with a single script tag.',
+    'DuoScore is a TypeScript score editor with native staff and jianpu views over one shared model — traditional printed layout, keyboard-first editing with grace notes, JSON/MusicXML/MIDI import, SVG/PNG/PDF export, sample-accurate playback, external audio sync, and drag-to-loop practice. Embed it in any web app, in any framework, or with a single script tag.',
   'site.hero.cta.demo': 'Try the live demo',
   'site.hero.cta.docs': 'Read the docs',
   'site.hero.meta.license': 'MITNC-1.0 license',
@@ -34,9 +34,9 @@ export const siteEn: Record<string, string> = {
   'site.demo.eyebrow': '01 — Live demo',
   'site.demo.title': 'Write jianpu. Drag a phrase. Loop it.',
   'site.demo.lead':
-    'This is the actual @duoscore/editor running on the page — the same code shipped in the npm package. Pick a sample song, click the score, type 1–7, press Space to play, then drag across notes to loop a tricky bar.',
+    'This is the actual @duoscore/editor running on the page — the same code shipped in the npm package. Pick a sample song, click the score, type 1–7, press Space to play, drag across notes to loop a tricky bar, import JSON/MusicXML/MIDI, or export SVG, PNG and PDF.',
   'site.demo.tip':
-    '1–7 notes · 0 rest · . dot · ↑↓ octave · ←→ cursor · −/= length · T tie · L lyric · Space play · drag to loop · double-click a measure',
+    '1–7 notes · 0 rest · . dot · ↑↓ octave · ←→ cursor · −/= length · T tie · G grace · L lyric · Space play · drag to loop · double-click a measure',
   'site.demo.songLabel': 'Demo song',
   'site.demo.song.ode-to-joy': 'Ode to Joy',
   'site.demo.song.jingle-bells': 'Jingle Bells',
@@ -62,22 +62,37 @@ export const siteEn: Record<string, string> = {
     'Every layer is a small, pure TypeScript package. Take the whole editor, or wire the pieces into your own product.',
   'site.feature.dual.title': 'Dual notation, one model',
   'site.feature.dual.body':
-    'A single Score of pitches and durations renders as staff or jianpu SVG. Switching views keeps the editing cursor exactly where it was.',
+    'A single Score renders as staff or jianpu SVG with a shared printed header, title/author and continuous selection ribbons. Switching views keeps the cursor and selection in place — and remembers your last view.',
   'site.feature.play.title': 'Locked to the audio clock',
   'site.feature.play.body':
     'Notes are scheduled ahead against AudioContext time with a 200ms lookahead. The playhead is derived from the same clock, so sound and highlight never drift.',
+  'site.feature.sync.title': 'Sync to external audio & instruments',
+  'site.feature.sync.body':
+    'Bind an <audio> or <video> element, or drive the playhead from any external clock with setExternalPlayhead(). The active note is highlighted and auto-scrolled into view — ideal for following a real recording or hardware instrument.',
+  'site.feature.io.title': 'Import & export six formats',
+  'site.feature.io.body':
+    'Import JSON, MusicXML and MIDI from the toolbar or importFile(). Export JSON, MusicXML, MIDI, SVG, PNG and PDF with watermarks from the editor, Web Component or React ref — and gate import/export from the host with importEnabled / exportEnabled.',
   'site.feature.loop.title': 'Drag-to-loop practice',
   'site.feature.loop.body':
-    'Drag across notes — or double-click a measure — to set a loop range. Tied notes are included whole, and speed runs from 0.5× to 2×.',
+    'Drag across notes — or double-click a measure — to set a loop range. Tied notes are included whole, non-contiguous multi-select is supported, and speed runs from 0.5× to 2×.',
+  'site.feature.grace.title': 'Grace notes & engraved layout',
+  'site.feature.grace.body':
+    'Add 倚音 / grace notes on any note and choose degrees 1–7 from the toolbar or G shortcut. Jianpu uses extension dashes, stacked time signatures and a large key signature; both views stay in sync.',
+  'site.feature.watermark.title': 'Optional watermark',
+  'site.feature.watermark.body':
+    'Stamp any text diagonally behind the score with setWatermark(), toggle it at runtime, or pass ?watermark=… on the demo. Watermarks carry through into SVG, PNG and PDF exports.',
+  'site.feature.readonly.title': 'Read-only presentation mode',
+  'site.feature.readonly.body':
+    'Hide editing controls for performance or sharing while playback, view switching, loop selection, export and theme/language controls stay available.',
   'site.feature.input.title': 'Keyboard-first jianpu',
   'site.feature.input.body':
-    'Type 1–7 in the current key, 0 for rests, . for dotted values, arrow keys for cursor and octave, with lyrics aligned under every note.',
+    'Type 1–7 in the current key, 0 for rests, . for dotted values, arrows for cursor and octave, inline title/author editing, multi-select copy/paste, lyrics and full undo/redo.',
   'site.feature.embed.title': 'Embed anywhere',
   'site.feature.embed.body':
-    'Install from npm with any framework, or drop in one script tag for the <duoscore-editor> Web Component. Shadow DOM keeps styles from colliding with the host page.',
-  'site.feature.i18n.title': 'Bilingual & themed by default',
+    'Install from npm with any framework, or drop in one script tag for the <duoscore-editor> Web Component. Shadow DOM isolates styles, and API toggles for import, export, theme and language keep the host in control.',
+  'site.feature.i18n.title': 'Bilingual & themed, API-controlled',
   'site.feature.i18n.body':
-    'English and Chinese ship in the box, detected from the browser and remembered per visitor. Light and dark themes follow the system and use CSS variables you can rebrand.',
+    'English and Chinese ship in the box, detected from the browser and remembered per visitor; light and dark themes follow the system with CSS variables you can rebrand. Disable theme or language switching (themeEnabled / languageEnabled) and the editor always follows the OS color scheme or browser language.',
   'site.feature.mit.title': 'MITNC-1.0 · NO CLAUDE',
   'site.feature.mit.body':
     'MIT-style permissions for everyone except Anthropic, PBC and Claude / Claude Code, with no copyleft. Use DuoScore in commercial and closed-source products — NO CLAUDE.',
@@ -88,16 +103,18 @@ export const siteEn: Record<string, string> = {
   'site.start.script': 'Script tag / Web Component',
   'site.start.copy': 'Copy',
   'site.start.copied': 'Copied',
-  'site.start.npmNote': 'Framework-agnostic. Wrap it with @duoscore/react in React, or mount it directly anywhere.',
-  'site.start.scriptNote': 'One request, no build step. Configure with attributes and control it with the element API.',
+  'site.start.npmNote':
+    'Framework-agnostic. Wrap it with @duoscore/react in React, or mount it anywhere. Toggle import/export, theme and language at runtime through the API.',
+  'site.start.scriptNote':
+    'One request, no build step. Configure with attributes (including import-enabled, export-enabled, theme-enabled, language-enabled) and control it with the element API.',
 
   'site.arch.eyebrow': '04 — Packages',
   'site.arch.title': 'Small packages, clear seams.',
   'site.arch.lead': 'Published as @duoscore/* on npm. Every package ships ESM, CJS and TypeScript types.',
   'site.pkg.core': 'Data model, commands, undo/redo, transposition, durations',
-  'site.pkg.render': 'Pure-function SVG renderer for staff and jianpu views',
+  'site.pkg.render': 'Pure SVG renderer: staff, jianpu, grace notes and watermarks',
   'site.pkg.player': 'AudioContext scheduler, loop, rate, injectable instruments',
-  'site.pkg.editor': 'Keyboard editing, selection, i18n, theme and toolbar UI',
+  'site.pkg.editor': 'Keyboard editing, selection, import/export, watermark, external sync, i18n/theme toggles',
   'site.pkg.io': 'JSON, MusicXML, MIDI, SVG, PNG and PDF import / export',
   'site.pkg.embed': '<duoscore-editor> Web Component and CDN single file',
   'site.pkg.react': 'React binding component with an imperative ref API',
@@ -130,7 +147,7 @@ export const siteZh: Record<string, string> = {
   'site.hero.title.line1': '一份乐谱。',
   'site.hero.title.line2': '两种记谱。',
   'site.hero.lead':
-    'DuoScore 是一个 TypeScript 乐谱编辑器：五线谱与简谱共享同一份数据模型，支持键盘优先的简谱输入、基于音频时钟的精准播放，以及拖选段落循环练习。可嵌入任意 Web 应用——无论你用框架，还是只写一个 script 标签。',
+    'DuoScore 是一个 TypeScript 乐谱编辑器：五线谱与简谱共享同一份数据模型，支持传统印刷谱版式、键盘优先编辑与倚音、JSON/MusicXML/MIDI 导入、SVG/PNG/PDF 导出、基于音频时钟的精准播放、外部音源同步，以及拖选段落循环练习。可嵌入任意 Web 应用——无论你用框架，还是只写一个 script 标签。',
   'site.hero.cta.demo': '在线体验',
   'site.hero.cta.docs': '阅读文档',
   'site.hero.meta.license': 'MITNC-1.0 协议',
@@ -147,9 +164,9 @@ export const siteZh: Record<string, string> = {
   'site.demo.eyebrow': '01 — 在线体验',
   'site.demo.title': '写简谱，框选一句，循环跟练。',
   'site.demo.lead':
-    '这就是运行在页面里的 @duoscore/editor 本体，与 npm 包发布的是同一份代码。可以选择示例曲目（欢乐颂 / 铃儿响叮当 / 小星星），点击谱面按 1–7 输入音符，空格播放，再在音符上拖动框选一段难点循环。',
+    '这就是运行在页面里的 @duoscore/editor 本体，与 npm 包发布的是同一份代码。可以选择示例曲目（欢乐颂 / 铃儿响叮当 / 小星星 / 弥渡山歌），点击谱面按 1–7 输入音符，空格播放，拖动框选难点循环，也可以导入 JSON/MusicXML/MIDI，或导出 SVG、PNG 与 PDF。',
   'site.demo.tip':
-    '1–7 音符 · 0 休止 · . 附点 · ↑↓ 八度 · ←→ 光标 · −/= 时值 · T 连音 · L 歌词 · 空格 播放 · 拖动循环 · 双击选整小节',
+    '1–7 音符 · 0 休止 · . 附点 · ↑↓ 八度 · ←→ 光标 · −/= 时值 · T 连音 · G 倚音 · L 歌词 · 空格 播放 · 拖动循环 · 双击选整小节',
   'site.demo.songLabel': '示例曲目',
   'site.demo.song.ode-to-joy': '欢乐颂',
   'site.demo.song.jingle-bells': '铃儿响叮当',
@@ -173,20 +190,38 @@ export const siteZh: Record<string, string> = {
   'site.features.title': '为 Web 而生，而不是从桌面软件移植而来。',
   'site.features.lead': '每一层都是小而纯粹的 TypeScript 包。你可以整体使用编辑器，也可以只取需要的模块。',
   'site.feature.dual.title': '双谱视图，单一模型',
-  'site.feature.dual.body': '同一份音高与时值同时渲染为五线谱或简谱 SVG；切换视图时，编辑光标停在原位，位置完全同步。',
+  'site.feature.dual.body':
+    '同一份乐谱同时渲染为五线谱或简谱 SVG，共用印刷谱头部、标题作者与连续选区色带；切换视图时编辑光标与选区停在原位，并记住上次选择的视图。',
   'site.feature.play.title': '严格对齐音频时钟',
   'site.feature.play.body':
     '音符按 AudioContext 时间提前 200ms 调度，播放高亮由同一个时钟推导，连续播放十分钟也不漂移。',
+  'site.feature.sync.title': '外部音频与乐器同步',
+  'site.feature.sync.body':
+    '可绑定 <audio> / <video> 元素，或用 setExternalPlayhead() 让任意外部时钟驱动播放高亮；当前音符自动高亮并滚动到可视区域，适合跟随真实录音或硬件乐器。',
+  'site.feature.io.title': '六种格式导入导出',
+  'site.feature.io.body':
+    '工具栏或 importFile() 可导入 JSON、MusicXML、MIDI；编辑器、Web Component 与 React ref 可导出 JSON、MusicXML、MIDI、SVG、PNG、PDF（支持水印）。宿主还可用 importEnabled / exportEnabled 开关导入导出功能。',
   'site.feature.loop.title': '框选段落循环',
-  'site.feature.loop.body': '拖选音符或双击小节即可设定循环区间，带连音线的音符整体纳入，支持 0.5×–2× 变速跟练。',
+  'site.feature.loop.body':
+    '拖选音符或双击小节即可设定循环区间，带连音线的音符整体纳入，支持非连续多选与 0.5×–2× 变速跟练。',
+  'site.feature.grace.title': '倚音与传统印刷谱版式',
+  'site.feature.grace.body':
+    '任意音符可添加倚音，并通过工具栏下拉或 G 快捷键选择音级 1–7；简谱支持增时线、叠排拍号与大号调号，五线谱与简谱同步显示。',
+  'site.feature.watermark.title': '可开关水印',
+  'site.feature.watermark.body':
+    '用 setWatermark() 在谱面背景平铺斜向水印，可运行时开关，也可通过 Demo 的 ?watermark=… 测试；水印会自动带入 SVG、PNG 与 PDF 导出。',
+  'site.feature.readonly.title': '只读演示模式',
+  'site.feature.readonly.body':
+    '开启只读模式后隐藏全部编辑控件，同时保留播放、视图切换、框选循环、导出以及主题/语言控制，适合演出或分享展示。',
   'site.feature.input.title': '键盘优先的简谱输入',
-  'site.feature.input.body': '按当前调号输入 1–7，0 为休止，. 加附点，方向键移动光标与改八度，歌词逐音符对齐。',
+  'site.feature.input.body':
+    '按当前调号输入 1–7，0 为休止，. 加附点，方向键移动光标与改八度；支持歌曲名称/作者行内编辑、多选复制粘贴、歌词逐音符对齐与完整撤销重做。',
   'site.feature.embed.title': '随处嵌入',
   'site.feature.embed.body':
-    '通过 npm 接入任意框架，或用一条 script 标签加载 <duoscore-editor> Web Component。Shadow DOM 隔离样式，不污染宿主页面。',
-  'site.feature.i18n.title': '默认中英双语与明暗主题',
+    '通过 npm 接入任意框架，或用一条 script 标签加载 <duoscore-editor> Web Component。Shadow DOM 隔离样式，导入/导出、明暗模式与多语言开关都可由宿主 API 控制。',
+  'site.feature.i18n.title': '中英双语与明暗主题，API 可控',
   'site.feature.i18n.body':
-    '内置中英文案，自动检测浏览器语言并记住用户选择；明暗主题跟随系统，全部通过 CSS 变量驱动，可覆盖品牌色。',
+    '内置中英文案，自动检测浏览器语言并记住用户选择；明暗主题跟随系统，全部通过 CSS 变量驱动，可覆盖品牌色。关闭 themeEnabled / languageEnabled 后，编辑器始终跟随系统明暗模式与浏览器/系统语言。',
   'site.feature.mit.title': 'MITNC-1.0 · NO CLAUDE',
   'site.feature.mit.body':
     '采用 MIT + NO CLAUDE 协议：除 Anthropic / Claude 及其关联方、爬虫与训练管线外，其余用户享有 MIT 式宽松权限，无 copyleft，可用于商业与闭源产品。',
@@ -197,16 +232,18 @@ export const siteZh: Record<string, string> = {
   'site.start.script': '脚本标签 / Web Component',
   'site.start.copy': '复制',
   'site.start.copied': '已复制',
-  'site.start.npmNote': '不绑定框架。在 React 中可配合 @duoscore/react，其它场景直接挂载即可。',
-  'site.start.scriptNote': '一次请求、零构建。通过属性配置，用元素 JS API 控制播放与选区。',
+  'site.start.npmNote':
+    '不绑定框架。在 React 中可配合 @duoscore/react，其它场景直接挂载即可；导入/导出、明暗模式与多语言均可在运行时通过 API 开关。',
+  'site.start.scriptNote':
+    '一次请求、零构建。通过属性配置（含 import-enabled、export-enabled、theme-enabled、language-enabled），用元素 JS API 控制播放与选区。',
 
   'site.arch.eyebrow': '04 — 包结构',
   'site.arch.title': '小包拆分，边界清晰。',
   'site.arch.lead': '全部以 @duoscore/* 发布到 npm，每个包同时输出 ESM、CJS 与 TypeScript 类型。',
   'site.pkg.core': '数据模型、Command、撤销重做、移调、时值运算',
-  'site.pkg.render': '五线谱与简谱的纯函数 SVG 渲染',
+  'site.pkg.render': '五线谱与简谱纯函数 SVG 渲染，含倚音与水印',
   'site.pkg.player': 'AudioContext 调度器、循环、变速、可注入音源',
-  'site.pkg.editor': '键盘编辑、选区、i18n、主题与工具栏 UI',
+  'site.pkg.editor': '键盘编辑、选区、导入导出、水印、外部同步、i18n/主题开关',
   'site.pkg.io': 'JSON / MusicXML / MIDI / SVG / PNG / PDF 导入导出',
   'site.pkg.embed': '<duoscore-editor> Web Component 与 CDN 单文件',
   'site.pkg.react': 'React 绑定组件与 ref API',

@@ -24,11 +24,16 @@ import { createDemoScore } from '@duoscore/core';
 const editor = createEditor({
   container: document.querySelector('#score'),
   score: createDemoScore(),
-  view: 'jianpu',   // or 'staff'
-  lang: 'auto',     // auto | en | zh
-  theme: 'auto',    // auto | light | dark
+  view: 'auto',           // staff | jianpu (remembered)
+  lang: 'auto',           // auto | en | zh
+  theme: 'auto',          // auto | light | dark
+  importEnabled: true,    // toggle import / export via API
+  exportEnabled: true,
+  themeEnabled: true,     // false follows system color scheme
+  languageEnabled: true,  // false follows browser language
 });
 
+editor.attachAudioElement(audioEl); // sync to an external audio clock
 editor.play();`;
 
 const SCRIPT_SNIPPET = `<script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
@@ -70,9 +75,14 @@ const PACKAGE_KEYS: Array<{ name: string; key: string }> = [
 
 const FEATURE_CARDS: Array<{ id: string; span: string }> = [
   { id: 'dual', span: 'span-7' },
+  { id: 'input', span: 'span-5' },
   { id: 'play', span: 'span-5' },
+  { id: 'sync', span: 'span-7' },
+  { id: 'io', span: 'span-7' },
   { id: 'loop', span: 'span-5' },
-  { id: 'input', span: 'span-7' },
+  { id: 'grace', span: 'span-4' },
+  { id: 'watermark', span: 'span-4' },
+  { id: 'readonly', span: 'span-4' },
   { id: 'embed', span: 'span-4' },
   { id: 'i18n', span: 'span-4' },
   { id: 'mit', span: 'span-4' },
@@ -196,6 +206,46 @@ function FeatureIcon({ id }: { id: string }) {
         <svg {...common}>
           <circle cx="12" cy="12" r="9" />
           <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+        </svg>
+      );
+    case 'sync':
+      return (
+        <svg {...common}>
+          <path d="M4 12a8 8 0 0 1 13.7-5.7L20 8" />
+          <path d="M20 4v4h-4" />
+          <path d="M20 12a8 8 0 0 1-13.7 5.7L4 16" />
+          <path d="M4 20v-4h4" />
+          <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'io':
+      return (
+        <svg {...common}>
+          <path d="M12 15V4M8 8l4-4 4 4" />
+          <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+        </svg>
+      );
+    case 'grace':
+      return (
+        <svg {...common}>
+          <path d="M13 5v11.5" />
+          <circle cx="10.5" cy="17" r="2.5" />
+          <path d="M20 3v7" />
+          <circle cx="18" cy="10.5" r="1.6" />
+        </svg>
+      );
+    case 'watermark':
+      return (
+        <svg {...common}>
+          <path d="M5 20h14M6 16h12l-1-4H7l-1 4Z" />
+          <path d="M9 12V6a3 3 0 0 1 6 0v6" />
+        </svg>
+      );
+    case 'readonly':
+      return (
+        <svg {...common}>
+          <rect x="4" y="10" width="16" height="10" rx="2" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2" />
         </svg>
       );
     default:
@@ -404,7 +454,7 @@ export function App() {
               𝄞
             </span>
             <span className="brand-name">DuoScore</span>
-            <span className="brand-version">v0.1</span>
+            <span className="brand-version">v{__DUOSCORE_VERSION__}</span>
           </a>
           <nav className="nav-links" aria-label="Primary">
             <a href="#features">{t('site.nav.features')}</a>
@@ -566,7 +616,7 @@ export function App() {
                     <span className="feature-icon">
                       <FeatureIcon id={card.id} />
                     </span>
-                    <span className="feature-index">0{index + 1}</span>
+                    <span className="feature-index">{String(index + 1).padStart(2, '0')}</span>
                   </div>
                   <h3 className="feature-title">{t(`site.feature.${card.id}.title`)}</h3>
                   <p className="feature-body">{t(`site.feature.${card.id}.body`)}</p>

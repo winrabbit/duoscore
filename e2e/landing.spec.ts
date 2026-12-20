@@ -10,6 +10,11 @@ test.describe('landing page', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('One score.');
     await expect(page.locator('h1')).toContainText('Two notations.');
+    const editorPackage = JSON.parse(
+      await readFile(new URL('../packages/editor/package.json', import.meta.url), 'utf8'),
+    ) as { version: string };
+    await expect(page.locator('.brand-version')).toHaveText(`v${editorPackage.version}`);
+    await expect(page.locator('.feature-card')).toHaveCount(12);
     await expect(page.locator('.demo-editor .ds-root')).toBeVisible();
     await expect(page.locator('.demo-editor [data-note-index]')).toHaveCount(30);
     // The score title sits clearly below the editor toolbar with generous top whitespace
