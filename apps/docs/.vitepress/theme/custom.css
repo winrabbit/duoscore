@@ -1,0 +1,121 @@
+:root {
+  --vp-font-family-base:
+    'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --vp-font-family-mono: 'SFMono-Regular', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --vp-c-brand-1: var(--duoscore-accent, #c2410c);
+  --vp-c-brand-2: var(--duoscore-accent-hover, #9a3412);
+  --vp-c-brand-3: var(--duoscore-accent, #c2410c);
+  --vp-c-brand-soft: var(--duoscore-accent-soft, #fbe2d5);
+
+  --vp-c-bg: var(--duoscore-bg, #fffdf8);
+  --vp-c-bg-alt: var(--duoscore-surface, #f5f0e6);
+  --vp-c-bg-elv: var(--duoscore-bg, #fffdf8);
+  --vp-c-bg-soft: var(--duoscore-surface, #f5f0e6);
+
+  --vp-c-text-1: var(--duoscore-fg, #211c16);
+  --vp-c-text-2: var(--duoscore-fg-soft, #4a4138);
+  --vp-c-text-3: var(--duoscore-muted, #7a6f61);
+
+  --vp-c-divider: var(--duoscore-border, #dcd2c1);
+  --vp-c-border: var(--duoscore-border, #dcd2c1);
+  --vp-c-gutter: var(--duoscore-border, #dcd2c1);
+
+  --vp-home-hero-name-color: var(--duoscore-accent, #c2410c);
+  --vp-home-hero-name-background: none;
+  --vp-button-brand-bg: var(--duoscore-accent, #c2410c);
+  --vp-button-brand-text: var(--duoscore-accent-contrast, #fffaf5);
+  --vp-button-brand-hover-bg: var(--duoscore-accent-hover, #9a3412);
+  --vp-button-brand-hover-text: var(--duoscore-accent-contrast, #fffaf5);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--duoscore-bg, #fffdf8);
+}
+
+.VPHero .name,
+.VPHero .text,
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', 'STSong', Georgia, serif;
+}
+
+.VPHero .name {
+  letter-spacing: -0.02em;
+}
+
+.VPHero .text {
+  letter-spacing: -0.02em;
+}
+
+.VPHero .tagline {
+  color: var(--vp-c-text-2);
+  line-height: 1.65;
+}
+
+.VPFeature {
+  border: 1px solid var(--vp-c-border) !important;
+  border-radius: 16px !important;
+  background: var(--vp-c-bg) !important;
+}
+
+.VPFeature .title {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', 'STSong', Georgia, serif;
+}
+
+.vp-doc h1 {
+  font-size: 2.25rem;
+  letter-spacing: -0.02em;
+}
+
+.vp-doc h2 {
+  margin-top: 2.4rem;
+  border-top: 1px solid var(--vp-c-divider);
+  padding-top: 1.6rem;
+  letter-spacing: -0.01em;
+}
+
+.vp-doc a {
+  text-underline-offset: 3px;
+}
+
+.vp-doc div[class*='language-'] {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--vp-c-divider) 80%, transparent);
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+}
+
+.vp-doc th {
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc blockquote {
+  border-left-color: var(--duoscore-accent, #c2410c);
+  background: var(--vp-c-bg-soft);
+  padding: 2px 16px;
+  border-radius: 0 8px 8px 0;
+}
+
+.vp-doc .custom-block.tip {
+  border-color: var(--duoscore-accent, #c2410c);
+  background: color-mix(in srgb, var(--duoscore-accent-soft, #fbe2d5) 55%, var(--vp-c-bg));
+}
+
+.VPNavBarTitle .title,
+.VPSidebarItem .text {
+  letter-spacing: 0.005em;
+}
+
+.vp-doc img,
+.vp-doc svg {
+  max-width: 100%;
+}

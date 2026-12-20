@@ -1,0 +1,148 @@
+# duoscore-editor
+
+框架无关的交互编辑器：工具栏、键盘/指针输入、选区循环、i18n 与主题处理齐备，仅注入带 `.ds-` 前缀的样式。
+
+```ts
+import { createEditor, DuoScoreEditor } from 'duoscore-editor';
+
+const editor = createEditor({
+  container: document.querySelector('#score')!,
+  score, // Score 对象或 JSON 字符串；默认空谱
+  view: 'auto', // 'auto' | 'jianpu' | 'staff'（auto：读取已存偏好，默认五线谱）
+  lang: 'auto', // 'auto' | 'en' | 'zh' | 自定义语言码
+  theme: 'auto', // 'auto' | 'light' | 'dark'
+  readonly: false, // 只读：隐藏编辑 UI，保留播放与选区循环
+  shadow: false, // true 时挂载到 Shadow DOM
+  width: 900, // 尚未测量布局时的回退宽度
+  rate: 1, // 播放速度
+  autofocus: false, // 挂载后聚焦谱面
+  catalogs: undefined, // 额外语言包 { lang: { key: text } }
+  onChange: (score) => {},
+  onSelectionChange: (selection) => {},
+  onPlayStateChange: (playing) => {},
+  onThemeChange: (theme) => {},
+  onLanguageChange: (lang) => {},
+});
+```
+
+## 方法
+
+### 乐谱与视图
+
+| 方法                                                                         | 说明                                                                                       |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `loadScore(input)`                                                           | 校验并加载乐谱，重置光标/选区/历史/播放并派发 `change`                                     |
+| `getScore()`                                                                 | 返回当前乐谱深拷贝                                                                         |
+| `setTitle(title)`                                                            | 修改歌曲名称（`score.title`，空字符串清除）；可撤销并实时预览在谱面标题处                  |
+| `setComposer(composer)`                                                      | 修改作者/作曲署名（`score.composer`，空字符串清除）；可撤销                                |
+| `exportScore(format, options?)`                                              | 序列化：`'json'`/`'musicxml'` 字符串、`'midi'` `Uint8Array`、`'pdf'` `Promise<Uint8Array>` |
+| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportPDF(options?)` | 按格式导出（PDF 使用当前视图并经 Canvas 栅格化）                                           |
+| `downloadScore(format, options?)`                                            | 触发浏览器下载（`json` / `musicxml` / `midi` / `pdf`），只读模式同样可用                   |
+| `setView(view, { persist? })` / `getView()`                                  | `'jianpu'` ⇄ `'staff'` 切换，光标与选区下标保持不变；点击工具栏会写入 `duoscore.view`      |
+| `setViewSetting(setting)`                                                    | 按 `'auto'` 或显式设置重新解析视图（见 `resolveView`）                                     |
+| `setReadonly(bool)` / `isReadonly()`                                         | 动态切换只读                                                                               |
+
+### 配置
+
+| 方法                                     | 说明                                                       |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| `setLanguage(setting)` / `getLanguage()` | 显式语言强制生效并隐藏语言按钮；`'auto'` 走记忆/浏览器检测 |
+| `setTheme(setting)` / `getTheme()`       | 显式主题强制生效；`'auto'` 走记忆/系统主题                 |
+| `setRate(rate)` / `getRate()`            | 播放速度与下拉框同步                                       |
+| `focusScore()`                           | 让谱面获得键盘焦点                                         |
+| `getPlayer()`                            | 获取底层 `ScorePlayer`                                     |
+
+### 播放控制
+
+`play(fromNoteIndex?)`、`pause()`、`stop()`、`togglePlay()`、`playFromNote(index)`。
+
+### 选区与循环
+
+| 方法                                           | 说明                                                    |
+| ---------------------------------------------- | ------------------------------------------------------- |
+| `setLoopRange(start, end)`                     | 选中 `[start, end)` 并开启循环                          |
+| `clearLoop()`                                  | 关闭循环但保留选区高亮                                  |
+| `getLoop()`                                    | `{ start, end } \| null`                                |
+| `getSelection()` / `setSelection(sel \| null)` | 读写 `{ trackIndex, start, end }`，设置选区同时开启循环 |
+| `clearSelection()`                             | 清除选区与循环                                          |
+
+### 历史与生命周期
+
+`undo()`、`redo()`；`destroy()` 停止播放、清理监听与观察器并移除 DOM / Shadow 样式。
+
+## 事件
+
+```ts
+const off = editor.on('change', (score) => save(score));
+off();
+
+editor.on('selectionChange', (selection) => {});
+editor.on('play', () => {});
+editor.on('pause', () => {});
+editor.on('stop', () => {});
+editor.on('end', () => {});
+editor.on('loop', (iteration) => {});
+editor.on('playStateChange', (playing) => {});
+editor.on('loopChange', (range) => {});
+editor.on('viewChange', (view) => {});
+editor.on('themeChange', (theme) => {});
+editor.on('languageChange', (lang) => {});
+editor.on('cursorChange', (cursor) => {}); // 编辑光标插入位置
+editor.on('playhead', (noteIndex) => {}); // 播放音符下标 | null
+editor.on('rateChange', (rate) => {});
+```
+
+配置项中的回调（`onChange` 等）与 `on(...)` 监听会同时触发。
+
+## 编辑行为
+
+### 键盘快捷键（谱面聚焦时）
+
+| 按键                                           | 作用                                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `1`–`7`                                        | 按当前调号输入音级                                                                          |
+| `0`                                            | 输入休止符                                                                                  |
+| `.`                                            | 当前音符附点开关；无当前音符时切换下次输入附点                                              |
+| `←` / `→`                                      | 移动插入光标                                                                                |
+| `↑` / `↓`                                      | 当前音符升降八度并同步输入八度；与工具栏**高音 / 低音**按钮作用相同（无有效音符时按钮禁用） |
+| `-` / `_` 与 `=` / `+`                         | 后续输入音符时值变短/变长（全→二分→四分→八分→十六分）                                       |
+| `Backspace`                                    | 删除选区，否则删除光标前音符                                                                |
+| `Delete`                                       | 删除选区，否则删除光标处音符                                                                |
+| `T`                                            | 切换当前音符连音线                                                                          |
+| `L`                                            | 聚焦歌词输入；`Enter` 提交并移至下一音符，`Escape` 返回谱面                                 |
+| `空格`                                         | 播放 / 暂停                                                                                 |
+| `Escape`                                       | 清除选区                                                                                    |
+| `Ctrl/Cmd+Z`、`Ctrl/Cmd+Shift+Z`、`Ctrl/Cmd+Y` | 撤销 / 重做                                                                                 |
+| `Ctrl/Cmd+C`、`Ctrl/Cmd+V`、`Ctrl/Cmd+A`       | 复制、粘贴、全选（开启循环）                                                                |
+
+只读模式下禁用编辑快捷键；播放快捷键、点击跳转与拖选循环仍可用。
+
+### 指针交互
+
+- **点击音符**：播放器跳到该音符；编辑模式下设为当前音符（光标 = 下标 + 1）。
+- **在音符上拖动**：框选区间并开启循环（派发 `selectionChange`、`loopChange`），只读模式同样可用。
+- **Shift + 点击 / Shift + ←→**：从锚点连续选择多个音符；**Ctrl/Cmd + 点击**：逐个加选/减选（不连续选区以 `selection.indices` 保存，此时循环按钮禁用）。
+- **复制 / 粘贴**：工具栏按钮或 `Ctrl/Cmd+C`、`Ctrl/Cmd+V` 复制选区或当前音符（含歌词、连音线与时值）并在光标处插入；`Delete`/`Backspace` 删除整个选区且可一步撤销；`getSelectedIndices()` 返回选中音符下标列表。
+- **双击音符**：选中所在整小节用于循环。
+- **点击谱面空白**：清除选区。
+- **工具栏**：第一行是**歌曲名称**与**作者**输入框，对应 `score.title` / `score.composer`，输入实时更新谱面标题与署名，连续输入合并为一步撤销，失焦时自动去首尾空格，只读模式下隐藏。下方依次为播放/暂停、停止、循环、速度（0.5×–2×）、调号（`1=C` 起）、拍号、速度 BPM、下一个音符时值、附点、休止、连音线、撤销/重做、复制/粘贴/删除、升降半音、歌词输入、视图切换、主题切换（auto 时）、语言切换（auto 时）。
+
+### 歌词编辑
+
+歌词输入框镜像当前音符歌词；输入会执行带 `coalesceKey = lyric:track:index` 的 `UpdateNoteCommand`，整个词一次撤销；按 `Enter` 光标移到下一音符并保持输入框焦点，便于连续录入。
+
+### 播放联动
+
+- 任何音符或元数据编辑都会暂停播放、重建时间轴并复位位置；
+- `selection + loopEnabled` 转发给 `ScorePlayer.setLoop(...)`，tie 由播放器自动扩展；
+- 播放高亮只切换现有 `[data-note-index]` 分组的 `.is-playing`，不逐音符重绘 SVG。
+
+## i18n 与主题工具
+
+`duoscore-editor` 还导出 `createTranslator`、`resolveLanguage`、`detectBrowserLanguage`、`normalizeLanguage`、`getStoredLanguage`、`setStoredLanguage`、`LANG_STORAGE_KEY`、`BUILTIN_MESSAGES`、`SUPPORTED_LANGUAGES`、`resolveTheme`、`getSystemTheme`、`getStoredTheme`、`setStoredTheme`、`applyThemeToElement`、`watchSystemTheme`、`THEME_STORAGE_KEY` 以及完整样式字符串 `EDITOR_CSS`。详见[国际化与主题](../guide/i18n-theme)。
+
+## 样式与隔离
+
+- 普通模式向 `document.head` 注入一次 `<style id="duoscore-editor-style">`，所有 UI 选择器位于 `.ds-root` 之下，SVG 类名同样以 `ds-` 为前缀；
+- `shadow: true`（`<duoscore-editor>` 默认使用）时样式与 DOM 位于宿主 Shadow DOM 中，通过继承的 `--duoscore-*` 变量覆盖品牌色；
+- 工具栏自适应换行，560px 以下隐藏部分字段标签；`ResizeObserver` 在容器宽度变化时重排 SVG 且保持光标/选区。

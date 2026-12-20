@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+*.log
+
+# Apps
+apps/docs/.vitepress/cache/
+apps/docs/.vitepress/dist/
+apps/landing/.vite/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Local env
+.env
+.env.*
+!.env.example
+*.local

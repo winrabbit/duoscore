@@ -1,0 +1,41 @@
+{
+  "name": "duoscore-io",
+  "version": "0.1.0",
+  "description": "Import and export helpers for duoscore: JSON, MusicXML and more",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "duoscore-core": "workspace:^",
+    "duoscore-render": "workspace:^"
+  },
+  "keywords": [
+    "musicxml",
+    "json",
+    "music-notation",
+    "import",
+    "export",
+    "duoscore"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

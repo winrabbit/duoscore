@@ -1,0 +1,29 @@
+{
+  "name": "duoscore-landing",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "duoscore-core": "workspace:^",
+    "duoscore-editor": "workspace:^",
+    "duoscore-embed": "workspace:^",
+    "duoscore-io": "workspace:^",
+    "duoscore-player": "workspace:^",
+    "duoscore-render": "workspace:^",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}

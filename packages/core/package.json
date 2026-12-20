@@ -1,0 +1,37 @@
+{
+  "name": "duoscore-core",
+  "version": "0.1.0",
+  "description": "Core data model, commands, history and music theory helpers for duoscore",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "music",
+    "notation",
+    "jianpu",
+    "numbered-notation",
+    "score",
+    "editor"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

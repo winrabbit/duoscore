@@ -1,0 +1,2116 @@
+import {
+  DURATION_CHOICES,
+  History,
+  InsertNoteCommand,
+  InsertNotesCommand,
+  KEY_CHOICES,
+  REST,
+  RemoveIndicesCommand,
+  RemoveNoteCommand,
+  RemoveRangeCommand,
+  SetKeyTransposeCommand,
+  SetTempoCommand,
+  SetTimeSignatureCommand,
+  TransposeCommand,
+  UpdateMetaCommand,
+  UpdateNoteCommand,
+  clampSelection,
+  cloneNote,
+  cloneScore,
+  createEmptyScore,
+  createNote,
+  createRest,
+  degreeFromPitch,
+  isDottedDuration,
+  keyName,
+  makeIndicesSelection,
+  makeSelection,
+  measureCapacity,
+  normalizeDuration,
+  normalizeKey,
+  normalizePitch,
+  normalizeTempo,
+  pitchFromDegree,
+  scoreFromJSON,
+  scoreToJSON,
+  selectionIndices,
+  splitMeasures,
+  toggleDot,
+  type Command,
+  type Note,
+  type Score,
+  type Selection,
+  type ViewMode,
+} from 'duoscore-core';
+import {
+  exportMIDI as scoreToMIDI,
+  exportMusicXML as scoreToMusicXML,
+  exportPDF as scoreToPDF,
+  type PDFExportOptions,
+} from 'duoscore-io';
+import { ScorePlayer, type LoopRange } from 'duoscore-player';
+import { renderScore } from 'duoscore-render';
+import {
+  createTranslator,
+  resolveLanguage,
+  setStoredLanguage,
+  type KnownLanguage,
+  type LanguageSetting,
+  type TranslationCatalog,
+  type Translator,
+} from './i18n';
+import { EDITOR_CSS } from './styles';
+import {
+  applyThemeToElement,
+  getStoredTheme,
+  resolveTheme,
+  setStoredTheme,
+  watchSystemTheme,
+  type ResolvedTheme,
+  type ThemeSetting,
+} from './theme';
+import { normalizeViewMode, normalizeViewSetting, resolveView, setStoredView, type ViewSetting } from './view';
+
+export type ScoreExportFormat = 'json' | 'musicxml' | 'midi' | 'pdf';
+
+function exportFileBaseName(title: string | undefined): string {
+  const clean = (title ?? '')
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '')
+    .replace(/\s+/g, '-')
+    .slice(0, 60);
+  return clean || 'duoscore-score';
+}
+
+export interface EditorConfig {
+  container: HTMLElement;
+  /** Initial score (object or JSON string). */
+  score?: Score | string | unknown;
+  /** `'auto'` (default) uses the saved preference or staff notation; explicit values force a view. */
+  view?: ViewSetting;
+  lang?: LanguageSetting;
+  theme?: ThemeSetting;
+  readonly?: boolean;
+  /** Render inside a Shadow DOM (default false for the raw editor, true for the web component). */
+  shadow?: boolean;
+  width?: number;
+  rate?: number;
+  autofocus?: boolean;
+  catalogs?: TranslationCatalog;
+  onChange?: (score: Score) => void;
+  onSelectionChange?: (selection: Selection | null) => void;
+  onPlayStateChange?: (playing: boolean) => void;
+  onThemeChange?: (theme: ResolvedTheme) => void;
+  onLanguageChange?: (lang: KnownLanguage) => void;
+}
+
+export interface EditorEvents {
+  change: (score: Score) => void;
+  selectionChange: (selection: Selection | null) => void;
+  play: () => void;
+  pause: () => void;
+  stop: () => void;
+  end: () => void;
+  loop: (iteration: number) => void;
+  playStateChange: (playing: boolean) => void;
+  loopChange: (range: LoopRange | null) => void;
+  viewChange: (view: ViewMode) => void;
+  themeChange: (theme: ResolvedTheme) => void;
+  languageChange: (lang: KnownLanguage) => void;
+  cursorChange: (cursor: number) => void;
+  playhead: (noteIndex: number | null) => void;
+  rateChange: (rate: number) => void;
+}
+
+type EditorEventName = keyof EditorEvents;
+type Handler = (...args: unknown[]) => void;
+
+const RATE_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const TIME_SIGNATURES: Array<[number, number]> = [
+  [4, 4],
+  [3, 4],
+  [2, 4],
+  [6, 8],
+  [2, 2],
+  [3, 8],
+];
+
+const ICONS = {
+  play: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12 8 5.2Z"/></svg>',
+  pause:
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  stop: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
+  loop: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+  undo: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  redo: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
+  trash:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+  copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  paste:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg>',
+  dot: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg>',
+  tie: '<svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 16c4-11 14-11 18 0"/></svg>',
+  sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>',
+  globe:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  octaveUp:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V8"/><path d="m6.5 13.5 5.5-5.5 5.5 5.5"/><circle cx="12" cy="4" r="1.3" fill="currentColor" stroke="none"/></svg>',
+  octaveDown:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><circle cx="12" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>',
+};
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function esc(input: string): string {
+  return input
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sameSelection(a: Selection | null, b: Selection | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  if (a.trackIndex !== b.trackIndex || a.start !== b.start || a.end !== b.end) return false;
+  const ai = a.indices ?? null;
+  const bi = b.indices ?? null;
+  if (!ai || !bi) return ai === bi;
+  return ai.length === bi.length && ai.every((value, index) => value === bi[index]);
+}
+
+function cloneSelection(selection: Selection): Selection {
+  const copy: Selection = {
+    trackIndex: selection.trackIndex,
+    start: selection.start,
+    end: selection.end,
+  };
+  if (selection.indices && selection.indices.length > 0) copy.indices = [...selection.indices];
+  return copy;
+}
+
+function sameNote(a: Note, b: Note): boolean {
+  return a.pitch === b.pitch && a.duration === b.duration && (a.lyric ?? '') === (b.lyric ?? '') && !!a.tie === !!b.tie;
+}
+
+function formatRate(rate: number): string {
+  return Number.isInteger(rate) ? String(rate) : String(Number(rate.toFixed(2)));
+}
+
+function normalizeThemeSetting(theme: ThemeSetting | string | undefined): ThemeSetting {
+  return theme === 'light' || theme === 'dark' ? theme : 'auto';
+}
+
+function normalizeLangSetting(lang: LanguageSetting | undefined): LanguageSetting {
+  return lang && lang !== 'auto' ? lang : 'auto';
+}
+
+export class DuoScoreEditor {
+  private readonly config: EditorConfig;
+  private readonly host: HTMLElement;
+  private readonly mountNode: HTMLDivElement;
+  private readonly abort = new AbortController();
+  private readonly history = new History();
+  private readonly listeners = new Map<EditorEventName, Set<Handler>>();
+  private readonly player: ScorePlayer;
+
+  private readonly shadowRoot: ShadowRoot | null;
+  private readonly styleEl: HTMLStyleElement | null;
+  private root!: HTMLDivElement;
+  private toolbarEl!: HTMLDivElement;
+  private scoreEl!: HTMLDivElement;
+  private hintsMainEl!: HTMLSpanElement;
+  private hintsMetaEl!: HTMLSpanElement;
+  private liveEl!: HTMLDivElement;
+
+  private score: Score;
+  private view: ViewMode;
+  private viewSetting: ViewSetting;
+  private readonlyMode: boolean;
+  private cursor = 0;
+  private selection: Selection | null = null;
+  private selectionAnchor: number | null = null;
+  private loopEnabled = false;
+  private inputDuration = 1;
+  private inputDot = false;
+  private inputOctave = 0;
+  private clipboard: Note[] = [];
+
+  private langSetting: LanguageSetting;
+  private themeSetting: ThemeSetting;
+  private translator: Translator;
+  private resolvedTheme: ResolvedTheme;
+  private rate: number;
+
+  private isPlaying = false;
+  private playingIndex: number | null = null;
+  private lastRenderWidth = 860;
+  private resizeObserver: ResizeObserver | null = null;
+  private resizeRaf: number | ReturnType<typeof setTimeout> | null = null;
+  private themeUnwatch: (() => void) | null = null;
+  private destroyed = false;
+
+  constructor(config: EditorConfig) {
+    if (!config || !config.container) throw new Error('DuoScoreEditor requires a container element');
+    this.config = config;
+    this.host = config.container;
+    this.viewSetting = normalizeViewSetting(config.view);
+    this.view = resolveView(this.viewSetting);
+    this.readonlyMode = !!config.readonly;
+    this.langSetting = normalizeLangSetting(config.lang);
+    this.themeSetting = normalizeThemeSetting(config.theme);
+    this.score = config.score !== undefined ? scoreFromJSON(config.score) : createEmptyScore();
+    this.translator = createTranslator(resolveLanguage(this.langSetting), config.catalogs);
+    this.resolvedTheme = resolveTheme(this.themeSetting);
+
+    // Mount into Shadow DOM or a scoped light DOM node.
+    this.mountNode = document.createElement('div');
+    this.mountNode.className = 'ds-mount';
+    if (config.shadow) {
+      const shadow = this.host.shadowRoot ?? this.host.attachShadow({ mode: 'open' });
+      this.shadowRoot = shadow;
+      this.styleEl = document.createElement('style');
+      this.styleEl.setAttribute('data-duoscore-style', '');
+      this.styleEl.textContent = EDITOR_CSS;
+      shadow.appendChild(this.styleEl);
+      shadow.appendChild(this.mountNode);
+    } else {
+      this.shadowRoot = null;
+      this.styleEl = null;
+      this.ensureLightDomStyle();
+      this.host.appendChild(this.mountNode);
+    }
+
+    this.buildDom();
+
+    this.player = new ScorePlayer({ rate: config.rate ?? 1, intervalMs: 25, lookaheadMs: 200, leadInMs: 40 });
+    this.rate = this.player.getRate();
+    this.bindPlayer();
+    this.player.setScore(this.score, 0);
+
+    this.renderToolbar();
+    this.renderScore();
+
+    this.attachEvents();
+    this.setupResizeObserver();
+    this.watchTheme();
+
+    if (config.autofocus) {
+      // Defer so the host can finish laying out.
+      if (typeof queueMicrotask === 'function') queueMicrotask(() => this.focusScore());
+      else setTimeout(() => this.focusScore(), 0);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Public API
+  // ---------------------------------------------------------------------------
+
+  loadScore(input: Score | string | unknown): void {
+    const next = scoreFromJSON(input);
+    if (this.player.isPlaying()) this.player.pause();
+    this.score = next;
+    this.cursor = 0;
+    this.selection = null;
+    this.selectionAnchor = null;
+    this.loopEnabled = false;
+    this.inputDuration = 1;
+    this.inputDot = false;
+    this.inputOctave = 0;
+    this.playingIndex = null;
+    this.history.clear();
+    this.player.setScore(this.score, 0);
+    this.syncPlayerLoop();
+    this.renderToolbar();
+    this.renderScore();
+    this.emit('change', cloneScore(this.score));
+  }
+
+  getScore(): Score {
+    return cloneScore(this.score);
+  }
+
+  setView(view: ViewMode, options: { persist?: boolean } = {}): void {
+    const next = normalizeViewMode(view);
+    if (options.persist) setStoredView(next);
+    this.applyView(next);
+  }
+
+  /** Change the view setting (`'auto'` re-resolves the stored/default preference). */
+  setViewSetting(setting: ViewSetting): void {
+    this.viewSetting = normalizeViewSetting(setting);
+    this.applyView(resolveView(this.viewSetting));
+  }
+
+  getView(): ViewMode {
+    return this.view;
+  }
+
+  private applyView(next: ViewMode): void {
+    if (next === this.view) {
+      this.root?.setAttribute('data-view', next);
+      this.syncToolbar();
+      return;
+    }
+    this.view = next;
+    this.root.setAttribute('data-view', next);
+    this.renderScore();
+    this.syncToolbar();
+    this.emit('viewChange', next);
+  }
+
+  setReadonly(readonly: boolean): void {
+    const next = !!readonly;
+    if (next === this.readonlyMode) return;
+    this.readonlyMode = next;
+    this.root.setAttribute('data-readonly', String(next));
+    this.renderToolbar();
+    this.renderScore();
+  }
+
+  isReadonly(): boolean {
+    return this.readonlyMode;
+  }
+
+  setLanguage(setting: LanguageSetting): void {
+    this.langSetting = normalizeLangSetting(setting);
+    this.applyLanguage(resolveLanguage(this.langSetting));
+  }
+
+  getLanguage(): KnownLanguage {
+    return this.translator.lang;
+  }
+
+  setTheme(setting: ThemeSetting): void {
+    this.themeSetting = normalizeThemeSetting(setting);
+    this.applyResolvedTheme(resolveTheme(this.themeSetting));
+    this.renderToolbar();
+  }
+
+  getTheme(): ResolvedTheme {
+    return this.resolvedTheme;
+  }
+
+  setRate(rate: number): void {
+    this.player.setRate(rate);
+    this.rate = this.player.getRate();
+    this.syncToolbar();
+    this.emit('rateChange', this.rate);
+  }
+
+  getRate(): number {
+    return this.rate;
+  }
+
+  /** Update the score title (song name). Empty/whitespace clears the title. */
+  setTitle(title: string): void {
+    if (this.readonlyMode) return;
+    this.setMetaValue('title', title.trim(), 'Set title');
+  }
+
+  /** Update the score composer/author credit. Empty/whitespace clears it. */
+  setComposer(composer: string): void {
+    if (this.readonlyMode) return;
+    this.setMetaValue('composer', composer.trim(), 'Set composer');
+  }
+
+  /** Serialize the current score in the requested format. PDF export is async. */
+  exportScore(format?: 'json'): string;
+  exportScore(format: 'musicxml'): string;
+  exportScore(format: 'midi'): Uint8Array;
+  exportScore(format: 'pdf', options?: PDFExportOptions): Promise<Uint8Array>;
+  exportScore(format: ScoreExportFormat, options?: PDFExportOptions): string | Uint8Array | Promise<Uint8Array>;
+  exportScore(
+    format: ScoreExportFormat = 'json',
+    options: PDFExportOptions = {},
+  ): string | Uint8Array | Promise<Uint8Array> {
+    if (format === 'musicxml') return scoreToMusicXML(this.score);
+    if (format === 'midi') return scoreToMIDI(this.score);
+    if (format === 'pdf') return this.exportPDF(options);
+    return scoreToJSON(this.score, true);
+  }
+
+  exportJSON(): string {
+    return this.exportScore('json');
+  }
+
+  exportMusicXML(): string {
+    return this.exportScore('musicxml');
+  }
+
+  exportMIDI(): Uint8Array {
+    return this.exportScore('midi');
+  }
+
+  /** Export a paginated PDF of the current view (browser Canvas rasterization). */
+  exportPDF(options: PDFExportOptions = {}): Promise<Uint8Array> {
+    return scoreToPDF(this.score, { view: this.view, ...options });
+  }
+
+  /** Trigger a browser download for JSON, MusicXML, MIDI or PDF. Available in read-only mode too. */
+  downloadScore(format: ScoreExportFormat = 'json', options: PDFExportOptions = {}): Promise<void> | void {
+    if (format === 'pdf') return this.downloadPDF(options);
+    if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+      return;
+    }
+    const data =
+      format === 'musicxml'
+        ? scoreToMusicXML(this.score)
+        : format === 'midi'
+          ? scoreToMIDI(this.score)
+          : scoreToJSON(this.score, true);
+    const extension = format === 'musicxml' ? 'musicxml' : format === 'midi' ? 'mid' : 'json';
+    const mime =
+      format === 'musicxml'
+        ? 'application/vnd.recordare.musicxml+xml'
+        : format === 'midi'
+          ? 'audio/midi'
+          : 'application/json';
+    let part: BlobPart;
+    if (typeof data === 'string') {
+      part = data;
+    } else {
+      const copy = new Uint8Array(data.byteLength);
+      copy.set(data);
+      part = copy.buffer as ArrayBuffer;
+    }
+    this.saveBlob(new Blob([part], { type: mime }), `${exportFileBaseName(this.score.title)}.${extension}`);
+  }
+
+  /** Render and download a PDF of the current score view. */
+  async downloadPDF(options: PDFExportOptions = {}): Promise<void> {
+    const bytes = await this.exportPDF(options);
+    const copy = new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    this.saveBlob(new Blob([copy.buffer], { type: 'application/pdf' }), `${exportFileBaseName(this.score.title)}.pdf`);
+  }
+
+  private saveBlob(blob: Blob, filename: string): void {
+    if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  play(fromNoteIndex?: number): void {
+    if (fromNoteIndex !== undefined) this.player.play(fromNoteIndex);
+    else this.player.play();
+  }
+
+  pause(): void {
+    this.player.pause();
+  }
+
+  stop(): void {
+    this.player.stop();
+  }
+
+  togglePlay(): void {
+    if (this.player.isPlaying()) this.player.pause();
+    else this.player.play();
+  }
+
+  playFromNote(index: number): void {
+    this.player.seekToNote(index);
+    this.player.play();
+  }
+
+  setLoopRange(start: number, end: number): void {
+    const notes = this.notes();
+    const a = clamp(Math.trunc(Math.min(start, end)), 0, notes.length);
+    const b = clamp(Math.trunc(Math.max(start, end)), 0, notes.length);
+    if (b <= a) return;
+    this.selection = { trackIndex: 0, start: a, end: b };
+    this.selectionAnchor = a;
+    this.loopEnabled = true;
+    this.syncPlayerLoop();
+    this.emit('selectionChange', cloneSelection(this.selection));
+    this.emit('loopChange', this.getLoop());
+    this.renderScore();
+    this.syncToolbar();
+  }
+
+  clearLoop(): void {
+    this.loopEnabled = false;
+    this.syncPlayerLoop();
+    this.emit('loopChange', null);
+    this.renderScore();
+    this.syncToolbar();
+  }
+
+  getLoop(): LoopRange | null {
+    if (!this.loopEnabled || !this.selection || this.selection.indices) return null;
+    return { start: this.selection.start, end: this.selection.end };
+  }
+
+  getSelection(): Selection | null {
+    return this.selection ? cloneSelection(this.selection) : null;
+  }
+
+  /** Flat list of selected note indices (works for both range and multi-select). */
+  getSelectedIndices(): number[] {
+    return this.selection ? selectionIndices(this.selection) : [];
+  }
+
+  setSelection(selection: Selection | null): void {
+    const clamped = selection ? clampSelection(selection, this.notes().length) : null;
+    this.selection = clamped;
+    this.selectionAnchor = clamped ? clamped.start : null;
+    this.loopEnabled = !!clamped && !clamped.indices;
+    this.syncPlayerLoop();
+    this.emit('selectionChange', clamped ? cloneSelection(clamped) : null);
+    this.emit('loopChange', this.getLoop());
+    this.renderScore();
+    this.syncToolbar();
+  }
+
+  clearSelection(): void {
+    if (!this.selection) return;
+    this.selection = null;
+    this.selectionAnchor = null;
+    this.loopEnabled = false;
+    this.syncPlayerLoop();
+    this.emit('selectionChange', null);
+    this.emit('loopChange', null);
+    this.renderScore();
+    this.syncToolbar();
+  }
+
+  undo(): void {
+    if (this.readonlyMode || !this.history.canUndo()) return;
+    this.resetSelection();
+    this.history.undo(this.score);
+    this.afterEdit();
+  }
+
+  redo(): void {
+    if (this.readonlyMode || !this.history.canRedo()) return;
+    this.resetSelection();
+    this.history.redo(this.score);
+    this.afterEdit();
+  }
+
+  focusScore(): void {
+    try {
+      this.scoreEl.focus({ preventScroll: true });
+    } catch {
+      this.scoreEl.focus();
+    }
+  }
+
+  getPlayer(): ScorePlayer {
+    return this.player;
+  }
+
+  on<K extends EditorEventName>(event: K, handler: EditorEvents[K]): () => void {
+    let set = this.listeners.get(event);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(event, set);
+    }
+    set.add(handler as unknown as Handler);
+    return () => this.off(event, handler);
+  }
+
+  off<K extends EditorEventName>(event: K, handler: EditorEvents[K]): void {
+    this.listeners.get(event)?.delete(handler as unknown as Handler);
+  }
+
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.abort.abort();
+    this.themeUnwatch?.();
+    this.themeUnwatch = null;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    if (this.resizeRaf !== null) {
+      if (typeof cancelAnimationFrame === 'function' && typeof this.resizeRaf === 'number') {
+        cancelAnimationFrame(this.resizeRaf);
+      } else {
+        clearTimeout(this.resizeRaf as ReturnType<typeof setTimeout>);
+      }
+      this.resizeRaf = null;
+    }
+    this.player.dispose();
+    this.listeners.clear();
+    this.mountNode.remove();
+    if (this.styleEl) this.styleEl.remove();
+  }
+
+  // ---------------------------------------------------------------------------
+  // DOM construction
+  // ---------------------------------------------------------------------------
+
+  private ensureLightDomStyle(): void {
+    const id = 'duoscore-editor-style';
+    if (document.getElementById(id)) return;
+    const style = document.createElement('style');
+    style.id = id;
+    style.setAttribute('data-duoscore-style', '');
+    style.textContent = EDITOR_CSS;
+    document.head.appendChild(style);
+  }
+
+  private buildDom(): void {
+    this.root = document.createElement('div');
+    this.root.className = 'ds-root';
+    this.root.setAttribute('data-duoscore-theme', this.resolvedTheme);
+    this.root.style.colorScheme = this.resolvedTheme;
+    this.root.setAttribute('data-view', this.view);
+    this.root.setAttribute('data-readonly', String(this.readonlyMode));
+    this.root.innerHTML = `
+<div class="ds-toolbar" role="toolbar" data-role="toolbar"></div>
+<div class="ds-score-wrap">
+  <div class="ds-score" role="application" tabindex="0" data-role="score"></div>
+</div>
+<div class="ds-hints">
+  <span class="ds-hints-main" data-role="hints-main"></span>
+  <span class="ds-hints-meta" data-role="hints-meta" data-active="false"></span>
+</div>
+<div class="ds-live" aria-live="polite" data-role="live"></div>`;
+    this.mountNode.appendChild(this.root);
+    this.toolbarEl = this.root.querySelector('[data-role="toolbar"]') as HTMLDivElement;
+    this.scoreEl = this.root.querySelector('[data-role="score"]') as HTMLDivElement;
+    this.hintsMainEl = this.root.querySelector('[data-role="hints-main"]') as HTMLSpanElement;
+    this.hintsMetaEl = this.root.querySelector('[data-role="hints-meta"]') as HTMLSpanElement;
+    this.liveEl = this.root.querySelector('[data-role="live"]') as HTMLDivElement;
+    this.scoreEl.setAttribute('aria-label', this.translator.t('aria.score'));
+  }
+
+  private renderToolbar(): void {
+    const t = this.translator.t;
+    const readonly = this.readonlyMode;
+    const rateOptions = Array.from(new Set([...RATE_OPTIONS, this.rate])).sort((a, b) => a - b);
+    const tsString = `${this.score.timeSignature[0]}/${this.score.timeSignature[1]}`;
+    const timeOptions = TIME_SIGNATURES.map(([n, d]) => `${n}/${d}`);
+    if (!timeOptions.includes(tsString)) timeOptions.push(tsString);
+    const key = normalizeKey(this.score.key);
+
+    const parts: string[] = [];
+    if (!readonly) {
+      parts.push('<div class="ds-meta-group">');
+      parts.push(
+        `<label class="ds-field ds-meta-field"><span class="ds-field-label">${esc(
+          t('toolbar.title'),
+        )}</span><input class="ds-input" type="text" data-action="title" value="${esc(
+          this.score.title ?? '',
+        )}" placeholder="${esc(t('toolbar.titlePlaceholder'))}" aria-label="${esc(
+          t('toolbar.title'),
+        )}" autocomplete="off"/></label>`,
+      );
+      parts.push(
+        `<label class="ds-field ds-meta-field"><span class="ds-field-label">${esc(
+          t('toolbar.composer'),
+        )}</span><input class="ds-input" type="text" data-action="composer" value="${esc(
+          this.score.composer ?? '',
+        )}" placeholder="${esc(t('toolbar.composerPlaceholder'))}" aria-label="${esc(
+          t('toolbar.composer'),
+        )}" autocomplete="off"/></label>`,
+      );
+      parts.push('</div>');
+    }
+    parts.push('<div class="ds-group">');
+    parts.push(
+      `<button type="button" class="ds-btn ds-btn-primary" data-action="play" aria-label="${esc(t('aria.playPause'))}" title="${esc(
+        t('aria.playPause'),
+      )}"><span data-icon="play">${ICONS.play}</span><span class="ds-btn-label" data-label="play">${esc(t('toolbar.play'))}</span></button>`,
+    );
+    parts.push(
+      `<button type="button" class="ds-btn ds-btn-icon" data-action="stop" title="${esc(t('toolbar.stop'))}" aria-label="${esc(
+        t('toolbar.stop'),
+      )}">${ICONS.stop}</button>`,
+    );
+    parts.push(
+      `<button type="button" class="ds-btn ds-btn-loop" data-action="loop" aria-pressed="false" title="${esc(
+        t('toolbar.loop'),
+      )}">${ICONS.loop}<span class="ds-btn-label">${esc(t('toolbar.loop'))}</span></button>`,
+    );
+    parts.push(
+      `<select class="ds-select" data-action="rate" aria-label="${esc(t('toolbar.rate'))}" title="${esc(t('toolbar.rate'))}">${rateOptions
+        .map(
+          (value) =>
+            `<option value="${value}"${Math.abs(value - this.rate) < 1e-6 ? ' selected' : ''}>${formatRate(value)}×</option>`,
+        )
+        .join('')}</select>`,
+    );
+    parts.push('</div>');
+
+    if (!readonly) {
+      parts.push('<div class="ds-sep"></div><div class="ds-group">');
+      parts.push(
+        this.fieldSelect(
+          'key',
+          t('toolbar.key'),
+          KEY_CHOICES.map(
+            (offset) =>
+              `<option value="${offset}"${offset === key ? ' selected' : ''}>1=${esc(keyName(offset))}</option>`,
+          ).join(''),
+        ),
+      );
+      parts.push(
+        this.fieldSelect(
+          'time',
+          t('toolbar.time'),
+          timeOptions
+            .map((ts) => `<option value="${ts}"${ts === tsString ? ' selected' : ''}>${esc(ts)}</option>`)
+            .join(''),
+        ),
+      );
+      parts.push(
+        `<label class="ds-field"><span class="ds-field-label">${esc(t('toolbar.tempo'))}</span><input class="ds-input" type="number" data-action="tempo" min="20" max="400" step="1" inputmode="numeric" value="${
+          this.score.tempo
+        }" aria-label="${esc(t('toolbar.tempo'))}" title="${esc(t('toolbar.tempo'))}"/></label>`,
+      );
+      parts.push('</div><div class="ds-sep"></div><div class="ds-group">');
+      parts.push(
+        this.fieldSelect(
+          'duration',
+          t('toolbar.duration'),
+          DURATION_CHOICES.map(
+            (choice) =>
+              `<option value="${choice.value}"${Math.abs(choice.value - this.inputDuration) < 1e-6 ? ' selected' : ''}>${esc(
+                t(`duration.${choice.id}`),
+              )}</option>`,
+          ).join(''),
+        ),
+      );
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="dot" aria-pressed="false" title="${esc(t('toolbar.dot'))}">${ICONS.dot}<span class="ds-btn-label">${esc(
+          t('toolbar.dot'),
+        )}</span></button>`,
+      );
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="rest" title="${esc(t('toolbar.rest'))}"><span class="ds-rest-glyph" aria-hidden="true" style="font-weight:700;font-size:13px">0</span><span class="ds-btn-label">${esc(
+          t('toolbar.rest'),
+        )}</span></button>`,
+      );
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="tie" aria-pressed="false" title="${esc(t('toolbar.tie'))}">${ICONS.tie}<span class="ds-btn-label">${esc(
+          t('toolbar.tie'),
+        )}</span></button>`,
+      );
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="octave-down" title="${esc(
+          t('toolbar.octaveDown'),
+        )}" aria-label="${esc(t('toolbar.octaveDown'))}">${ICONS.octaveDown}<span class="ds-btn-label">${esc(
+          t('toolbar.octaveDownLabel'),
+        )}</span></button>`,
+      );
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="octave-up" title="${esc(
+          t('toolbar.octaveUp'),
+        )}" aria-label="${esc(t('toolbar.octaveUp'))}">${ICONS.octaveUp}<span class="ds-btn-label">${esc(
+          t('toolbar.octaveUpLabel'),
+        )}</span></button>`,
+      );
+      parts.push('</div><div class="ds-sep"></div><div class="ds-group">');
+      parts.push(this.iconButton('undo', t('toolbar.undo'), ICONS.undo));
+      parts.push(this.iconButton('redo', t('toolbar.redo'), ICONS.redo));
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="copy" title="${esc(t('toolbar.copy'))} (Ctrl/⌘+C)" aria-label="${esc(
+          t('toolbar.copy'),
+        )}">${ICONS.copy}<span class="ds-btn-label">${esc(t('toolbar.copy'))}</span></button>`,
+      );
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="paste" title="${esc(t('toolbar.paste'))} (Ctrl/⌘+V)" aria-label="${esc(
+          t('toolbar.paste'),
+        )}">${ICONS.paste}<span class="ds-btn-label">${esc(t('toolbar.paste'))}</span></button>`,
+      );
+      parts.push(this.iconButton('delete', t('toolbar.delete'), ICONS.trash));
+      parts.push(
+        `<button type="button" class="ds-btn ds-btn-icon" data-action="transpose-down" title="${esc(t('toolbar.transposeDown'))}" aria-label="${esc(
+          t('toolbar.transposeDown'),
+        )}"><span aria-hidden="true" style="font-size:11px;font-weight:700">♯↓</span></button>`,
+      );
+      parts.push(
+        `<button type="button" class="ds-btn ds-btn-icon" data-action="transpose-up" title="${esc(t('toolbar.transposeUp'))}" aria-label="${esc(
+          t('toolbar.transposeUp'),
+        )}"><span aria-hidden="true" style="font-size:11px;font-weight:700">♯↑</span></button>`,
+      );
+      parts.push('</div><div class="ds-sep"></div><div class="ds-group">');
+      parts.push(
+        `<label class="ds-field ds-lyric-field"><span class="ds-field-label">${esc(
+          t('toolbar.lyrics'),
+        )}</span><input class="ds-input" type="text" data-action="lyric" placeholder="${esc(
+          t('toolbar.lyricPlaceholder'),
+        )}" aria-label="${esc(t('toolbar.lyrics'))}" autocomplete="off" spellcheck="false"/></label>`,
+      );
+      parts.push('</div>');
+    }
+
+    parts.push('<div class="ds-spacer"></div><div class="ds-group">');
+    parts.push(
+      `<select class="ds-select ds-export-select" data-action="export" aria-label="${esc(
+        t('toolbar.export'),
+      )}" title="${esc(t('toolbar.export'))}">
+        <option value="">${esc(t('toolbar.exportPlaceholder'))}</option>
+        <option value="json">${esc(t('toolbar.exportJson'))}</option>
+        <option value="musicxml">${esc(t('toolbar.exportMusicXml'))}</option>
+        <option value="midi">${esc(t('toolbar.exportMidi'))}</option>
+        <option value="pdf">${esc(t('toolbar.exportPdf'))}</option>
+      </select>`,
+    );
+    parts.push(
+      `<div class="ds-segmented" role="group" aria-label="${esc(t('toolbar.view'))}">
+        <button type="button" class="ds-seg-btn" data-action="view-staff" aria-pressed="${this.view === 'staff'}">${esc(
+          t('toolbar.viewStaff'),
+        )}</button>
+        <button type="button" class="ds-seg-btn" data-action="view-jianpu" aria-pressed="${this.view === 'jianpu'}">${esc(
+          t('toolbar.viewJianpu'),
+        )}</button>
+      </div>`,
+    );
+    if (this.themeSetting === 'auto') {
+      const title = this.resolvedTheme === 'dark' ? t('switch.toLight') : t('switch.toDark');
+      parts.push(
+        `<button type="button" class="ds-btn ds-btn-icon" data-action="theme" title="${esc(title)}" aria-label="${esc(title)}">${
+          this.resolvedTheme === 'dark' ? ICONS.sun : ICONS.moon
+        }</button>`,
+      );
+    }
+    if (this.langSetting === 'auto') {
+      const label = this.translator.lang === 'en' ? '中文' : 'EN';
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="lang" title="${esc(t('switch.language'))}" aria-label="${esc(
+          t('switch.language'),
+        )}">${ICONS.globe}<span>${label}</span></button>`,
+      );
+    }
+    parts.push('</div>');
+
+    this.toolbarEl.innerHTML = parts.join('');
+    this.scoreEl.setAttribute('aria-label', t('aria.score'));
+    this.syncToolbar();
+  }
+
+  private fieldSelect(action: string, label: string, optionsHtml: string): string {
+    return `<label class="ds-field"><span class="ds-field-label">${esc(label)}</span><select class="ds-select" data-action="${action}" aria-label="${esc(
+      label,
+    )}" title="${esc(label)}">${optionsHtml}</select></label>`;
+  }
+
+  private iconButton(action: string, label: string, icon: string): string {
+    return `<button type="button" class="ds-btn ds-btn-icon" data-action="${action}" title="${esc(label)}" aria-label="${esc(label)}">${icon}</button>`;
+  }
+
+  private syncToolbar(): void {
+    if (!this.toolbarEl) return;
+    const t = this.translator.t;
+    const notes = this.notes();
+    const activeIndex = this.cursor > 0 ? this.cursor - 1 : -1;
+    const activeNote = activeIndex >= 0 ? notes[activeIndex] : undefined;
+
+    const q = <T extends Element>(selector: string): T | null => this.toolbarEl.querySelector(selector) as T | null;
+
+    const playBtn = q<HTMLButtonElement>('[data-action="play"]');
+    if (playBtn) {
+      const iconSpan = playBtn.querySelector('[data-icon="play"]');
+      const labelSpan = playBtn.querySelector('[data-label="play"]');
+      if (iconSpan) iconSpan.innerHTML = this.isPlaying ? ICONS.pause : ICONS.play;
+      if (labelSpan) labelSpan.textContent = this.isPlaying ? t('toolbar.pause') : t('toolbar.play');
+      playBtn.title = t('aria.playPause');
+      playBtn.setAttribute('aria-label', t('aria.playPause'));
+      playBtn.disabled = notes.length === 0;
+    }
+
+    const stopBtn = q<HTMLButtonElement>('[data-action="stop"]');
+    if (stopBtn) stopBtn.disabled = notes.length === 0 && !this.isPlaying;
+
+    const loopBtn = q<HTMLButtonElement>('[data-action="loop"]');
+    if (loopBtn) {
+      loopBtn.setAttribute('aria-pressed', String(this.isLoopActive()));
+      loopBtn.title = t('toolbar.loop');
+      loopBtn.disabled = (notes.length === 0 && !this.selection) || !!this.selection?.indices;
+    }
+
+    const rateSelect = q<HTMLSelectElement>('[data-action="rate"]');
+    if (rateSelect) {
+      const stringRate = String(this.rate);
+      if (!Array.from(rateSelect.options).some((option) => option.value === stringRate)) {
+        const option = document.createElement('option');
+        option.value = stringRate;
+        option.textContent = `${formatRate(this.rate)}×`;
+        rateSelect.appendChild(option);
+      }
+      rateSelect.value = stringRate;
+    }
+
+    if (!this.readonlyMode) {
+      const keySelect = q<HTMLSelectElement>('[data-action="key"]');
+      if (keySelect) keySelect.value = String(normalizeKey(this.score.key));
+
+      const timeSelect = q<HTMLSelectElement>('[data-action="time"]');
+      if (timeSelect) {
+        const value = `${this.score.timeSignature[0]}/${this.score.timeSignature[1]}`;
+        if (!Array.from(timeSelect.options).some((option) => option.value === value)) {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = value;
+          timeSelect.appendChild(option);
+        }
+        timeSelect.value = value;
+      }
+
+      const tempoInput = q<HTMLInputElement>('[data-action="tempo"]');
+      if (tempoInput && !this.isElementFocused(tempoInput)) tempoInput.value = String(this.score.tempo);
+
+      const titleInput = q<HTMLInputElement>('[data-action="title"]');
+      if (titleInput && !this.isElementFocused(titleInput)) titleInput.value = this.score.title ?? '';
+      const composerInput = q<HTMLInputElement>('[data-action="composer"]');
+      if (composerInput && !this.isElementFocused(composerInput)) composerInput.value = this.score.composer ?? '';
+
+      const durationSelect = q<HTMLSelectElement>('[data-action="duration"]');
+      if (durationSelect) durationSelect.value = String(this.inputDuration);
+
+      const dotBtn = q<HTMLButtonElement>('[data-action="dot"]');
+      if (dotBtn) {
+        const pressed = activeNote ? isDottedDuration(activeNote.duration) : this.inputDot;
+        dotBtn.setAttribute('aria-pressed', String(pressed));
+      }
+
+      const tieBtn = q<HTMLButtonElement>('[data-action="tie"]');
+      if (tieBtn) {
+        tieBtn.setAttribute('aria-pressed', String(!!activeNote?.tie));
+        tieBtn.disabled = !activeNote || activeNote.pitch === REST;
+      }
+
+      const octaveDisabled = !activeNote || activeNote.pitch === REST;
+      const octaveDownBtn = q<HTMLButtonElement>('[data-action="octave-down"]');
+      if (octaveDownBtn) octaveDownBtn.disabled = octaveDisabled;
+      const octaveUpBtn = q<HTMLButtonElement>('[data-action="octave-up"]');
+      if (octaveUpBtn) octaveUpBtn.disabled = octaveDisabled;
+
+      const undoBtn = q<HTMLButtonElement>('[data-action="undo"]');
+      if (undoBtn) undoBtn.disabled = !this.history.canUndo();
+      const redoBtn = q<HTMLButtonElement>('[data-action="redo"]');
+      if (redoBtn) redoBtn.disabled = !this.history.canRedo();
+      const copyBtn = q<HTMLButtonElement>('[data-action="copy"]');
+      if (copyBtn) copyBtn.disabled = !this.selection && !activeNote;
+      const pasteBtn = q<HTMLButtonElement>('[data-action="paste"]');
+      if (pasteBtn) pasteBtn.disabled = this.clipboard.length === 0;
+      const deleteBtn = q<HTMLButtonElement>('[data-action="delete"]');
+      if (deleteBtn) deleteBtn.disabled = !this.selection && !activeNote;
+
+      const lyricInput = q<HTMLInputElement>('[data-action="lyric"]');
+      if (lyricInput) {
+        lyricInput.disabled = !activeNote;
+        if (!this.isElementFocused(lyricInput)) lyricInput.value = activeNote?.lyric ?? '';
+      }
+    }
+
+    const jianpuBtn = q<HTMLButtonElement>('[data-action="view-jianpu"]');
+    if (jianpuBtn) jianpuBtn.setAttribute('aria-pressed', String(this.view === 'jianpu'));
+    const staffBtn = q<HTMLButtonElement>('[data-action="view-staff"]');
+    if (staffBtn) staffBtn.setAttribute('aria-pressed', String(this.view === 'staff'));
+
+    const themeBtn = q<HTMLButtonElement>('[data-action="theme"]');
+    if (themeBtn) {
+      const title = this.resolvedTheme === 'dark' ? t('switch.toLight') : t('switch.toDark');
+      themeBtn.innerHTML = this.resolvedTheme === 'dark' ? ICONS.sun : ICONS.moon;
+      themeBtn.title = title;
+      themeBtn.setAttribute('aria-label', title);
+    }
+
+    const langBtn = q<HTMLButtonElement>('[data-action="lang"]');
+    if (langBtn) {
+      const span = langBtn.querySelector('span');
+      if (span) span.textContent = this.translator.lang === 'en' ? '中文' : 'EN';
+      langBtn.title = t('switch.language');
+      langBtn.setAttribute('aria-label', t('switch.language'));
+    }
+
+    this.hintsMainEl.textContent = this.readonlyMode ? t('hints.readonly') : t('hints.edit');
+    if (this.selection && !this.selection.indices && this.loopEnabled) {
+      this.hintsMetaEl.textContent = t('status.loop', {
+        start: this.selection.start + 1,
+        end: this.selection.end,
+      });
+      this.hintsMetaEl.setAttribute('data-active', 'true');
+    } else if (this.selection) {
+      this.hintsMetaEl.textContent = t('status.selection', {
+        count: selectionIndices(this.selection).length,
+      });
+      this.hintsMetaEl.setAttribute('data-active', 'false');
+    } else {
+      this.hintsMetaEl.textContent = t('status.ready');
+      this.hintsMetaEl.setAttribute('data-active', 'false');
+    }
+  }
+
+  private isElementFocused(el: Element): boolean {
+    const rootNode = this.root.getRootNode() as Document | ShadowRoot;
+    return rootNode.activeElement === el || document.activeElement === el;
+  }
+
+  private getWidth(): number {
+    const measured = this.scoreEl?.clientWidth || this.root?.clientWidth || this.config.width || 860;
+    return Math.max(300, Math.round(measured - 2));
+  }
+
+  private renderScore(): void {
+    const notes = this.notes();
+    if (this.cursor > notes.length) this.cursor = notes.length;
+    const width = this.getWidth();
+    this.lastRenderWidth = width;
+    const svg = renderScore(this.score, {
+      view: this.view,
+      width,
+      cursor: this.readonlyMode ? null : this.cursor,
+      activeNote: this.readonlyMode ? null : this.cursor > 0 ? this.cursor - 1 : null,
+      selection: this.selection,
+      showTitle: true,
+    });
+    this.scoreEl.innerHTML = svg;
+    this.updatePlayingHighlight();
+  }
+
+  private updatePlayingHighlight(): void {
+    if (!this.scoreEl) return;
+    this.scoreEl.querySelectorAll('.ds-note-group.is-playing').forEach((el) => el.classList.remove('is-playing'));
+    if (this.isPlaying && this.playingIndex !== null && this.playingIndex >= 0) {
+      const el = this.scoreEl.querySelector(`[data-note-index="${this.playingIndex}"]`);
+      if (el) el.classList.add('is-playing');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Player wiring
+  // ---------------------------------------------------------------------------
+
+  private bindPlayer(): void {
+    this.player.on('stateChange', (playing) => {
+      this.isPlaying = playing;
+      if (!playing) {
+        this.playingIndex = null;
+        this.updatePlayingHighlight();
+      }
+      this.syncToolbar();
+      this.emit('playStateChange', playing);
+    });
+    this.player.on('play', () => {
+      this.emit('play');
+    });
+    this.player.on('pause', () => {
+      this.emit('pause');
+      this.emit('playhead', null);
+    });
+    this.player.on('stop', () => {
+      this.emit('stop');
+      this.emit('playhead', null);
+    });
+    this.player.on('end', () => {
+      this.emit('end');
+      this.emit('playhead', null);
+    });
+    this.player.on('loop', (iteration) => this.emit('loop', iteration));
+    this.player.on('cursor', (index) => {
+      if (!this.isPlaying) {
+        this.playingIndex = null;
+        this.updatePlayingHighlight();
+        return;
+      }
+      this.playingIndex = index;
+      this.updatePlayingHighlight();
+      this.emit('playhead', index);
+    });
+  }
+
+  private syncPlayerLoop(): void {
+    if (this.loopEnabled && this.selection && !this.selection.indices && this.selection.end > this.selection.start) {
+      this.player.setLoop({ start: this.selection.start, end: this.selection.end });
+    } else {
+      this.player.setLoop(null);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Editing operations
+  // ---------------------------------------------------------------------------
+
+  private notes(): Note[] {
+    return this.score.tracks[0]?.notes ?? [];
+  }
+
+  private activeNote(): Note | undefined {
+    if (this.cursor <= 0) return undefined;
+    return this.notes()[this.cursor - 1];
+  }
+
+  private adoptOctaveFromActive(): void {
+    const note = this.activeNote();
+    if (!note || note.pitch === REST) return;
+    const info = degreeFromPitch(note.pitch, this.score.key);
+    if (info) this.inputOctave = info.octave;
+  }
+
+  private resetSelection(emit = true): void {
+    const hadSelection = !!this.selection;
+    const hadLoop = this.loopEnabled;
+    this.selection = null;
+    this.selectionAnchor = null;
+    this.loopEnabled = false;
+    if (emit && hadSelection) this.emit('selectionChange', null);
+    if (emit && (hadLoop || hadSelection)) this.emit('loopChange', null);
+  }
+
+  private announce(text: string): void {
+    if (this.liveEl) this.liveEl.textContent = text;
+  }
+
+  private afterEdit(): void {
+    const notes = this.notes();
+    this.cursor = clamp(this.cursor, 0, notes.length);
+    if (this.selection) {
+      this.selection = clampSelection(this.selection, notes.length);
+      if (!this.selection || this.selection.indices) this.loopEnabled = false;
+    } else {
+      this.loopEnabled = false;
+    }
+
+    if (this.player.isPlaying()) this.player.pause();
+    this.playingIndex = null;
+    this.isPlaying = this.player.isPlaying();
+    this.player.setScore(this.score, 0);
+    this.syncPlayerLoop();
+    this.adoptOctaveFromActive();
+    this.renderScore();
+    this.syncToolbar();
+    this.emit('change', cloneScore(this.score));
+    this.emit('cursorChange', this.cursor);
+  }
+
+  private runCommand(command: Command): void {
+    this.history.execute(this.score, command);
+    this.afterEdit();
+  }
+
+  private runUpdateNote(index: number, before: Note, after: Note, label: string, coalesceKey?: string): void {
+    if (sameNote(before, after)) return;
+    const command = new UpdateNoteCommand(0, index, before, after, label, coalesceKey);
+    this.runCommand(command);
+  }
+
+  private updateActiveNote(update: (note: Note) => Note | null, label: string, coalesceKey?: string): void {
+    if (this.readonlyMode) return;
+    const index = this.cursor - 1;
+    const notes = this.notes();
+    const before = notes[index];
+    if (!before) return;
+    const cloned = cloneNote(before);
+    const after = update(cloned);
+    if (!after) return;
+    this.runUpdateNote(index, before, after, label, coalesceKey);
+  }
+
+  private insertDegree(degree: number): void {
+    if (this.readonlyMode) return;
+    const duration = normalizeDuration(this.inputDuration * (this.inputDot ? 1.5 : 1));
+    const pitch = normalizePitch(pitchFromDegree(degree, this.inputOctave, this.score.key));
+    const note = createNote(pitch, duration);
+    this.insertNoteAtCursor(note, 'Insert note');
+  }
+
+  private insertRest(): void {
+    if (this.readonlyMode) return;
+    const duration = normalizeDuration(this.inputDuration * (this.inputDot ? 1.5 : 1));
+    this.insertNoteAtCursor(createRest(duration), 'Insert rest');
+  }
+
+  private insertNoteAtCursor(note: Note, label: string): void {
+    this.resetSelection();
+    const insertIndex = clamp(this.cursor, 0, this.notes().length);
+    this.cursor = insertIndex + 1;
+    this.selectionAnchor = insertIndex;
+    this.inputDot = false;
+    this.runCommand(new InsertNoteCommand(0, insertIndex, note, label));
+  }
+
+  private moveCursor(delta: number): void {
+    const notes = this.notes();
+    this.cursor = clamp(this.cursor + delta, 0, notes.length);
+    this.selectionAnchor = this.cursor > 0 ? this.cursor - 1 : null;
+    this.adoptOctaveFromActive();
+    this.renderScore();
+    this.syncToolbar();
+    this.emit('cursorChange', this.cursor);
+  }
+
+  private changeOctave(delta: number): void {
+    if (this.readonlyMode) return;
+    if (this.cursor <= 0) {
+      this.inputOctave = clamp(this.inputOctave + delta, -3, 3);
+      this.syncToolbar();
+      return;
+    }
+    this.updateActiveNote(
+      (note) => {
+        if (note.pitch === REST) return null;
+        const nextPitch = clamp(note.pitch + delta * 12, 0, 127);
+        if (nextPitch === note.pitch) return null;
+        note.pitch = nextPitch;
+        return note;
+      },
+      'Change octave',
+      `octave:0:${this.cursor - 1}`,
+    );
+  }
+
+  private toggleDotAction(): void {
+    if (this.readonlyMode) return;
+    if (this.cursor <= 0) {
+      this.inputDot = !this.inputDot;
+      this.syncToolbar();
+      return;
+    }
+    this.updateActiveNote(
+      (note) => {
+        note.duration = toggleDot(note.duration);
+        return note;
+      },
+      'Toggle dot',
+      `dot:0:${this.cursor - 1}`,
+    );
+  }
+
+  private toggleTie(): void {
+    if (this.readonlyMode) return;
+    this.updateActiveNote((note) => {
+      if (note.pitch === REST) return null;
+      if (note.tie) delete note.tie;
+      else note.tie = true;
+      return note;
+    }, 'Toggle tie');
+  }
+
+  private deleteBackward(): void {
+    if (this.readonlyMode) return;
+    if (this.selection) {
+      this.deleteSelection();
+      return;
+    }
+    if (this.cursor <= 0) return;
+    const index = this.cursor - 1;
+    if (index >= this.notes().length) return;
+    this.cursor = index;
+    this.runCommand(new RemoveNoteCommand(0, index, 'Delete note'));
+  }
+
+  private deleteForward(): void {
+    if (this.readonlyMode) return;
+    if (this.selection) {
+      this.deleteSelection();
+      return;
+    }
+    if (this.cursor >= this.notes().length) return;
+    this.runCommand(new RemoveNoteCommand(0, this.cursor, 'Delete note'));
+  }
+
+  private deleteSelection(): void {
+    if (this.readonlyMode) return;
+    const sel = this.selection;
+    if (!sel) return;
+    const indices = selectionIndices(sel);
+    this.cursor = sel.start;
+    this.resetSelection();
+    if (sel.indices) {
+      this.runCommand(new RemoveIndicesCommand(0, indices, 'Delete selection'));
+    } else {
+      this.runCommand(new RemoveRangeCommand(0, sel.start, sel.end, 'Delete selection'));
+    }
+  }
+
+  private copySelectionOrNote(): void {
+    if (this.readonlyMode) return;
+    const notes = this.notes();
+    let copied: Note[] = [];
+    if (this.selection) {
+      copied = selectionIndices(this.selection)
+        .map((index) => notes[index])
+        .filter((note): note is Note => !!note)
+        .map(cloneNote);
+    } else {
+      const note = this.activeNote();
+      if (note) copied = [cloneNote(note)];
+    }
+    if (copied.length === 0) return;
+    this.clipboard = copied;
+    this.announce(this.translator.t('status.copied', { count: copied.length }));
+    this.syncToolbar();
+  }
+
+  private paste(): void {
+    if (this.readonlyMode || this.clipboard.length === 0) return;
+    const count = this.clipboard.length;
+    this.resetSelection();
+    const insertIndex = clamp(this.cursor, 0, this.notes().length);
+    this.cursor = insertIndex + count;
+    this.selectionAnchor = this.cursor - 1;
+    this.runCommand(new InsertNotesCommand(0, insertIndex, this.clipboard));
+    this.announce(this.translator.t('status.pasted', { count }));
+  }
+
+  private selectAll(): void {
+    const count = this.notes().length;
+    if (count === 0) return;
+    this.selection = { trackIndex: 0, start: 0, end: count };
+    this.selectionAnchor = 0;
+    this.loopEnabled = true;
+    this.syncPlayerLoop();
+    this.emit('selectionChange', cloneSelection(this.selection));
+    this.emit('loopChange', this.getLoop());
+    this.renderScore();
+    this.syncToolbar();
+  }
+
+  private toggleLoop(): void {
+    const count = this.notes().length;
+    if (count === 0 || this.selection?.indices) return;
+    if (this.selection) {
+      this.loopEnabled = !this.loopEnabled;
+    } else {
+      this.selection = { trackIndex: 0, start: 0, end: count };
+      this.selectionAnchor = 0;
+      this.loopEnabled = true;
+      this.emit('selectionChange', cloneSelection(this.selection));
+      this.emit('loopChange', this.getLoop());
+    }
+    this.syncPlayerLoop();
+    this.emit('loopChange', this.getLoop());
+    this.renderScore();
+    this.syncToolbar();
+  }
+
+  private isLoopActive(): boolean {
+    return !!(this.loopEnabled && this.selection && !this.selection.indices);
+  }
+
+  private extendSelectionByArrow(delta: number): void {
+    const notes = this.notes();
+    if (notes.length === 0) return;
+    const activeIndex = clamp(this.cursor > 0 ? this.cursor - 1 : 0, 0, notes.length - 1);
+    if (this.selectionAnchor === null) this.selectionAnchor = activeIndex;
+    const nextIndex = clamp(activeIndex + delta, 0, notes.length - 1);
+    this.cursor = nextIndex + 1;
+    this.inputDot = false;
+    this.adoptOctaveFromActive();
+    const selection = makeSelection(
+      0,
+      Math.min(this.selectionAnchor, nextIndex),
+      Math.max(this.selectionAnchor, nextIndex) + 1,
+    );
+    this.selection = selection;
+    this.loopEnabled = !!selection;
+    this.syncPlayerLoop();
+    this.emit('selectionChange', selection ? cloneSelection(selection) : null);
+    this.emit('loopChange', this.getLoop());
+    this.renderScore();
+    this.syncToolbar();
+    this.emit('cursorChange', this.cursor);
+  }
+
+  private setInputDuration(value: number): void {
+    const allowed = DURATION_CHOICES.map((c) => c.value);
+    let next = value;
+    if (!allowed.some((v) => Math.abs(v - value) < 1e-6)) {
+      next = allowed.reduce(
+        (best, candidate) => (Math.abs(candidate - value) < Math.abs(best - value) ? candidate : best),
+        1,
+      );
+    }
+    this.inputDuration = next;
+    this.syncToolbar();
+  }
+
+  private stepDuration(shorter: boolean): void {
+    const values = DURATION_CHOICES.map((c) => c.value);
+    const currentIndex = values.findIndex((v) => Math.abs(v - this.inputDuration) < 1e-6);
+    const index = currentIndex < 0 ? values.indexOf(1) : currentIndex;
+    const next = shorter ? values[Math.min(values.length - 1, index + 1)] : values[Math.max(0, index - 1)];
+    this.setInputDuration(next);
+  }
+
+  private changeKey(value: number): void {
+    const target = normalizeKey(value);
+    if (target === normalizeKey(this.score.key)) return;
+    this.runCommand(new SetKeyTransposeCommand(target));
+  }
+
+  private changeTimeSignature(num: number, den: number): void {
+    const current = this.score.timeSignature;
+    if (current[0] === num && current[1] === den) return;
+    this.runCommand(new SetTimeSignatureCommand([num, den]));
+  }
+
+  private changeTempo(value: number): void {
+    if (!Number.isFinite(value)) {
+      this.syncToolbar();
+      return;
+    }
+    const tempo = normalizeTempo(value);
+    if (tempo === this.score.tempo) {
+      this.syncToolbar();
+      return;
+    }
+    this.runCommand(new SetTempoCommand(tempo));
+  }
+
+  private transposeBy(semitones: number): void {
+    if (this.readonlyMode) return;
+    this.runCommand(new TransposeCommand({ semitones }));
+  }
+
+  private onLyricInput(value: string): void {
+    if (this.readonlyMode) return;
+    const index = this.cursor - 1;
+    const notes = this.notes();
+    const before = notes[index];
+    if (!before) return;
+    const after = cloneNote(before);
+    if (value === '') delete after.lyric;
+    else after.lyric = value;
+    this.runUpdateNote(index, before, after, 'Edit lyric', `lyric:0:${index}`);
+  }
+
+  private onMetaInput(field: 'title' | 'composer', value: string): void {
+    if (this.readonlyMode) return;
+    this.setMetaValue(field, value, field === 'title' ? 'Edit title' : 'Edit composer', `meta:${field}`);
+  }
+
+  private setMetaValue(field: 'title' | 'composer', value: string, label: string, coalesceKey?: string): void {
+    const current = this.score[field] ?? '';
+    const normalizedBefore = current.trim().length > 0 ? current : undefined;
+    const normalizedAfter = value.trim().length > 0 ? value : undefined;
+    if (normalizedBefore === normalizedAfter) return;
+    this.runCommand(new UpdateMetaCommand(field, value, label, coalesceKey));
+  }
+
+  private advanceLyric(): void {
+    const notes = this.notes();
+    if (this.cursor < notes.length) {
+      this.cursor += 1;
+      this.adoptOctaveFromActive();
+      this.renderScore();
+      this.syncToolbar();
+      this.emit('cursorChange', this.cursor);
+      const input = this.toolbarEl.querySelector('[data-action="lyric"]') as HTMLInputElement | null;
+      if (input) {
+        input.value = notes[this.cursor - 1]?.lyric ?? '';
+        try {
+          input.select();
+        } catch {
+          /* ignore */
+        }
+      }
+    } else {
+      const input = this.toolbarEl.querySelector('[data-action="lyric"]') as HTMLInputElement | null;
+      input?.blur();
+      this.focusScore();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Events
+  // ---------------------------------------------------------------------------
+
+  private attachEvents(): void {
+    const signal = this.abort.signal;
+    this.root.addEventListener('click', this.handleClick, { signal });
+    this.root.addEventListener('change', this.handleChange, { signal });
+    this.root.addEventListener('input', this.handleInput, { signal });
+    this.root.addEventListener('focusout', this.handleFocusOut, { signal });
+    this.root.addEventListener('keydown', this.handleKeyDown, { signal });
+    this.scoreEl.addEventListener('pointerdown', this.handleScorePointerDown, { signal });
+    this.scoreEl.addEventListener('dblclick', this.handleScoreDoubleClick, { signal });
+  }
+
+  private handleClick = (event: MouseEvent): void => {
+    const target = event.target as Element | null;
+    const el = target?.closest?.('[data-action]') as HTMLElement | null;
+    if (!el || !this.root.contains(el)) return;
+    if (el.tagName !== 'BUTTON') return;
+    const action = el.getAttribute('data-action');
+    switch (action) {
+      case 'play':
+        this.togglePlay();
+        this.focusScore();
+        break;
+      case 'stop':
+        this.stop();
+        this.focusScore();
+        break;
+      case 'loop':
+        this.toggleLoop();
+        this.focusScore();
+        break;
+      case 'dot':
+        this.toggleDotAction();
+        this.focusScore();
+        break;
+      case 'rest':
+        this.insertRest();
+        this.focusScore();
+        break;
+      case 'tie':
+        this.toggleTie();
+        this.focusScore();
+        break;
+      case 'octave-down':
+        this.changeOctave(-1);
+        this.focusScore();
+        break;
+      case 'octave-up':
+        this.changeOctave(1);
+        this.focusScore();
+        break;
+      case 'undo':
+        this.undo();
+        this.focusScore();
+        break;
+      case 'redo':
+        this.redo();
+        this.focusScore();
+        break;
+      case 'copy':
+        this.copySelectionOrNote();
+        this.focusScore();
+        break;
+      case 'paste':
+        this.paste();
+        this.focusScore();
+        break;
+      case 'delete':
+        if (this.selection) this.deleteSelection();
+        else if (this.cursor > 0) this.deleteBackward();
+        else this.deleteForward();
+        this.focusScore();
+        break;
+      case 'transpose-down':
+        this.transposeBy(-1);
+        this.focusScore();
+        break;
+      case 'transpose-up':
+        this.transposeBy(1);
+        this.focusScore();
+        break;
+      case 'view-jianpu':
+        this.setView('jianpu', { persist: true });
+        this.focusScore();
+        break;
+      case 'view-staff':
+        this.setView('staff', { persist: true });
+        this.focusScore();
+        break;
+      case 'theme':
+        this.toggleTheme();
+        break;
+      case 'lang':
+        this.toggleLanguage();
+        this.focusScore();
+        break;
+      default:
+        break;
+    }
+  };
+
+  private handleChange = (event: Event): void => {
+    const el = event.target as HTMLElement | null;
+    if (!el) return;
+    const action = el.getAttribute('data-action');
+    if (!action) return;
+    switch (action) {
+      case 'rate':
+        this.setRate(Number((el as HTMLSelectElement).value));
+        this.focusScore();
+        break;
+      case 'key':
+        this.changeKey(Number((el as HTMLSelectElement).value));
+        this.focusScore();
+        break;
+      case 'time': {
+        const [num, den] = (el as HTMLSelectElement).value.split('/').map((part) => Number(part));
+        if (Number.isFinite(num) && Number.isFinite(den)) {
+          this.changeTimeSignature(num, den);
+          this.focusScore();
+        }
+        break;
+      }
+      case 'tempo':
+        this.changeTempo(Number((el as HTMLInputElement).value));
+        this.focusScore();
+        break;
+      case 'duration':
+        this.setInputDuration(Number((el as HTMLSelectElement).value));
+        this.focusScore();
+        break;
+      case 'export': {
+        const select = el as HTMLSelectElement;
+        const format = select.value;
+        if (format === 'json' || format === 'musicxml' || format === 'midi' || format === 'pdf') {
+          void Promise.resolve(this.downloadScore(format)).catch(() => undefined);
+        }
+        select.value = '';
+        break;
+      }
+      default:
+        break;
+    }
+  };
+
+  private handleInput = (event: Event): void => {
+    const el = event.target as HTMLElement | null;
+    if (!el) return;
+    const action = el.getAttribute('data-action');
+    if (action === 'lyric') {
+      this.onLyricInput((el as HTMLInputElement).value);
+    } else if (action === 'title' || action === 'composer') {
+      this.onMetaInput(action, (el as HTMLInputElement).value);
+    }
+  };
+
+  private handleFocusOut = (event: FocusEvent): void => {
+    const el = event.target as HTMLInputElement | null;
+    if (!el) return;
+    const action = el.getAttribute('data-action');
+    if (action !== 'title' && action !== 'composer') return;
+    const trimmed = el.value.trim();
+    if (trimmed === el.value) return;
+    el.value = trimmed;
+    this.setMetaValue(action, trimmed, action === 'title' ? 'Edit title' : 'Edit composer', `meta:${action}`);
+  };
+
+  private handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.isComposing) return;
+    const target = event.target as HTMLElement | null;
+    if (target) {
+      const action = target.getAttribute?.('data-action');
+      const tag = target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') {
+        if (action === 'lyric') {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            this.advanceLyric();
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            target.blur();
+            this.focusScore();
+          }
+        } else if (event.key === 'Escape' || event.key === 'Enter') {
+          event.preventDefault();
+          (target as HTMLInputElement).blur();
+          this.focusScore();
+        }
+        return;
+      }
+      if (tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') {
+        if (event.key === 'Escape') this.focusScore();
+        return;
+      }
+    }
+
+    const mod = event.metaKey || event.ctrlKey;
+    if (mod) {
+      const key = event.key.toLowerCase();
+      if (key === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) this.redo();
+        else this.undo();
+        return;
+      }
+      if (key === 'y') {
+        event.preventDefault();
+        this.redo();
+        return;
+      }
+      if (key === 'c') {
+        if (!this.readonlyMode) {
+          event.preventDefault();
+          this.copySelectionOrNote();
+        }
+        return;
+      }
+      if (key === 'v') {
+        if (!this.readonlyMode) {
+          event.preventDefault();
+          this.paste();
+        }
+        return;
+      }
+      if (key === 'a') {
+        event.preventDefault();
+        this.selectAll();
+        return;
+      }
+      return;
+    }
+
+    if (event.key === ' ' || event.code === 'Space') {
+      event.preventDefault();
+      this.togglePlay();
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      if (this.selection) {
+        event.preventDefault();
+        this.clearSelection();
+      }
+      return;
+    }
+
+    if (this.readonlyMode) return;
+
+    if (event.key >= '1' && event.key <= '7') {
+      event.preventDefault();
+      this.insertDegree(Number(event.key));
+      return;
+    }
+    if (event.key === '0') {
+      event.preventDefault();
+      this.insertRest();
+      return;
+    }
+    if (event.key === '.') {
+      event.preventDefault();
+      this.toggleDotAction();
+      return;
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      if (event.shiftKey) this.extendSelectionByArrow(-1);
+      else this.moveCursor(-1);
+      return;
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      if (event.shiftKey) this.extendSelectionByArrow(1);
+      else this.moveCursor(1);
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.changeOctave(1);
+      return;
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.changeOctave(-1);
+      return;
+    }
+    if (event.key === 'Backspace') {
+      event.preventDefault();
+      this.deleteBackward();
+      return;
+    }
+    if (event.key === 'Delete') {
+      event.preventDefault();
+      this.deleteForward();
+      return;
+    }
+    if (event.key === '-' || event.key === '_') {
+      event.preventDefault();
+      this.stepDuration(true);
+      return;
+    }
+    if (event.key === '=' || event.key === '+') {
+      event.preventDefault();
+      this.stepDuration(false);
+      return;
+    }
+    if (event.key.toLowerCase() === 't') {
+      event.preventDefault();
+      this.toggleTie();
+      return;
+    }
+    if (event.key.toLowerCase() === 'l') {
+      event.preventDefault();
+      const input = this.toolbarEl.querySelector('[data-action="lyric"]') as HTMLInputElement | null;
+      if (input && !input.disabled) {
+        input.focus();
+        try {
+          input.select();
+        } catch {
+          /* ignore */
+        }
+      }
+      return;
+    }
+  };
+
+  private handleScorePointerDown = (event: PointerEvent): void => {
+    if (event.button !== undefined && event.button !== 0) return;
+    const target = event.target as Element | null;
+    const noteEl = target?.closest?.('[data-note-index]') as Element | null;
+    this.focusScore();
+    if (!noteEl || !this.scoreEl.contains(noteEl)) {
+      if (this.selection) this.clearSelection();
+      return;
+    }
+    event.preventDefault();
+    const rawIndex = noteEl.getAttribute('data-note-index');
+    if (rawIndex === null) return;
+    const anchor = Number(rawIndex);
+    if (!Number.isFinite(anchor)) return;
+    this.startPointerInteraction(event, anchor);
+  };
+
+  private startPointerInteraction(event: PointerEvent, anchor: number): void {
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const shiftKey = event.shiftKey;
+    const metaKey = event.metaKey || event.ctrlKey;
+    let dragging = false;
+    let hoverIndex = anchor;
+
+    const onMove = (ev: PointerEvent): void => {
+      if (!dragging && Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) > 5) dragging = true;
+      if (!dragging) return;
+      const found = this.noteIndexFromPoint(ev.clientX, ev.clientY);
+      if (found !== null) hoverIndex = found;
+      const next = makeSelection(0, Math.min(anchor, hoverIndex), Math.max(anchor, hoverIndex) + 1);
+      if (!sameSelection(next, this.selection)) {
+        this.selection = next;
+        this.selectionAnchor = anchor;
+        this.loopEnabled = !!next;
+        this.syncPlayerLoop();
+        this.emit('selectionChange', next ? cloneSelection(next) : null);
+        this.emit('loopChange', this.getLoop());
+        this.renderScore();
+        this.syncToolbar();
+      }
+    };
+
+    const cleanup = (): void => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+
+    const onUp = (ev: PointerEvent): void => {
+      cleanup();
+      void ev;
+      if (!dragging) this.handleNoteClick(anchor, { shiftKey, metaKey });
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  private noteIndexFromPoint(x: number, y: number): number | null {
+    try {
+      if (typeof document.elementFromPoint !== 'function') return null;
+      const el = document.elementFromPoint(x, y) as Element | null;
+      const noteEl = el?.closest?.('[data-note-index]') as Element | null;
+      if (!noteEl) return null;
+      if (!this.scoreEl.contains(noteEl) && !this.mountNode.contains(noteEl)) return null;
+      const raw = noteEl.getAttribute('data-note-index');
+      if (raw === null) return null;
+      const index = Number(raw);
+      return Number.isFinite(index) ? index : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private handleNoteClick(
+    index: number,
+    modifiers: { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean } = {},
+  ): void {
+    const notes = this.notes();
+    if (!notes[index]) return;
+
+    if (modifiers.shiftKey) {
+      const anchor = this.selectionAnchor ?? (this.cursor > 0 ? Math.min(this.cursor - 1, notes.length - 1) : index);
+      const selection = makeSelection(0, Math.min(anchor, index), Math.max(anchor, index) + 1);
+      this.selection = selection;
+      this.selectionAnchor = anchor;
+      this.loopEnabled = !!selection;
+      if (!this.readonlyMode) {
+        this.cursor = clamp(index + 1, 0, notes.length);
+        this.inputDot = false;
+        this.adoptOctaveFromActive();
+        this.emit('cursorChange', this.cursor);
+      }
+      this.syncPlayerLoop();
+      this.emit('selectionChange', selection ? cloneSelection(selection) : null);
+      this.emit('loopChange', this.getLoop());
+      this.renderScore();
+      this.syncToolbar();
+      return;
+    }
+
+    if (modifiers.metaKey || modifiers.ctrlKey) {
+      let current = this.selection ? selectionIndices(this.selection) : [];
+      const anchor = this.selectionAnchor;
+      if (!this.selection && anchor !== null && anchor !== index && anchor >= 0 && anchor < notes.length) {
+        current = [anchor];
+      }
+      const next = current.includes(index) ? current.filter((item) => item !== index) : [...current, index];
+      const selection = makeIndicesSelection(0, next, notes.length);
+      this.selection = selection;
+      this.selectionAnchor = index;
+      this.loopEnabled = !!selection && !selection.indices;
+      this.syncPlayerLoop();
+      this.emit('selectionChange', selection ? cloneSelection(selection) : null);
+      this.emit('loopChange', this.getLoop());
+      this.renderScore();
+      this.syncToolbar();
+      return;
+    }
+
+    if (this.selection?.indices) {
+      this.selection = null;
+      this.loopEnabled = false;
+      this.syncPlayerLoop();
+      this.emit('selectionChange', null);
+      this.emit('loopChange', null);
+      if (this.readonlyMode) {
+        this.renderScore();
+        this.syncToolbar();
+      }
+    }
+    this.selectionAnchor = index;
+    this.player.seekToNote(index);
+    if (!this.readonlyMode) {
+      this.cursor = clamp(index + 1, 0, notes.length);
+      this.inputDot = false;
+      this.adoptOctaveFromActive();
+      this.renderScore();
+      this.syncToolbar();
+      this.emit('cursorChange', this.cursor);
+    }
+  }
+
+  private handleScoreDoubleClick = (event: MouseEvent): void => {
+    const target = event.target as Element | null;
+    const noteEl = target?.closest?.('[data-note-index]') as Element | null;
+    if (!noteEl) return;
+    const rawMeasure = noteEl.getAttribute('data-measure-index');
+    if (rawMeasure === null) return;
+    const measureIndex = Number(rawMeasure);
+    const notes = this.notes();
+    const measures = splitMeasures(notes, measureCapacity(this.score.timeSignature));
+    const measure = measures.find((m) => m.index === measureIndex);
+    if (!measure || measure.notes.length === 0) return;
+    const start = measure.notes[0].index;
+    const end = measure.notes[measure.notes.length - 1].index + 1;
+    this.selection = { trackIndex: 0, start, end };
+    this.loopEnabled = true;
+    this.syncPlayerLoop();
+    this.emit('selectionChange', { ...this.selection });
+    this.emit('loopChange', this.getLoop());
+    this.renderScore();
+    this.syncToolbar();
+  };
+
+  // ---------------------------------------------------------------------------
+  // Theme / language
+  // ---------------------------------------------------------------------------
+
+  private toggleLanguage(): void {
+    if (this.langSetting !== 'auto') return;
+    const current = this.translator.lang;
+    const next: KnownLanguage = current === 'en' ? 'zh' : 'en';
+    setStoredLanguage(next);
+    this.applyLanguage(next);
+  }
+
+  private applyLanguage(lang: KnownLanguage): void {
+    this.translator = createTranslator(lang, this.config.catalogs);
+    this.renderToolbar();
+    this.scoreEl.setAttribute('aria-label', this.translator.t('aria.score'));
+    this.emit('languageChange', this.translator.lang);
+  }
+
+  private toggleTheme(): void {
+    if (this.themeSetting !== 'auto') return;
+    const next: ResolvedTheme = this.resolvedTheme === 'dark' ? 'light' : 'dark';
+    setStoredTheme(next);
+    this.applyResolvedTheme(next);
+  }
+
+  private applyResolvedTheme(theme: ResolvedTheme): void {
+    this.resolvedTheme = theme;
+    applyThemeToElement(this.root, theme);
+    this.syncToolbar();
+    this.emit('themeChange', theme);
+  }
+
+  private watchTheme(): void {
+    this.themeUnwatch?.();
+    this.themeUnwatch = watchSystemTheme((systemTheme) => {
+      if (this.themeSetting !== 'auto') return;
+      if (getStoredTheme()) return;
+      if (systemTheme === this.resolvedTheme) return;
+      this.applyResolvedTheme(systemTheme);
+    });
+  }
+
+  private setupResizeObserver(): void {
+    const schedule = (): void => {
+      if (this.destroyed || this.resizeRaf !== null) return;
+      const raf =
+        typeof requestAnimationFrame === 'function'
+          ? requestAnimationFrame
+          : (cb: FrameRequestCallback) => setTimeout(() => cb(0), 16);
+      this.resizeRaf = raf(() => {
+        this.resizeRaf = null;
+        if (this.destroyed) return;
+        const width = this.getWidth();
+        if (Math.abs(width - this.lastRenderWidth) >= 2) this.renderScore();
+      }) as unknown as number;
+    };
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(schedule);
+      this.resizeObserver.observe(this.root);
+    } else {
+      window.addEventListener('resize', schedule, { signal: this.abort.signal });
+    }
+  }
+
+  private emit<K extends EditorEventName>(event: K, ...args: Parameters<EditorEvents[K]>): void {
+    const set = this.listeners.get(event);
+    if (set) {
+      for (const handler of Array.from(set)) {
+        (handler as (...a: unknown[]) => void)(...args);
+      }
+    }
+    const first = args[0] as unknown;
+    switch (event) {
+      case 'change':
+        this.config.onChange?.(first as Score);
+        break;
+      case 'selectionChange':
+        this.config.onSelectionChange?.(first as Selection | null);
+        break;
+      case 'playStateChange':
+        this.config.onPlayStateChange?.(first as boolean);
+        break;
+      case 'themeChange':
+        this.config.onThemeChange?.(first as ResolvedTheme);
+        break;
+      case 'languageChange':
+        this.config.onLanguageChange?.(first as KnownLanguage);
+        break;
+      default:
+        break;
+    }
+  }
+}
+
+export function createEditor(config: EditorConfig): DuoScoreEditor {
+  return new DuoScoreEditor(config);
+}

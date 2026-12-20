@@ -1,0 +1,29 @@
+---
+layout: home
+
+hero:
+  name: DuoScore
+  text: One score. Two notations.
+  tagline: An open-source TypeScript score editor with native staff and jianpu views, audio-clock playback, drag-to-loop practice, and a one-script embeddable Web Component.
+  actions:
+    - theme: brand
+      text: Get started
+      link: /guide/getting-started
+    - theme: alt
+      text: API reference
+      link: /api/editor
+
+features:
+  - title: Single data model
+    details: Staff and jianpu are two renderers over the same Score object. Transposition, cursor movement and section looping are implemented once.
+  - title: Pure SVG rendering
+    details: render(score, view) returns an SVG string with no framework dependency — it works in the browser and in SSR.
+  - title: Zero-drift playback
+    details: Note events are scheduled against AudioContext time with a 200ms lookahead; the highlight cursor reads the same clock.
+  - title: Frame any workflow
+    details: Keyboard-first jianpu entry, dotted durations, ties, rests, per-note lyrics, undo/redo, copy/paste and loop selection.
+  - title: Bilingual and themed
+    details: English and Chinese out of the box with browser detection and localStorage memory; light/dark themes driven by CSS variables.
+  - title: Embed anywhere
+    details: Use duoscore-editor from npm in React, Vue or vanilla JS, or load duoscore-embed from a CDN and drop in a custom element.
+---

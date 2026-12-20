@@ -1,0 +1,197 @@
+# duoscore-editor
+
+Framework-agnostic interactive editor with toolbar, keyboard/pointer input, selection loop, i18n catalogues and theme handling. It imports `duoscore-core`, `duoscore-render` and `duoscore-player`, and injects only scoped `.ds-*` CSS.
+
+```ts
+import { createEditor, DuoScoreEditor } from 'duoscore-editor';
+```
+
+## Creating an editor
+
+```ts
+const editor = createEditor({
+  container: document.querySelector('#score')!,
+  score, // Score object or JSON string; defaults to an empty score
+  view: 'auto', // 'auto' | 'jianpu' | 'staff' (auto: saved choice, default staff)
+  lang: 'auto', // 'auto' | 'en' | 'zh' | code with a matching catalogue
+  theme: 'auto', // 'auto' | 'light' | 'dark'
+  readonly: false, // hide editing UI; keeps playback + loop selection
+  shadow: false, // mount inside a Shadow DOM when true
+  width: 900, // fallback width before layout measurement
+  rate: 1, // playback rate
+  autofocus: false, // focus the score surface on mount
+  catalogs: undefined, // extra translation catalogues { lang: { key: text } }
+  onChange: (score) => {},
+  onSelectionChange: (selection) => {},
+  onPlayStateChange: (playing) => {},
+  onThemeChange: (theme) => {},
+  onLanguageChange: (lang) => {},
+});
+```
+
+`DuoScoreEditor` is the class behind `createEditor`; both are exported.
+
+## Methods
+
+### Score & view
+
+| Method                                                                       | Description                                                                                                    |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `loadScore(input)`                                                           | Validate and load a `Score` object/JSON string; resets cursor, selection, history and playback; emits `change` |
+| `getScore()`                                                                 | Deep clone of the current score                                                                                |
+| `setTitle(title)`                                                            | Update the song title (`score.title`, empty clears it); undoable and live-previewed in the score header        |
+| `setComposer(composer)`                                                      | Update the composer/author credit (`score.composer`, empty clears it); undoable                                |
+| `exportScore(format, options?)`                                              | Serialize: `'json'` / `'musicxml'` strings, `'midi'` `Uint8Array`, `'pdf'` `Promise<Uint8Array>`               |
+| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportPDF(options?)` | Format-specific exports (PDF uses the current view and Canvas rasterization)                                   |
+| `downloadScore(format, options?)`                                            | Trigger a browser download (`json` / `musicxml` / `midi` / `pdf`); available in read-only mode too             |
+| `setView(view, { persist? })` / `getView()`                                  | Switch `'jianpu'` ⇄ `'staff'` keeping cursor/selection; toolbar clicks persist to `duoscore.view`              |
+| `setViewSetting(setting)`                                                    | Re-resolve view from `'auto'` or an explicit setting (see `resolveView`)                                       |
+| `setReadonly(bool)` / `isReadonly()`                                         | Toggle read-only mode in place                                                                                 |
+
+### Configuration
+
+| Method                                   | Description                                                                                         |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `setLanguage(setting)` / `getLanguage()` | Explicit language forces it and hides the toolbar switch; `'auto'` resolves stored/browser language |
+| `setTheme(setting)` / `getTheme()`       | Explicit theme forces it; `'auto'` resolves stored/system theme                                     |
+| `setRate(rate)` / `getRate()`            | Player rate + toolbar select                                                                        |
+| `focusScore()`                           | Move keyboard focus to the score surface                                                            |
+| `getPlayer()`                            | Underlying `ScorePlayer` (advanced use)                                                             |
+
+### Transport
+
+| Method                                | Description                                   |
+| ------------------------------------- | --------------------------------------------- |
+| `play(fromNoteIndex?)`                | Start/resume; optionally seek to a note first |
+| `pause()` / `stop()` / `togglePlay()` | Transport controls                            |
+| `playFromNote(index)`                 | Seek to a note and start playing              |
+
+### Selection & loop
+
+| Method                                         | Description                                                                       |
+| ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| `setLoopRange(start, end)`                     | Select notes `[start, end)` and enable looping                                    |
+| `clearLoop()`                                  | Disable looping but keep the selection highlight                                  |
+| `getLoop()`                                    | `{ start, end } \| null` — active loop range in note indices                      |
+| `getSelection()` / `setSelection(sel \| null)` | Read/write `{ trackIndex, start, end }`; setting a selection also enables looping |
+| `clearSelection()`                             | Remove selection and looping                                                      |
+
+### History
+
+`undo()` / `redo()` — undo/redo through the `History` stack. Also exposed as toolbar buttons and `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z`.
+
+### Lifecycle
+
+`destroy()` — stops playback, disconnects observers/listeners and removes the mounted DOM and shadow style.
+
+## Events
+
+```ts
+const off = editor.on('change', (score) => save(score));
+off();
+
+editor.on('selectionChange', (selection) => {}); // Selection | null
+editor.on('play', () => {});
+editor.on('pause', () => {});
+editor.on('stop', () => {});
+editor.on('end', () => {});
+editor.on('loop', (iteration) => {});
+editor.on('playStateChange', (playing) => {});
+editor.on('loopChange', (range) => {}); // { start, end } | null
+editor.on('viewChange', (view) => {});
+editor.on('themeChange', (theme) => {});
+editor.on('languageChange', (lang) => {});
+editor.on('cursorChange', (cursor) => {}); // editing insertion index
+editor.on('playhead', (noteIndex) => {}); // playback note index | null
+editor.on('rateChange', (rate) => {});
+```
+
+The callback options in `createEditor` (`onChange`, `onSelectionChange`, `onPlayStateChange`, `onThemeChange`, `onLanguageChange`) fire in addition to `on(...)` listeners.
+
+## Editing behaviour
+
+### Keyboard shortcuts
+
+Handled when focus is inside the editor (score surface):
+
+| Key                                            | Action                                                                                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `1`–`7`                                        | Insert degree in the current key                                                                                                              |
+| `0`                                            | Insert rest                                                                                                                                   |
+| `.`                                            | Toggle dot on the active note (`cursor - 1`); with no active note toggles the dot for the next input                                          |
+| `←` / `→`                                      | Move insertion cursor                                                                                                                         |
+| `↑` / `↓`                                      | Shift active note octave ±1 (updates the input octave); also the **Higher / Lower** toolbar buttons (disabled when no pitched note is active) |
+| `-` / `_` and `=` / `+`                        | Shorter / longer duration for subsequently inserted notes (whole → half → quarter → eighth → sixteenth)                                       |
+| `Backspace`                                    | Delete selection, else delete the note before the cursor                                                                                      |
+| `Delete`                                       | Delete selection, else delete the note at the cursor                                                                                          |
+| `T`                                            | Toggle tie on the active note                                                                                                                 |
+| `L`                                            | Focus the lyric input; `Enter` commits and moves to the next note, `Escape` returns to the score                                              |
+| `Space`                                        | Play / pause                                                                                                                                  |
+| `Escape`                                       | Clear selection                                                                                                                               |
+| `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, `Ctrl/Cmd+Y` | Undo / redo                                                                                                                                   |
+| `Ctrl/Cmd+C`, `Ctrl/Cmd+V`                     | Copy active note or selection; paste at cursor                                                                                                |
+| `Ctrl/Cmd+A`                                   | Select all notes (enables loop)                                                                                                               |
+
+Keyboard editing shortcuts are disabled in `readonly` mode; transport shortcuts, click-to-seek and drag selection remain active.
+
+### Pointer interaction
+
+- **Click a note** — seek the player to that note and make it the active note (cursor = index + 1) in edit mode.
+- **Drag across notes** — select the range and enable looping (emits `selectionChange`, `loopChange`). Works in read-only mode.
+- **Shift + click / Shift + ←→** — select a contiguous range from the anchor note. **Ctrl/Cmd + click** — toggle individual notes for a non-contiguous multi-selection (stored as `selection.indices`; loop button is disabled while the selection is non-contiguous).
+- **Copy / Paste** — toolbar buttons or `Ctrl/Cmd+C` / `Ctrl/Cmd+V` copy all selected notes (or the active note) with lyrics/ties/durations and insert them at the cursor; `Delete`/`Backspace` removes the selection as one undo step. `getSelectedIndices()` returns the flat list of selected note indices.
+- **Double-click a note** — select its whole measure for looping.
+- **Click empty score space** — clear the selection.
+- **Toolbar** — the first row contains **Title** and **Author** inputs for `score.title` and `score.composer`; edits update the score header live, are coalesced for undo, and are trimmed on blur (hidden in `readonly` mode). Below them: play/pause, stop, loop, speed (`0.5×`–`2×`), key (`1=C` …), meter, tempo, next-note duration, dot, rest, tie, undo/redo, copy/paste/delete, transpose ±1 semitone, lyric input, view switch, theme toggle (in `auto` mode), language toggle (in `auto` mode).
+
+### Lyric editing
+
+The lyric input mirrors the active note's lyric. Typing executes coalesced `UpdateNoteCommand`s (`coalesceKey = lyric:track:index`), so an entire word is undone in one step. Pressing `Enter` advances the cursor to the next note while keeping the input focused for fast lyric entry.
+
+### Playback interaction
+
+- Editing any note or metadata pauses playback, rebuilds the timeline and resets the position.
+- Selection + `loopEnabled` is forwarded to `ScorePlayer.setLoop(...)`; ties are expanded by the player.
+- The playhead highlight is applied by toggling `.is-playing` on the existing `[data-note-index]` group instead of re-rendering the SVG on every note.
+
+## Localization helpers
+
+Also exported from `duoscore-editor`:
+
+```ts
+import {
+  createTranslator,
+  resolveLanguage,
+  detectBrowserLanguage,
+  normalizeLanguage,
+  getStoredLanguage,
+  setStoredLanguage,
+  LANG_STORAGE_KEY,
+  BUILTIN_MESSAGES,
+  SUPPORTED_LANGUAGES,
+} from 'duoscore-editor';
+```
+
+See [i18n & Themes](../guide/i18n-theme).
+
+## Theme helpers
+
+```ts
+import {
+  resolveTheme,
+  getSystemTheme,
+  getStoredTheme,
+  setStoredTheme,
+  applyThemeToElement,
+  watchSystemTheme,
+  THEME_STORAGE_KEY,
+} from 'duoscore-editor';
+```
+
+`EDITOR_CSS` is the full scoped stylesheet string if you need to inject it yourself (for example in a non-standard shadow setup).
+
+## Styling & isolation
+
+- In normal mode, a single `<style id="duoscore-editor-style">` is injected into `document.head`; all UI selectors are prefixed with `.ds-` and scoped under `.ds-root`, and rendered SVG classes use the `ds-` prefix too.
+- With `shadow: true` (used by `<duoscore-editor>`), the stylesheet and markup live inside the host's Shadow DOM. Override brand colours via inherited `--duoscore-*` custom properties.
+- Layout is responsive: the toolbar wraps, labels simplify under 560 px, and a `ResizeObserver` re-renders the SVG when the container width changes while preserving cursor/selection.

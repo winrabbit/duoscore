@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-duoscore-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="DuoScore is an open-source TypeScript score editor with native jianpu and staff views, synced playback, drag-to-loop practice, and a one-script embeddable Web Component."
+    />
+    <meta
+      name="keywords"
+      content="jianpu editor, numbered notation, 简谱编辑器, MusicXML, notation editor, embeddable notation, staff notation, DuoScore"
+    />
+    <meta property="og:title" content="DuoScore — One score. Two notations." />
+    <meta
+      property="og:description"
+      content="Open-source TypeScript score editor with native jianpu and staff views, synced playback, drag-to-loop practice, and a one-script embeddable Web Component."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fffdf8" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2410c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fffaf5'%3E%E5%8F%8C%3C/text%3E%3C/svg%3E"
+    />
+    <title>DuoScore — One score. Two notations.</title>
+    <script>
+      // Resolve the theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem('duoscore.theme');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-duoscore-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          document.documentElement.setAttribute('data-duoscore-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

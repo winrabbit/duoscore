@@ -1,0 +1,46 @@
+{
+  "name": "duoscore-embed",
+  "version": "0.1.0",
+  "description": "Zero-build embeddable <duoscore-editor> Web Component with CDN single-file bundle",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/duoscore.min.js",
+  "jsdelivr": "./dist/duoscore.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./cdn": "./dist/duoscore.min.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && tsup --config tsup.iife.config.ts && node scripts/finalize-iife.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "duoscore-core": "workspace:^",
+    "duoscore-editor": "workspace:^",
+    "duoscore-io": "workspace:^",
+    "duoscore-player": "workspace:^",
+    "duoscore-render": "workspace:^"
+  },
+  "keywords": [
+    "web-component",
+    "custom-element",
+    "jianpu",
+    "score",
+    "embed",
+    "duoscore"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

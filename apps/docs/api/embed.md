@@ -1,0 +1,133 @@
+# duoscore-embed
+
+The zero-build integration package: a `<duoscore-editor>` Web Component plus a minified IIFE bundle (`dist/duoscore.min.js`) that bundles core, render, player and editor. Loading the script registers the custom element automatically. Theme and i18n helpers are re-exported for convenience.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+
+<duoscore-editor view="jianpu" lang="auto" theme="auto" readonly="false" src="/scores/demo.json"></duoscore-editor>
+```
+
+When loaded as an ES module, the package also exports `DuoScoreElement`, `defineDuoscoreElement`, `createEditor`, `createTranslator`, `resolveLanguage`, `resolveTheme`, `render`, `renderScore` and the preference helpers. The IIFE attaches a global `DuoScore`.
+
+## Attributes
+
+| Attribute   | Values                               | Default                             | Notes                                                                                         |
+| ----------- | ------------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `view`      | `auto` \| `jianpu` \| `staff`        | `auto` (saved choice, else `staff`) | Reflected live; toolbar switches persist to `localStorage`                                    |
+| `lang`      | `auto` \| `en` \| `zh`               | `auto`                              | `auto` lets the visitor switch from the toolbar and remembers via localStorage                |
+| `theme`     | `auto` \| `light` \| `dark`          | `auto`                              | Explicit values force the theme and hide the toggle                                           |
+| `readonly`  | `true` / `false` / boolean attribute | `false`                             | `readonly=""` or `readonly="true"` enables; `readonly="false"` disables                       |
+| `src`       | URL                                  | —                                   | Fetches JSON and calls `loadScore`; emits `load` or `loaderror`, sets `data-error` on failure |
+| `rate`      | number                               | `1`                                 | Playback rate                                                                                 |
+| `width`     | number                               | measured                            | Fallback layout width before the container is measured                                        |
+| `shadow`    | `true` \| `false`                    | `true`                              | Read once on connect. `shadow="false"` renders scoped `.ds-*` light DOM instead of Shadow DOM |
+| `autofocus` | boolean attribute                    | off                                 | Focus the score surface on mount                                                              |
+
+Changing `view`, `lang`, `theme`, `readonly`, `rate` or `src` after connection updates the live editor.
+
+## Methods
+
+```js
+const el = document.querySelector('duoscore-editor');
+
+el.loadScore(scoreOrJson);   // object or JSON string
+el.getScore();               // Score | null
+el.setTitle('Song name');
+el.setComposer('Composer / arranger');
+el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'pdf' (pdf returns a Promise)
+el.exportJSON();             // string
+el.exportMusicXML();         // string
+el.exportMIDI();             // Uint8Array
+el.exportPDF();              // Promise<Uint8Array>
+el.downloadScore('pdf');     // triggers a browser download
+el.downloadPDF();            // same as downloadScore('pdf')
+el.play(fromNoteIndex?);
+el.pause();
+el.stop();
+el.togglePlay();
+el.setLoopRange(8, 16);      // note indices, end exclusive
+el.clearLoop();
+el.getLoop();                // { start, end } | null
+el.setSelection(sel); el.getSelection(); el.clearSelection();
+el.setView('staff'); el.getView();
+el.setLang('zh'); el.setLanguage('zh');
+el.setTheme('dark');
+el.setReadonly(true);
+el.setRate(1.5);
+el.undo(); el.redo();
+el.reload();                 // re-fetch src
+el.getPlayer();              // ScorePlayer | null
+el.getEditor();              // DuoScoreEditor | null
+```
+
+If `loadScore` is called before the element is connected, the score is kept and used when mounting.
+
+## Events
+
+The element re-dispatches editor events as bubbling, composed `CustomEvent`s. Payload is under `event.detail`:
+
+| Event                             | `detail`                               |
+| --------------------------------- | -------------------------------------- |
+| `change`                          | `{ score }`                            |
+| `selectionChange`                 | `{ selection }`                        |
+| `playStateChange`                 | `{ playing }`                          |
+| `loopChange`                      | `{ loop }`                             |
+| `loop`                            | `{ iteration }`                        |
+| `viewChange`                      | `{ view }`                             |
+| `themeChange`                     | `{ theme }`                            |
+| `languageChange`                  | `{ lang }`                             |
+| `cursorChange`                    | `{ cursor }`                           |
+| `playhead`                        | `{ noteIndex }`                        |
+| `rateChange`                      | `{ rate }`                             |
+| `play` / `pause` / `stop` / `end` | `{}`                                   |
+| `load`                            | `{ score }` after `src` fetch succeeds |
+| `loaderror`                       | `{ error }`                            |
+
+```js
+el.addEventListener('change', (event) => save(event.detail.score));
+el.addEventListener('selectionChange', (event) => {
+  console.log(event.detail.selection); // { trackIndex, start, end } | null
+});
+```
+
+## Shadow DOM & styling override
+
+By default the editor lives in an open Shadow DOM with its own `<style data-duoscore-style>`. Host page CSS cannot accidentally break the editor, and editor CSS cannot leak out. Brand colours still flow in through inherited `--duoscore-*` custom properties:
+
+```css
+duoscore-editor {
+  --duoscore-accent: #2563eb;
+  --duoscore-accent-hover: #1d4ed8;
+  --duoscore-accent-soft: #dbeafe;
+  --duoscore-accent-contrast: #ffffff;
+  display: block;
+  max-width: 960px;
+}
+
+/* When Shadow DOM is undesired (old browsers / global font inheritance): */
+/* <duoscore-editor shadow="false"> */
+```
+
+## `src` loading
+
+```html
+<duoscore-editor src="/scores/ode.json" view="staff" theme="light"></duoscore-editor>
+<script>
+  document.querySelector('duoscore-editor').addEventListener('loaderror', (e) => {
+    console.error('Could not load score', e.detail.error);
+  });
+</script>
+```
+
+The fetched JSON is validated with `scoreFromJSON`; invalid data fires `loaderror` and never throws an unhandled rejection.
+
+## Bundle
+
+- `dist/duoscore.min.js` — IIFE, minified, browser target ES2020, global `DuoScore`, auto-defines `duoscore-editor`.
+- `dist/index.js` / `dist/index.cjs` / `dist/index.d.ts` — npm ESM/CJS entry that keeps `duoscore-*` dependencies external.
+- Served from npm via jsDelivr/unpkg (`unpkg` and `jsdelivr` fields point at `dist/duoscore.min.js`).
+
+## iframe embedding
+
+For CMS environments where scripts cannot be injected directly, host a small page containing the Web Component and bridge its API/events with `postMessage`. See the [iframe & postMessage guide](../integrations/iframe).
