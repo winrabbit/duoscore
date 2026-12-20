@@ -189,3 +189,9 @@ editor.downloadPDF();
 - **外部乐谱导入**：工具栏新增「导入」按钮与隐藏文件选择框（`data-action="import-file"`），支持 `.json`、`.musicxml` / `.xml`、`.mid` / `.midi`，按扩展名/内容识别格式并调用 JSON / MusicXML / MIDI 解析器加载；失败时在状态区显示错误。新增 `importFile(file): Promise<boolean>` API（Editor / Web Component / React）。
 - **导入导出 API 开关**：`createEditor` 支持 `importEnabled` / `exportEnabled`（默认 `true`），新增 `setImportEnabled()` / `isImportEnabled()` / `setExportEnabled()` / `isExportEnabled()`；关闭导入时隐藏导入按钮且 `importFile` 返回 `false`，关闭导出时隐藏导出菜单并禁用浏览器下载方法；Web Component 增加 `import-enabled` / `export-enabled` 属性与对应方法，React 增加同名 props 与 ref 方法。
 - **临时曲谱**：弥渡山歌作者由「笛小笛制」改为 `PHONK`。
+
+## 17. 主题与语言功能 API 开关
+
+- **明暗模式开关**：`createEditor` 新增 `themeEnabled`（默认 `true`），新增 `setThemeEnabled()` / `isThemeEnabled()`；关闭时隐藏主题切换按钮、忽略 `setTheme()` 与 localStorage 手动主题，实时跟随系统 `prefers-color-scheme`；重新开启恢复原配置/已存主题。
+- **多国语言开关**：新增 `languageEnabled`（默认 `true`）与 `setLanguageEnabled()` / `isLanguageEnabled()`；关闭时隐藏语言切换按钮、忽略 `setLanguage()` 与 localStorage 手动语言，实时跟随浏览器/系统语言（监听 `languagechange`）；重新开启恢复原配置/已存语言。
+- **封装同步**：`<duoscore-editor>` 新增 `theme-enabled` / `language-enabled` 属性及同名方法，`@duoscore/react` 新增 `themeEnabled` / `languageEnabled` props 与 ref 方法；中英文 API / 集成 / AI Agent 文档同步更新。

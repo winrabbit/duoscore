@@ -19,6 +19,8 @@ const editor = createEditor({
   followPlayback: true, // 播放时自动滚动，保持当前/正在播放音符可见
   importEnabled: true, // 显示导入按钮并允许 importFile()
   exportEnabled: true, // 显示导出菜单并允许浏览器下载
+  themeEnabled: true, // false：隐藏主题切换并始终跟随系统明暗模式
+  languageEnabled: true, // false：隐藏语言切换并始终跟随浏览器/系统语言
   watermark: { text: '内部草稿', enabled: true }, // 可选：字符串、配置对象或 null/false
   // watermark: '内部草稿', // 字符串简写
   // watermark: { text: '内部草稿', enabled: false, opacity: 0.12, fontSize: 32, angle: -28 },
@@ -51,24 +53,26 @@ const editor = createEditor({
 
 ### 配置
 
-| 方法                                                | 说明                                                                                              |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `setLanguage(setting)` / `getLanguage()`            | 显式语言强制生效并隐藏语言按钮；`'auto'` 走记忆/浏览器检测                                        |
-| `setTheme(setting)` / `getTheme()`                  | 显式主题强制生效；`'auto'` 走记忆/系统主题                                                        |
-| `setWatermark(watermark)`                           | 设置/清除水印：字符串、`{ text, enabled?, opacity?, fontSize?, angle?, color? }` 或 `null`        |
-| `setWatermarkEnabled(enabled)`                      | 显示/隐藏已配置的水印，不丢失水印文本与样式                                                       |
-| `getWatermark()` / `isWatermarkEnabled()`           | 读取当前水印配置（含 `enabled` 状态）以及当前是否可见                                             |
-| `setRate(rate)` / `getRate()`                       | 播放速度与下拉框同步                                                                              |
-| `focusScore()`                                      | 让谱面获得键盘焦点                                                                                |
-| `getPlayer()`                                       | 获取底层 `ScorePlayer`                                                                            |
-| `setFollowPlayback(enabled)` / `isFollowPlayback()` | 开启/关闭自动滚动跟随当前播放音符（默认 `true`）                                                  |
-| `importFile(file)`                                  | 导入本地 `.json` / `.musicxml` / `.xml` / `.mid` / `.midi` 文件并加载，返回 `Promise<boolean>`    |
-| `setImportEnabled(enabled)` / `isImportEnabled()`   | 显示/隐藏导入按钮并启用/禁用 `importFile()`（默认 `true`）                                        |
-| `setExportEnabled(enabled)` / `isExportEnabled()`   | 显示/隐藏导出菜单并启用/禁用浏览器下载方法（默认 `true`）                                         |
-| `scrollToNote(noteIndex, behavior?)`                | 将指定音符滚动到可视区域（默认 `'smooth'`，可选 `'auto'`）                                        |
-| `setExternalPlayhead(state, options?)`              | 外部音源驱动高亮/滚动：`{ beat }`、`{ seconds }`、`{ noteIndex }`、`{ playing: false }` 或 `null` |
-| `attachAudioElement(media, options?)`               | 绑定 `<audio>` / `<video>`，按 `currentTime` 自动高亮并滚动；返回解绑函数                         |
-| `detachAudioElement()`                              | 解绑当前外部媒体元素                                                                              |
+| 方法                                                  | 说明                                                                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `setLanguage(setting)` / `getLanguage()`              | 显式语言强制生效并隐藏语言按钮；`'auto'` 走记忆/浏览器检测                                                   |
+| `setTheme(setting)` / `getTheme()`                    | 显式主题强制生效；`'auto'` 走记忆/系统主题                                                                   |
+| `setWatermark(watermark)`                             | 设置/清除水印：字符串、`{ text, enabled?, opacity?, fontSize?, angle?, color? }` 或 `null`                   |
+| `setWatermarkEnabled(enabled)`                        | 显示/隐藏已配置的水印，不丢失水印文本与样式                                                                  |
+| `getWatermark()` / `isWatermarkEnabled()`             | 读取当前水印配置（含 `enabled` 状态）以及当前是否可见                                                        |
+| `setRate(rate)` / `getRate()`                         | 播放速度与下拉框同步                                                                                         |
+| `setThemeEnabled(enabled)` / `isThemeEnabled()`       | 显示/启用主题切换；关闭时隐藏按钮并始终跟随系统 `prefers-color-scheme`，忽略已存/手动主题设置（默认 `true`） |
+| `setLanguageEnabled(enabled)` / `isLanguageEnabled()` | 显示/启用语言切换；关闭时隐藏按钮并始终跟随浏览器/系统语言，忽略已存/手动语言设置（默认 `true`）             |
+| `focusScore()`                                        | 让谱面获得键盘焦点                                                                                           |
+| `getPlayer()`                                         | 获取底层 `ScorePlayer`                                                                                       |
+| `setFollowPlayback(enabled)` / `isFollowPlayback()`   | 开启/关闭自动滚动跟随当前播放音符（默认 `true`）                                                             |
+| `importFile(file)`                                    | 导入本地 `.json` / `.musicxml` / `.xml` / `.mid` / `.midi` 文件并加载，返回 `Promise<boolean>`               |
+| `setImportEnabled(enabled)` / `isImportEnabled()`     | 显示/隐藏导入按钮并启用/禁用 `importFile()`（默认 `true`）                                                   |
+| `setExportEnabled(enabled)` / `isExportEnabled()`     | 显示/隐藏导出菜单并启用/禁用浏览器下载方法（默认 `true`）                                                    |
+| `scrollToNote(noteIndex, behavior?)`                  | 将指定音符滚动到可视区域（默认 `'smooth'`，可选 `'auto'`）                                                   |
+| `setExternalPlayhead(state, options?)`                | 外部音源驱动高亮/滚动：`{ beat }`、`{ seconds }`、`{ noteIndex }`、`{ playing: false }` 或 `null`            |
+| `attachAudioElement(media, options?)`                 | 绑定 `<audio>` / `<video>`，按 `currentTime` 自动高亮并滚动；返回解绑函数                                    |
+| `detachAudioElement()`                                | 解绑当前外部媒体元素                                                                                         |
 
 ### 播放控制
 
@@ -171,7 +175,7 @@ editor.scrollToNote(4, 'smooth'); // 手动滚动到指定音符
 - **复制 / 粘贴**：工具栏按钮或 `Ctrl/Cmd+C`、`Ctrl/Cmd+V` 复制选区或当前音符（含歌词、连音线与时值）并在光标处插入；`Delete`/`Backspace` 删除整个选区且可一步撤销；`getSelectedIndices()` 返回选中音符下标列表。
 - **双击音符**：选中所在整小节用于循环。
 - **点击谱面空白**：清除选区。
-- **工具栏**：第一行是**歌曲名称**与**作者**输入框，对应 `score.title` / `score.composer`，输入实时更新谱面标题与署名，连续输入合并为一步撤销，失焦时自动去首尾空格，只读模式下隐藏。下方依次为播放/暂停、停止、循环、速度（0.5×–2×）、调号（`1=C` 起）、拍号、速度 BPM、下一个音符时值、附点、休止、连音线、倚音（和弦音记号）及音级下拉（`无` / `1`–`7`）、撤销/重做、复制/粘贴/删除、升降半音、歌词输入、导入（JSON/MusicXML/MIDI）、视图切换、主题切换（auto 时）、语言切换（auto 时）。**倚音**按钮与 `G` 快捷键使用所选音级添加/移除当前音符的倚音；在音级下拉中选择 `2`、`3`、`4` 等可直接替换倚音音高，可撤销重做，并实时反映到简谱/五线谱与所有导出格式。`importEnabled: false` 隐藏导入按钮且 `importFile()` 返回 `false`；`exportEnabled: false` 隐藏导出菜单并禁用浏览器下载方法（原始序列化 API 仍可供宿主代码调用）；两者均可在运行时通过 `setImportEnabled()` / `setExportEnabled()` 切换。
+- **工具栏**：第一行是**歌曲名称**与**作者**输入框，对应 `score.title` / `score.composer`，输入实时更新谱面标题与署名，连续输入合并为一步撤销，失焦时自动去首尾空格，只读模式下隐藏。下方依次为播放/暂停、停止、循环、速度（0.5×–2×）、调号（`1=C` 起）、拍号、速度 BPM、下一个音符时值、附点、休止、连音线、倚音（和弦音记号）及音级下拉（`无` / `1`–`7`）、撤销/重做、复制/粘贴/删除、升降半音、歌词输入、导入（JSON/MusicXML/MIDI）、视图切换、主题切换（auto 时）、语言切换（auto 时）。**倚音**按钮与 `G` 快捷键使用所选音级添加/移除当前音符的倚音；在音级下拉中选择 `2`、`3`、`4` 等可直接替换倚音音高，可撤销重做，并实时反映到简谱/五线谱与所有导出格式。`importEnabled: false` 隐藏导入按钮且 `importFile()` 返回 `false`；`exportEnabled: false` 隐藏导出菜单并禁用浏览器下载方法（原始序列化 API 仍可供宿主代码调用）；两者均可在运行时通过 `setImportEnabled()` / `setExportEnabled()` 切换。`themeEnabled: false` 时隐藏主题切换、忽略 `setTheme()` 并实时跟踪系统明暗模式；`languageEnabled: false` 时隐藏语言切换、忽略 `setLanguage()` 并实时跟踪浏览器/系统语言变化（`languagechange`）；重新开启后恢复配置/已存设置。
 
 ### 歌词编辑
 

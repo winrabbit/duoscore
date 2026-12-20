@@ -59,6 +59,7 @@ import { ScorePlayer, noteIndexAtTimelineBeat, type LoopRange } from '@duoscore/
 import { renderScore, type WatermarkOptions, type WatermarkSetting } from '@duoscore/render';
 import {
   createTranslator,
+  detectBrowserLanguage,
   resolveLanguage,
   setStoredLanguage,
   type KnownLanguage,
@@ -70,6 +71,7 @@ import { EDITOR_CSS } from './styles';
 import {
   applyThemeToElement,
   getStoredTheme,
+  getSystemTheme,
   resolveTheme,
   setStoredTheme,
   watchSystemTheme,
@@ -110,6 +112,10 @@ export interface EditorConfig {
   importEnabled?: boolean;
   /** Show/enable the export toolbar menu and download methods. Defaults to `true`. */
   exportEnabled?: boolean;
+  /** Show/enable light/dark mode switching. When false, always follow the system `prefers-color-scheme`. Defaults to `true`. */
+  themeEnabled?: boolean;
+  /** Show/enable multi-language switching. When false, always follow the browser/system language. Defaults to `true`. */
+  languageEnabled?: boolean;
   /** Optional watermark text or configuration; pass `{ text, enabled: false }` to keep it ready but hidden. */
   watermark?: WatermarkSetting;
   catalogs?: TranslationCatalog;
@@ -289,6 +295,8 @@ export class DuoScoreEditor {
   private followPlayback: boolean;
   private importEnabled: boolean;
   private exportEnabled: boolean;
+  private themeEnabled: boolean;
+  private languageEnabled: boolean;
   private inputGraceDegree = 1;
   private externalPlayingIndex: number | null = null;
   private lastScrolledNoteIndex: number | null = null;
@@ -312,9 +320,11 @@ export class DuoScoreEditor {
     this.readonlyMode = !!config.readonly;
     this.langSetting = normalizeLangSetting(config.lang);
     this.themeSetting = normalizeThemeSetting(config.theme);
+    this.themeEnabled = config.themeEnabled !== false;
+    this.languageEnabled = config.languageEnabled !== false;
     this.score = config.score !== undefined ? scoreFromJSON(config.score) : createEmptyScore();
-    this.translator = createTranslator(resolveLanguage(this.langSetting), config.catalogs);
-    this.resolvedTheme = resolveTheme(this.themeSetting);
+    this.translator = createTranslator(this.resolveEffectiveLanguage(), config.catalogs);
+    this.resolvedTheme = this.resolveEffectiveTheme();
     this.followPlayback = config.followPlayback !== false;
     this.importEnabled = config.importEnabled !== false;
     this.exportEnabled = config.exportEnabled !== false;
@@ -351,6 +361,7 @@ export class DuoScoreEditor {
     this.attachEvents();
     this.setupResizeObserver();
     this.watchTheme();
+    this.watchLanguage();
 
     if (config.autofocus) {
       // Defer so the host can finish laying out.
@@ -429,7 +440,16 @@ export class DuoScoreEditor {
     return this.readonlyMode;
   }
 
+  private resolveEffectiveLanguage(): KnownLanguage {
+    return this.languageEnabled ? resolveLanguage(this.langSetting) : detectBrowserLanguage();
+  }
+
+  private resolveEffectiveTheme(): ResolvedTheme {
+    return this.themeEnabled ? resolveTheme(this.themeSetting) : getSystemTheme();
+  }
+
   setLanguage(setting: LanguageSetting): void {
+    if (!this.languageEnabled) return;
     this.langSetting = normalizeLangSetting(setting);
     this.applyLanguage(resolveLanguage(this.langSetting));
   }
@@ -439,6 +459,7 @@ export class DuoScoreEditor {
   }
 
   setTheme(setting: ThemeSetting): void {
+    if (!this.themeEnabled) return;
     this.themeSetting = normalizeThemeSetting(setting);
     this.applyResolvedTheme(resolveTheme(this.themeSetting));
     this.renderToolbar();
@@ -446,6 +467,31 @@ export class DuoScoreEditor {
 
   getTheme(): ResolvedTheme {
     return this.resolvedTheme;
+  }
+
+  /** Show/enable or hide/disable the theme switch. When disabled the editor always follows the OS color scheme. */
+  setThemeEnabled(enabled: boolean): void {
+    const next = !!enabled;
+    if (next === this.themeEnabled) return;
+    this.themeEnabled = next;
+    this.applyResolvedTheme(this.resolveEffectiveTheme());
+    this.renderToolbar();
+  }
+
+  isThemeEnabled(): boolean {
+    return this.themeEnabled;
+  }
+
+  /** Show/enable or hide/disable multi-language switching. When disabled the editor always follows the browser language. */
+  setLanguageEnabled(enabled: boolean): void {
+    const next = !!enabled;
+    if (next === this.languageEnabled) return;
+    this.languageEnabled = next;
+    this.applyLanguage(this.resolveEffectiveLanguage());
+  }
+
+  isLanguageEnabled(): boolean {
+    return this.languageEnabled;
   }
 
   setRate(rate: number): void {
@@ -1301,7 +1347,7 @@ export class DuoScoreEditor {
         )}</button>
       </div>`,
     );
-    if (this.themeSetting === 'auto') {
+    if (this.themeEnabled && this.themeSetting === 'auto') {
       const title = this.resolvedTheme === 'dark' ? t('switch.toLight') : t('switch.toDark');
       parts.push(
         `<button type="button" class="ds-btn ds-btn-icon" data-action="theme" title="${esc(title)}" aria-label="${esc(title)}">${
@@ -1309,7 +1355,7 @@ export class DuoScoreEditor {
         }</button>`,
       );
     }
-    if (this.langSetting === 'auto') {
+    if (this.languageEnabled && this.langSetting === 'auto') {
       const label = this.translator.lang === 'en' ? '中文' : 'EN';
       parts.push(
         `<button type="button" class="ds-btn" data-action="lang" title="${esc(t('switch.language'))}" aria-label="${esc(
@@ -2550,7 +2596,7 @@ export class DuoScoreEditor {
   // ---------------------------------------------------------------------------
 
   private toggleLanguage(): void {
-    if (this.langSetting !== 'auto') return;
+    if (!this.languageEnabled || this.langSetting !== 'auto') return;
     const current = this.translator.lang;
     const next: KnownLanguage = current === 'en' ? 'zh' : 'en';
     setStoredLanguage(next);
@@ -2565,7 +2611,7 @@ export class DuoScoreEditor {
   }
 
   private toggleTheme(): void {
-    if (this.themeSetting !== 'auto') return;
+    if (!this.themeEnabled || this.themeSetting !== 'auto') return;
     const next: ResolvedTheme = this.resolvedTheme === 'dark' ? 'light' : 'dark';
     setStoredTheme(next);
     this.applyResolvedTheme(next);
@@ -2581,11 +2627,27 @@ export class DuoScoreEditor {
   private watchTheme(): void {
     this.themeUnwatch?.();
     this.themeUnwatch = watchSystemTheme((systemTheme) => {
-      if (this.themeSetting !== 'auto') return;
-      if (getStoredTheme()) return;
+      if (this.themeEnabled) {
+        if (this.themeSetting !== 'auto') return;
+        if (getStoredTheme()) return;
+      }
       if (systemTheme === this.resolvedTheme) return;
       this.applyResolvedTheme(systemTheme);
     });
+  }
+
+  private watchLanguage(): void {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    window.addEventListener(
+      'languagechange',
+      () => {
+        if (this.languageEnabled) return;
+        const next = detectBrowserLanguage();
+        if (next === this.translator.lang) return;
+        this.applyLanguage(next);
+      },
+      { signal: this.abort.signal },
+    );
   }
 
   private setupResizeObserver(): void {

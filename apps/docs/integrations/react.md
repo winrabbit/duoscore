@@ -49,6 +49,7 @@ That is about 20 lines and covers mounting, persistence and imperative control. 
 | `autofocus`                               | `boolean`                                | Focus on mount                                                            |
 | `followPlayback`                          | `boolean`                                | Auto-scroll to the playing note (default `true`)                          |
 | `importEnabled` / `exportEnabled`         | `boolean`                                | Show/enable import / export controls                                      |
+| `themeEnabled` / `languageEnabled`        | `boolean`                                | Enable theme/language switching; false follows system/browser defaults    |
 | `watermark` / `watermarkEnabled`          | `WatermarkSetting` / `boolean`           | Optional watermark and its visibility                                     |
 | `catalogs`                                | `TranslationCatalog`                     | Extra language catalogues                                                 |
 | `className` / `style`                     | wrapper div props                        | Layout styling                                                            |
@@ -61,7 +62,7 @@ That is about 20 lines and covers mounting, persistence and imperative control. 
 
 ### Imperative handle (`DuoScoreHandle`)
 
-`editor`, `getScore()`, `loadScore()`, `importFile()`, `play(fromNoteIndex?)`, `pause()`, `stop()`, `setLoopRange(start, end)`, `clearLoop()`, `getLoop()`, `getSelection()`, `setSelection(sel)`, `clearSelection()`, `setView()`, `setLanguage()`, `setTheme()`, `setReadonly()`, `undo()`, `redo()`, `getLanguage()`, `getTheme()`, `exportSVG()`, `exportPNG()`, `exportPDF()`, `downloadSVG()`, `downloadPNG()`, `downloadPDF()`, `setWatermark()`, `setWatermarkEnabled()`, `setImportEnabled()`, `setExportEnabled()`, `setFollowPlayback()`, `scrollToNote()`, `setExternalPlayhead()`, `attachAudioElement()`, `detachAudioElement()`.
+`editor`, `getScore()`, `loadScore()`, `importFile()`, `play(fromNoteIndex?)`, `pause()`, `stop()`, `setLoopRange(start, end)`, `clearLoop()`, `getLoop()`, `getSelection()`, `setSelection(sel)`, `clearSelection()`, `setView()`, `setLanguage()`, `setTheme()`, `setReadonly()`, `undo()`, `redo()`, `getLanguage()`, `getTheme()`, `exportSVG()`, `exportPNG()`, `exportPDF()`, `downloadSVG()`, `downloadPNG()`, `downloadPDF()`, `setWatermark()`, `setWatermarkEnabled()`, `setImportEnabled()`, `setExportEnabled()`, `setThemeEnabled()`, `setLanguageEnabled()`, `setFollowPlayback()`, `scrollToNote()`, `setExternalPlayhead()`, `attachAudioElement()`, `detachAudioElement()`.
 
 ## Option 2 — direct `createEditor` in `useEffect`
 

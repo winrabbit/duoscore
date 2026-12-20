@@ -23,6 +23,8 @@ const editor = createEditor({
   followPlayback: true, // auto-scroll the score to keep the active/playing note visible
   importEnabled: true, // show the Import button and allow importFile()
   exportEnabled: true, // show the Export menu and allow browser downloads
+  themeEnabled: true, // false: hide theme switch and always follow system color scheme
+  languageEnabled: true, // false: hide language switch and always follow browser/system language
   watermark: { text: 'Internal Draft', enabled: true }, // optional; string, object, or null/false
   // watermark: 'Internal Draft', // shorthand string form
   // watermark: { text: 'Internal Draft', enabled: false, opacity: 0.12, fontSize: 32, angle: -28 },
@@ -57,26 +59,30 @@ const editor = createEditor({
 
 ### Configuration
 
-| Method                                              | Description                                                                                                                |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `setLanguage(setting)` / `getLanguage()`            | Explicit language forces it and hides the toolbar switch; `'auto'` resolves stored/browser language                        |
-| `setTheme(setting)` / `getTheme()`                  | Explicit theme forces it; `'auto'` resolves stored/system theme                                                            |
-| `setRate(rate)` / `getRate()`                       | Player rate + toolbar select                                                                                               |
-| `setWatermark(watermark)`                           | Set/clear the watermark: string, `{ text, enabled?, opacity?, fontSize?, angle?, color? }`, or `null`                      |
-| `setWatermarkEnabled(enabled)`                      | Show/hide the configured watermark without losing its text/style                                                           |
-| `getWatermark()` / `isWatermarkEnabled()`           | Read the configured watermark (with `enabled` flag) and whether it is currently visible                                    |
-| `focusScore()`                                      | Move keyboard focus to the score surface                                                                                   |
-| `getPlayer()`                                       | Underlying `ScorePlayer` (advanced use)                                                                                    |
-| `setFollowPlayback(enabled)` / `isFollowPlayback()` | Enable/disable auto-scrolling to the active/playing note (default `true`)                                                  |
-| `importFile(file)`                                  | Import a local `.json` / `.musicxml` / `.xml` / `.mid` / `.midi` file; returns `Promise<boolean>`                          |
-| `setImportEnabled(enabled)` / `isImportEnabled()`   | Show/hide the Import button and enable/disable `importFile()` (default `true`)                                             |
-| `setExportEnabled(enabled)` / `isExportEnabled()`   | Show/hide the Export menu and enable/disable browser download methods (default `true`)                                     |
-| `scrollToNote(noteIndex, behavior?)`                | Scroll a note into view (`'smooth'` default or `'auto'`)                                                                   |
-| `setExternalPlayhead(state, options?)`              | Drive highlight/scroll from an external source: `{ beat }`, `{ seconds }`, `{ noteIndex }`, `{ playing: false }` or `null` |
-| `attachAudioElement(media, options?)`               | Bind an `<audio>` / `<video>` element; auto-highlight and scroll from `currentTime`; returns cleanup                       |
-| `detachAudioElement()`                              | Detach the currently bound external media element                                                                          |
+| Method                                                | Description                                                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setLanguage(setting)` / `getLanguage()`              | Explicit language forces it and hides the toolbar switch; `'auto'` resolves stored/browser language                                         |
+| `setTheme(setting)` / `getTheme()`                    | Explicit theme forces it; `'auto'` resolves stored/system theme                                                                             |
+| `setRate(rate)` / `getRate()`                         | Player rate + toolbar select                                                                                                                |
+| `setThemeEnabled(enabled)` / `isThemeEnabled()`       | Show/enable the theme switch. When disabled, always follow OS `prefers-color-scheme` and ignore stored/manual themes (default `true`)       |
+| `setLanguageEnabled(enabled)` / `isLanguageEnabled()` | Show/enable language switching. When disabled, always follow the browser/system language and ignore stored/manual language (default `true`) |
+| `setWatermark(watermark)`                             | Set/clear the watermark: string, `{ text, enabled?, opacity?, fontSize?, angle?, color? }`, or `null`                                       |
+| `setWatermarkEnabled(enabled)`                        | Show/hide the configured watermark without losing its text/style                                                                            |
+| `getWatermark()` / `isWatermarkEnabled()`             | Read the configured watermark (with `enabled` flag) and whether it is currently visible                                                     |
+| `focusScore()`                                        | Move keyboard focus to the score surface                                                                                                    |
+| `getPlayer()`                                         | Underlying `ScorePlayer` (advanced use)                                                                                                     |
+| `setFollowPlayback(enabled)` / `isFollowPlayback()`   | Enable/disable auto-scrolling to the active/playing note (default `true`)                                                                   |
+| `importFile(file)`                                    | Import a local `.json` / `.musicxml` / `.xml` / `.mid` / `.midi` file; returns `Promise<boolean>`                                           |
+| `setImportEnabled(enabled)` / `isImportEnabled()`     | Show/hide the Import button and enable/disable `importFile()` (default `true`)                                                              |
+| `setExportEnabled(enabled)` / `isExportEnabled()`     | Show/hide the Export menu and enable/disable browser download methods (default `true`)                                                      |
+| `scrollToNote(noteIndex, behavior?)`                  | Scroll a note into view (`'smooth'` default or `'auto'`)                                                                                    |
+| `setExternalPlayhead(state, options?)`                | Drive highlight/scroll from an external source: `{ beat }`, `{ seconds }`, `{ noteIndex }`, `{ playing: false }` or `null`                  |
+| `attachAudioElement(media, options?)`                 | Bind an `<audio>` / `<video>` element; auto-highlight and scroll from `currentTime`; returns cleanup                                        |
+| `detachAudioElement()`                                | Detach the currently bound external media element                                                                                           |
 
 The watermark is rendered behind the score (above the background) in both views and is carried into SVG/PNG/PDF exports and live preview. Passing `watermark: { text: 'Draft', enabled: false }` stores the watermark hidden; call `setWatermarkEnabled(true)` to reveal it. The toolbar export menu is unaffected and remains available in read-only mode.
+
+When `themeEnabled: false`, `setTheme()` is ignored while disabled, the theme switch is hidden, and the editor tracks system `prefers-color-scheme` changes live. When `languageEnabled: false`, `setLanguage()` is ignored while disabled, the language switch is hidden, and the editor tracks browser/system language changes (`languagechange`). Re-enabling either feature restores the configured/stored setting.
 
 ### Transport
 

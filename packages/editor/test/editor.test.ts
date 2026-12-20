@@ -820,6 +820,83 @@ describe('DuoScoreEditor', () => {
     expect(['light', 'dark']).toContain(stored);
   });
 
+  it('can disable theme and language switching to follow the external system', () => {
+    const originalMatchMedia = window.matchMedia;
+    let systemDark = true;
+    const mediaListeners: Array<(event: { matches: boolean }) => void> = [];
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      get matches() {
+        return query.includes('dark') ? systemDark : false;
+      },
+      media: query,
+      onchange: null,
+      addEventListener: (_event: string, handler: (event: { matches: boolean }) => void) =>
+        mediaListeners.push(handler),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+    localStorage.setItem(THEME_STORAGE_KEY, 'light');
+    localStorage.setItem(LANG_STORAGE_KEY, 'en');
+    Object.defineProperty(navigator, 'language', { value: 'zh-CN', configurable: true });
+    Object.defineProperty(navigator, 'languages', { value: ['zh-CN'], configurable: true });
+    try {
+      const container = makeContainer();
+      const editor = create(container, {
+        score: createEmptyScore(),
+        theme: 'auto',
+        lang: 'auto',
+        themeEnabled: false,
+        languageEnabled: false,
+      });
+      const root = (editor as unknown as { root: HTMLElement }).root;
+      expect(editor.getTheme()).toBe('dark'); // ignores stored light, follows system dark
+      expect(editor.getLanguage()).toBe('zh'); // ignores stored en, follows browser zh
+      expect(editor.isThemeEnabled()).toBe(false);
+      expect(editor.isLanguageEnabled()).toBe(false);
+      expect(root.querySelector('[data-action="theme"]')).toBeNull();
+      expect(root.querySelector('[data-action="lang"]')).toBeNull();
+
+      // System changes are followed while disabled.
+      systemDark = false;
+      mediaListeners.forEach((handler) => handler({ matches: false }));
+      expect(editor.getTheme()).toBe('light');
+      Object.defineProperty(navigator, 'language', { value: 'en-US', configurable: true });
+      Object.defineProperty(navigator, 'languages', { value: ['en-US'], configurable: true });
+      window.dispatchEvent(new Event('languagechange'));
+      expect(editor.getLanguage()).toBe('en');
+
+      // Explicit setters are ignored while disabled.
+      editor.setTheme('dark');
+      expect(editor.getTheme()).toBe('light');
+      editor.setLanguage('zh');
+      expect(editor.getLanguage()).toBe('en');
+
+      // Re-enabling restores configured resolution (stored preferences).
+      localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+      localStorage.setItem(LANG_STORAGE_KEY, 'zh');
+      editor.setThemeEnabled(true);
+      expect(editor.getTheme()).toBe('dark');
+      expect(root.querySelector('[data-action="theme"]')).toBeTruthy();
+      editor.setLanguageEnabled(true);
+      expect(editor.getLanguage()).toBe('zh');
+      expect(root.querySelector('[data-action="lang"]')).toBeTruthy();
+
+      // Disabling at runtime follows the external system again.
+      editor.setThemeEnabled(false);
+      expect(editor.getTheme()).toBe('light'); // system light, ignores stored dark
+      expect(root.querySelector('[data-action="theme"]')).toBeNull();
+      editor.setLanguageEnabled(false);
+      expect(editor.getLanguage()).toBe('en'); // browser en, ignores stored zh
+      expect(root.querySelector('[data-action="lang"]')).toBeNull();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+      Object.defineProperty(navigator, 'language', { value: 'en-US', configurable: true });
+      Object.defineProperty(navigator, 'languages', { value: ['en-US'], configurable: true });
+    }
+  });
+
   it('detects system dark theme in auto mode', () => {
     const original = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({

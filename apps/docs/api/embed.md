@@ -27,8 +27,10 @@ When loaded as an ES module, the package also exports `DuoScoreElement`, `define
 | `watermark-enabled` | `true` \| `false`                    | `true`                              | Independently show/hide the configured watermark                                              |
 | `import-enabled`    | `true` \| `false`                    | `true`                              | Show/hide the Import button and allow `importFile()`                                          |
 | `export-enabled`    | `true` \| `false`                    | `true`                              | Show/hide the Export menu and allow browser downloads                                         |
+| `theme-enabled`     | `true` \| `false`                    | `true`                              | Enable light/dark switching; when `false` follows system color scheme                         |
+| `language-enabled`  | `true` \| `false`                    | `true`                              | Enable language switching; when `false` follows browser/system language                       |
 
-Changing `view`, `lang`, `theme`, `readonly`, `rate`, `src`, `watermark`, `watermark-enabled`, `import-enabled` or `export-enabled` after connection updates the live editor.
+Changing `view`, `lang`, `theme`, `readonly`, `rate`, `src`, `watermark`, `watermark-enabled`, `import-enabled`, `export-enabled`, `theme-enabled` or `language-enabled` after connection updates the live editor.
 
 ## Methods
 
@@ -51,6 +53,8 @@ el.setFollowPlayback(true);              // auto-scroll to the playing note
 el.scrollToNote(4);                      // manually scroll a note into view
 el.setImportEnabled(false);              // hide Import toolbar button; importFile returns false
 el.setExportEnabled(false);              // hide Export menu; download methods are disabled
+el.setThemeEnabled(false);               // hide theme switch; follow system prefers-color-scheme
+el.setLanguageEnabled(false);            // hide language switch; follow browser/system language
 el.importFile(file);                     // import .json / .musicxml / .xml / .mid / .midi
 el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf' (png/pdf return a Promise)
 el.exportJSON();             // string

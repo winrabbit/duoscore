@@ -121,6 +121,31 @@ describe('<duoscore-editor>', () => {
     expect(el.shadowRoot?.querySelector('[data-action="export"]')).toBeNull();
   });
 
+  it('honors theme-enabled and language-enabled attributes and methods', () => {
+    const el = makeElement({
+      theme: 'auto',
+      lang: 'auto',
+      'theme-enabled': 'false',
+      'language-enabled': 'false',
+    });
+    expect(el.isThemeEnabled()).toBe(false);
+    expect(el.isLanguageEnabled()).toBe(false);
+    expect(el.shadowRoot?.querySelector('[data-action="theme"]')).toBeNull();
+    expect(el.shadowRoot?.querySelector('[data-action="lang"]')).toBeNull();
+    el.setAttribute('theme-enabled', 'true');
+    el.setAttribute('language-enabled', 'true');
+    expect(el.shadowRoot?.querySelector('[data-action="theme"]')).toBeTruthy();
+    expect(el.shadowRoot?.querySelector('[data-action="lang"]')).toBeTruthy();
+    el.setAttribute('theme-enabled', 'false');
+    expect(el.shadowRoot?.querySelector('[data-action="theme"]')).toBeNull();
+    el.setAttribute('language-enabled', 'false');
+    expect(el.shadowRoot?.querySelector('[data-action="lang"]')).toBeNull();
+    el.setThemeEnabled(true);
+    el.setLanguageEnabled(true);
+    expect(el.isThemeEnabled()).toBe(true);
+    expect(el.isLanguageEnabled()).toBe(true);
+  });
+
   it('reflects attributes including readonly and theme', () => {
     const el = makeElement({ readonly: 'true', theme: 'dark', lang: 'zh', view: 'staff' });
     const root = el.shadowRoot?.querySelector('.ds-root') as HTMLElement;

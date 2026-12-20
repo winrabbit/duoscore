@@ -27,6 +27,8 @@
 | `watermark-enabled` | `true` \| `false`             | `true`                         | 独立开启/关闭已配置的水印                                                           |
 | `import-enabled`    | `true` \| `false`             | `true`                         | 显示/隐藏导入按钮，并启用/禁用 `importFile()`                                       |
 | `export-enabled`    | `true` \| `false`             | `true`                         | 显示/隐藏导出菜单，并启用/禁用浏览器下载                                            |
+| `theme-enabled`     | `true` \| `false`             | `true`                         | 启用明暗切换；为 `false` 时跟随系统配色                                             |
+| `language-enabled`  | `true` \| `false`             | `true`                         | 启用语言切换；为 `false` 时跟随浏览器/系统语言                                      |
 
 ## 方法
 
@@ -49,6 +51,8 @@ el.setFollowPlayback(true);              // 自动滚动到当前播放音符
 el.scrollToNote(4);                      // 手动滚动到指定音符
 el.setImportEnabled(false);              // 隐藏导入按钮；importFile 返回 false
 el.setExportEnabled(false);              // 隐藏导出菜单并禁用下载方法
+el.setThemeEnabled(false);               // 隐藏主题切换并跟随系统明暗模式
+el.setLanguageEnabled(false);            // 隐藏语言切换并跟随浏览器/系统语言
 el.importFile(file);                     // 导入 .json / .musicxml / .xml / .mid / .midi
 el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf'（png/pdf 返回 Promise）
 el.exportJSON();             // string

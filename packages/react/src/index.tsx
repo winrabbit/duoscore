@@ -36,6 +36,10 @@ export interface DuoScoreProps {
   importEnabled?: boolean;
   /** Show/enable export controls and download methods. */
   exportEnabled?: boolean;
+  /** Show/enable light/dark switching; false follows system color scheme. */
+  themeEnabled?: boolean;
+  /** Show/enable language switching; false follows browser/system language. */
+  languageEnabled?: boolean;
   /** Optional watermark text/config; omit or pass null to remove it. */
   watermark?: WatermarkSetting;
   /** Independently enable/disable the configured watermark. */
@@ -77,6 +81,10 @@ export interface DuoScoreHandle {
   setExportEnabled(enabled: boolean): void;
   isExportEnabled(): boolean;
   importFile(file: File): Promise<boolean>;
+  setThemeEnabled(enabled: boolean): void;
+  isThemeEnabled(): boolean;
+  setLanguageEnabled(enabled: boolean): void;
+  isLanguageEnabled(): boolean;
   setFollowPlayback(enabled: boolean): void;
   isFollowPlayback(): boolean;
   scrollToNote(noteIndex: number, behavior?: ScrollBehavior): void;
@@ -130,6 +138,8 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       followPlayback: propsRef.current.followPlayback,
       importEnabled: propsRef.current.importEnabled,
       exportEnabled: propsRef.current.exportEnabled,
+      themeEnabled: propsRef.current.themeEnabled,
+      languageEnabled: propsRef.current.languageEnabled,
       watermark: propsRef.current.watermark,
       catalogs: propsRef.current.catalogs,
       onChange: (score) => {
@@ -212,6 +222,16 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
     if (editor && props.exportEnabled !== undefined) editor.setExportEnabled(props.exportEnabled);
   }, [props.exportEnabled]);
 
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && props.themeEnabled !== undefined) editor.setThemeEnabled(props.themeEnabled);
+  }, [props.themeEnabled]);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && props.languageEnabled !== undefined) editor.setLanguageEnabled(props.languageEnabled);
+  }, [props.languageEnabled]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -238,6 +258,10 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       setExportEnabled: (enabled) => editorRef.current?.setExportEnabled(enabled),
       isExportEnabled: () => editorRef.current?.isExportEnabled() ?? false,
       importFile: (file) => editorRef.current?.importFile(file) ?? Promise.resolve(false),
+      setThemeEnabled: (enabled) => editorRef.current?.setThemeEnabled(enabled),
+      isThemeEnabled: () => editorRef.current?.isThemeEnabled() ?? false,
+      setLanguageEnabled: (enabled) => editorRef.current?.setLanguageEnabled(enabled),
+      isLanguageEnabled: () => editorRef.current?.isLanguageEnabled() ?? false,
       setFollowPlayback: (enabled) => editorRef.current?.setFollowPlayback(enabled),
       isFollowPlayback: () => editorRef.current?.isFollowPlayback() ?? false,
       scrollToNote: (noteIndex, behavior) => editorRef.current?.scrollToNote(noteIndex, behavior),
