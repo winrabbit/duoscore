@@ -6,6 +6,10 @@ import {
   exportMIDI,
   exportMusicXML,
   exportPDF,
+  exportPNG,
+  exportPNGBlob,
+  exportSVG,
+  exportSVGBlob,
   importJSON,
   importMIDI,
   importMusicXML,
@@ -104,6 +108,24 @@ describe('MusicXML io', () => {
     expect(parsed.tracks[1].notes[0].pitch).toBe(REST);
   });
 
+  it('exports and imports MusicXML grace notes', () => {
+    const score = createEmptyScore({
+      key: 7,
+      timeSignature: [2, 4],
+      tracks: [
+        {
+          name: 'Melody',
+          notes: [createNote(64, 1, { grace: { pitch: 67 }, lyric: '来' }), createNote(62, 1)],
+        },
+      ],
+    });
+    const xml = exportMusicXML(score);
+    expect(xml).toContain('<grace/>');
+    const parsed = importMusicXML(xml);
+    expect(parsed.tracks[0].notes[0].grace).toEqual({ pitch: 67 });
+    expect(parsed.tracks[0].notes[1].grace).toBeUndefined();
+  });
+
   it('throws on invalid XML', () => {
     expect(() => importMusicXML('<not-xml')).toThrow();
   });
@@ -184,6 +206,43 @@ describe('MIDI io', () => {
   it('rejects invalid MIDI data', () => {
     expect(() => importMIDI(new Uint8Array([1, 2, 3]))).toThrow(/MIDI/);
     expect(() => importMIDI(Uint8Array.from([0x4e, 0x4f, 0x50, 0x45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toThrow(/MThd/);
+  });
+});
+
+describe('SVG & PNG io', () => {
+  it('exports a standalone themed SVG', () => {
+    const score = createEmptyScore({
+      title: 'SVG Test',
+      key: 7,
+      tracks: [{ name: 'M', notes: [createNote(64, 1, { grace: { pitch: 67 } })] }],
+    });
+    const svg = exportSVG(score, { view: 'jianpu', theme: 'light' });
+    expect(svg).toContain('<svg');
+    expect(svg).toContain('ds-grace-digit');
+    expect(svg).toContain('SVG Test');
+    expect(svg).toContain('--duoscore-bg:#fffdf8');
+    const dark = exportSVG(score, { view: 'staff', theme: 'dark' });
+    expect(dark).toContain('ds-view-staff');
+    expect(dark).toContain('--duoscore-bg:#171411');
+    const blob = exportSVGBlob(score, { view: 'jianpu' });
+    expect(blob.type).toContain('image/svg+xml');
+    expect(io.exportSVG).toBe(exportSVG);
+    expect(io.exportSVGBlob).toBe(exportSVGBlob);
+  });
+
+  it('requires a browser environment for rasterized PNG export', async () => {
+    const score = createEmptyScore({ tracks: [{ name: 'M', notes: [createNote(60, 1)] }] });
+    const urlApi = URL as unknown as { createObjectURL?: typeof URL.createObjectURL };
+    const original = urlApi.createObjectURL;
+    urlApi.createObjectURL = undefined;
+    try {
+      await expect(exportPNG(score)).rejects.toThrow(/browser environment|Canvas/);
+      await expect(exportPNGBlob(score)).rejects.toThrow(/browser environment|Canvas/);
+    } finally {
+      urlApi.createObjectURL = original;
+    }
+    expect(io.exportPNG).toBe(exportPNG);
+    expect(io.exportPNGBlob).toBe(exportPNGBlob);
   });
 });
 

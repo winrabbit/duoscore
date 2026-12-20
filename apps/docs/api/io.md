@@ -10,6 +10,8 @@ import {
   exportJSON,
   importMusicXML,
   exportMusicXML,
+  exportSVG,
+  exportPNG,
   validateScore,
   isScore,
   ScoreFormatError,
@@ -37,6 +39,7 @@ Produces a MusicXML 4.0 `score-partwise` document:
 - `<attributes>` on the first measure of each part: `divisions = 16` (supports 32nd/64th notes exactly), key `fifths` derived from the score key, time signature, treble clef.
 - Tempo as both a `<metronome>` direction and `<sound tempo="...">`.
 - Notes as `<pitch><step>/<alter>/<octave>` (flat or sharp spelling chosen from the key) plus `<duration>`, `<voice>`, `<type>`, `<dot/>`, ties via `<tie>` and `<notations><tied>`, lyrics via `<lyric number="1"><text>`.
+- Grace notes (`note.grace`) as `<note><grace/>...` immediately before their main note.
 - Empty/padding measures become full-measure rests.
 
 ```ts
@@ -50,7 +53,8 @@ Uses the runtime's `DOMParser` (browsers and jsdom; throws a clear error if unav
 - Reads part names from `part-list`, `divisions` from attributes, `key/fifths` (mapped to duoscore key offsets), `time/beats` + `beat-type`, and tempo from `sound@tempo` or `<metronome><per-minute>`.
 - Converts `<pitch>` to MIDI (`(octave + 1) * 12 + step + alter`), `<rest>` to `REST`, durations to quarter-note units (`duration / divisions`).
 - Reads `<lyric><text>` and attaches `<tie type="start">` as `note.tie`.
-- Skips `<chord/>` and `<grace/>` notes (the flat model is monophonic per track in v0.1).
+- Attaches `<grace/>` notes to the following main note as `note.grace`.
+- Skips `<chord/>` notes (the flat model is monophonic per track in v0.1).
 - Returns a normalized `Score` with `title` from `work-title`/`movement-title` and `composer` from `creator[type=composer]`.
 
 ```ts
@@ -86,6 +90,30 @@ Accepts an `ArrayBuffer`, `Uint8Array` or plain byte array and parses format 0/1
 - Converts ticks to quarter-note durations (`delta / division`), fills gaps with rests, preserves trailing silence via the end-of-track tick, and reduces overlapping chords to a sequential monophonic line per track.
 - Throws descriptive errors for invalid files (missing `MThd`, truncated VLQ, SMPTE time division).
 
+## SVG & PNG
+
+### `exportSVG(score, options?): string` / `exportSVGBlob(score, options?): Blob`
+
+Standalone vector export using `@duoscore/render` with theme tokens baked into the root `<svg>`:
+
+- Works headlessly (Node, SSR, browser) with no DOM dependency.
+- Options: `view` (`'staff'` default or `'jianpu'`), `theme` (`'light'` default or `'dark'`), `width` (default 1000), `showTitle`, `showLyrics`, `padding`.
+- Includes grace notes, lyrics, title and metadata rendered by the shared renderer.
+
+```ts
+const svg = exportSVG(score, { view: 'jianpu', theme: 'light' });
+const blob = exportSVGBlob(score, { view: 'staff' });
+```
+
+### `exportPNG(score, options?): Promise<Uint8Array>` / `exportPNGBlob(score, options?): Promise<Blob>`
+
+Browser-side raster export using Canvas (`document`, `Image`, `URL.createObjectURL`). Accepts all `SVGExportOptions` plus `scale` (`0.5–4`, default `2`), bakes in the selected theme/background and encodes `image/png`.
+
+```ts
+const png = await exportPNG(score, { view: 'jianpu', theme: 'light', scale: 2 });
+const blob = await exportPNGBlob(score, { view: 'staff', scale: 3 });
+```
+
 ## PDF
 
 ### `exportPDF(score, options?): Promise<Uint8Array>` / `exportPDFBlob(score, options?): Promise<Blob>`
@@ -117,10 +145,14 @@ io.importMusicXML(xml);
 io.exportMusicXML(score);
 io.importMIDI(bytes);
 io.exportMIDI(score);
+io.exportSVG(score, { view: 'jianpu' });
+io.exportSVGBlob(score);
+await io.exportPNG(score, { view: 'staff', scale: 2 });
+await io.exportPNGBlob(score);
 await io.exportPDF(score, { view: 'staff' });
 await io.exportPDFBlob(score);
 ```
 
 ## Editor export integration
 
-`@duoscore/editor` depends on `@duoscore/io`: the toolbar has an Export select (JSON / MusicXML / MIDI, available in read-only mode too), and the editor exposes `exportScore(format)`, `exportJSON()`, `exportMusicXML()`, `exportMIDI()` and `downloadScore(format)`.
+`@duoscore/editor` depends on `@duoscore/io`: the toolbar has an Export select (JSON / MusicXML / MIDI / SVG / PNG / PDF, available in read-only mode too), and the editor exposes `exportScore(format)`, `exportJSON()`, `exportMusicXML()`, `exportMIDI()`, `exportSVG()`, `exportPNG()`, `exportPDF()`, `downloadScore(format)`, `downloadSVG()`, `downloadPNG()` and `downloadPDF()`.

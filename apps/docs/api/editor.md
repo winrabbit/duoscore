@@ -35,18 +35,19 @@ const editor = createEditor({
 
 ### Score & view
 
-| Method                                                                       | Description                                                                                                    |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `loadScore(input)`                                                           | Validate and load a `Score` object/JSON string; resets cursor, selection, history and playback; emits `change` |
-| `getScore()`                                                                 | Deep clone of the current score                                                                                |
-| `setTitle(title)`                                                            | Update the song title (`score.title`, empty clears it); undoable and live-previewed in the score header        |
-| `setComposer(composer)`                                                      | Update the composer/author credit (`score.composer`, empty clears it); undoable                                |
-| `exportScore(format, options?)`                                              | Serialize: `'json'` / `'musicxml'` strings, `'midi'` `Uint8Array`, `'pdf'` `Promise<Uint8Array>`               |
-| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportPDF(options?)` | Format-specific exports (PDF uses the current view and Canvas rasterization)                                   |
-| `downloadScore(format, options?)`                                            | Trigger a browser download (`json` / `musicxml` / `midi` / `pdf`); available in read-only mode too             |
-| `setView(view, { persist? })` / `getView()`                                  | Switch `'jianpu'` ⇄ `'staff'` keeping cursor/selection; toolbar clicks persist to `duoscore.view`              |
-| `setViewSetting(setting)`                                                    | Re-resolve view from `'auto'` or an explicit setting (see `resolveView`)                                       |
-| `setReadonly(bool)` / `isReadonly()`                                         | Toggle read-only mode in place                                                                                 |
+| Method                                                                                               | Description                                                                                                          |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `loadScore(input)`                                                                                   | Validate and load a `Score` object/JSON string; resets cursor, selection, history and playback; emits `change`       |
+| `getScore()`                                                                                         | Deep clone of the current score                                                                                      |
+| `setTitle(title)`                                                                                    | Update the song title (`score.title`, empty clears it); undoable and live-previewed in the score header              |
+| `setComposer(composer)`                                                                              | Update the composer/author credit (`score.composer`, empty clears it); undoable                                      |
+| `exportScore(format, options?)`                                                                      | Serialize: `'json'` / `'musicxml'` / `'svg'` strings, `'midi'` `Uint8Array`, `'png'` / `'pdf'` `Promise<Uint8Array>` |
+| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportSVG()` / `exportPNG()` / `exportPDF()` | Format-specific exports; SVG/PNG/PDF use the current view (PNG/PDF use Canvas rasterization)                         |
+| `downloadScore(format, options?)`                                                                    | Trigger a browser download (`json` / `musicxml` / `midi` / `svg` / `png` / `pdf`); available in read-only mode too   |
+| `downloadSVG()` / `downloadPNG()` / `downloadPDF()`                                                  | Convenience download methods for the current view                                                                    |
+| `setView(view, { persist? })` / `getView()`                                                          | Switch `'jianpu'` ⇄ `'staff'` keeping cursor/selection; toolbar clicks persist to `duoscore.view`                    |
+| `setViewSetting(setting)`                                                                            | Re-resolve view from `'auto'` or an explicit setting (see `resolveView`)                                             |
+| `setReadonly(bool)` / `isReadonly()`                                                                 | Toggle read-only mode in place                                                                                       |
 
 ### Configuration
 

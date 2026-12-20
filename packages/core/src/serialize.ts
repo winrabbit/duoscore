@@ -40,6 +40,22 @@ function parseNote(value: unknown, path: string): Note {
   const note: Note = { pitch: normalizedPitch, duration };
   if (typeof value.lyric === 'string' && value.lyric.length > 0) note.lyric = value.lyric;
   if (value.tie === true) note.tie = true;
+  if (value.grace !== undefined) {
+    if (!isRecord(value.grace)) throw new ScoreFormatError(`${path}.grace must be an object`);
+    const gracePitch = value.grace.pitch;
+    if (typeof gracePitch !== 'number' || !Number.isFinite(gracePitch) || gracePitch < 0 || gracePitch > 127) {
+      throw new ScoreFormatError(`${path}.grace.pitch must be between 0 and 127`);
+    }
+    const grace: NonNullable<Note['grace']> = { pitch: normalizePitch(gracePitch) };
+    const graceDuration = value.grace.duration;
+    if (graceDuration !== undefined) {
+      if (typeof graceDuration !== 'number' || !Number.isFinite(graceDuration) || graceDuration <= 0) {
+        throw new ScoreFormatError(`${path}.grace.duration must be a positive number`);
+      }
+      grace.duration = graceDuration;
+    }
+    note.grace = grace;
+  }
   return note;
 }
 

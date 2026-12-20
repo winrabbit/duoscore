@@ -29,18 +29,19 @@ const editor = createEditor({
 
 ### 乐谱与视图
 
-| 方法                                                                         | 说明                                                                                       |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `loadScore(input)`                                                           | 校验并加载乐谱，重置光标/选区/历史/播放并派发 `change`                                     |
-| `getScore()`                                                                 | 返回当前乐谱深拷贝                                                                         |
-| `setTitle(title)`                                                            | 修改歌曲名称（`score.title`，空字符串清除）；可撤销并实时预览在谱面标题处                  |
-| `setComposer(composer)`                                                      | 修改作者/作曲署名（`score.composer`，空字符串清除）；可撤销                                |
-| `exportScore(format, options?)`                                              | 序列化：`'json'`/`'musicxml'` 字符串、`'midi'` `Uint8Array`、`'pdf'` `Promise<Uint8Array>` |
-| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportPDF(options?)` | 按格式导出（PDF 使用当前视图并经 Canvas 栅格化）                                           |
-| `downloadScore(format, options?)`                                            | 触发浏览器下载（`json` / `musicxml` / `midi` / `pdf`），只读模式同样可用                   |
-| `setView(view, { persist? })` / `getView()`                                  | `'jianpu'` ⇄ `'staff'` 切换，光标与选区下标保持不变；点击工具栏会写入 `duoscore.view`      |
-| `setViewSetting(setting)`                                                    | 按 `'auto'` 或显式设置重新解析视图（见 `resolveView`）                                     |
-| `setReadonly(bool)` / `isReadonly()`                                         | 动态切换只读                                                                               |
+| 方法                                                                                                 | 说明                                                                                                       |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `loadScore(input)`                                                                                   | 校验并加载乐谱，重置光标/选区/历史/播放并派发 `change`                                                     |
+| `getScore()`                                                                                         | 返回当前乐谱深拷贝                                                                                         |
+| `setTitle(title)`                                                                                    | 修改歌曲名称（`score.title`，空字符串清除）；可撤销并实时预览在谱面标题处                                  |
+| `setComposer(composer)`                                                                              | 修改作者/作曲署名（`score.composer`，空字符串清除）；可撤销                                                |
+| `exportScore(format, options?)`                                                                      | 序列化：`'json'`/`'musicxml'`/`'svg'` 字符串、`'midi'` `Uint8Array`、`'png'`/`'pdf'` `Promise<Uint8Array>` |
+| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportSVG()` / `exportPNG()` / `exportPDF()` | 按格式导出；SVG/PNG/PDF 使用当前视图（PNG/PDF 经 Canvas 栅格化）                                           |
+| `downloadScore(format, options?)`                                                                    | 触发浏览器下载（`json` / `musicxml` / `midi` / `svg` / `png` / `pdf`），只读模式同样可用                   |
+| `downloadSVG()` / `downloadPNG()` / `downloadPDF()`                                                  | 按当前视图下载对应格式的便捷方法                                                                           |
+| `setView(view, { persist? })` / `getView()`                                                          | `'jianpu'` ⇄ `'staff'` 切换，光标与选区下标保持不变；点击工具栏会写入 `duoscore.view`                      |
+| `setViewSetting(setting)`                                                                            | 按 `'auto'` 或显式设置重新解析视图（见 `resolveView`）                                                     |
+| `setReadonly(bool)` / `isReadonly()`                                                                 | 动态切换只读                                                                                               |
 
 ### 配置
 

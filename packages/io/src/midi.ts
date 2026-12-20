@@ -136,6 +136,15 @@ function noteTrack(track: { name: string; notes: Note[] }, division: number): nu
     }
     const startTick = Math.round(starts[i] * division);
     const endTick = Math.max(startTick + 1, Math.round((starts[i] + durationBeats) * division));
+    if (note.grace && note.grace.pitch !== REST) {
+      const graceTicks = Math.max(1, Math.round(division * (note.grace.duration ?? 0.125)));
+      const graceStart = Math.max(0, startTick - graceTicks);
+      const graceEnd = Math.max(graceStart + 1, startTick);
+      const gracePitch = Math.max(0, Math.min(127, Math.round(note.grace.pitch)));
+      events.push({ tick: graceStart, order: 3, bytes: [0x90, gracePitch, 72] });
+      events.push({ tick: graceEnd, order: 1, bytes: [0x80, gracePitch, 0] });
+      maxTick = Math.max(maxTick, graceEnd);
+    }
     const pitch = Math.max(0, Math.min(127, Math.round(note.pitch)));
     events.push({ tick: startTick, order: 2, bytes: [0x90, pitch, 88] });
     events.push({ tick: endTick, order: 1, bytes: [0x80, pitch, 0] });

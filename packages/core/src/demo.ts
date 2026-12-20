@@ -1,6 +1,13 @@
 import { createEmptyScore, createNote, createRest, type Score } from './model';
 import { pitchFromDegree } from './pitch';
 
+export interface DemoGraceInput {
+  /** Jianpu degree 1-7 of the grace note. */
+  degree: number;
+  /** Relative octave, 0 = no dots. */
+  octave?: number;
+}
+
 export interface DemoNoteInput {
   /** Jianpu degree 1-7, 0 for rest. */
   degree: number;
@@ -10,6 +17,8 @@ export interface DemoNoteInput {
   duration: number;
   lyric?: string;
   tie?: boolean;
+  /** Optional grace note (倚音) before this note. */
+  grace?: DemoGraceInput;
 }
 
 /** Build a demo melody from jianpu degrees in the given key. */
@@ -22,9 +31,11 @@ export function buildDemoScore(
     if (item.degree === 0) {
       return createRest(item.duration);
     }
+    const grace = item.grace ? { pitch: pitchFromDegree(item.grace.degree, item.grace.octave ?? 0, key) } : undefined;
     return createNote(pitchFromDegree(item.degree, item.octave ?? 0, key), item.duration, {
       lyric: item.lyric,
       tie: item.tie,
+      grace,
     });
   });
   return createEmptyScore({

@@ -33,12 +33,16 @@ el.loadScore(scoreOrJson);
 el.getScore();
 el.setTitle('歌曲名称');
 el.setComposer('作者 / 作曲');
-el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'pdf'（pdf 返回 Promise）
+el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf'（png/pdf 返回 Promise）
 el.exportJSON();             // string
 el.exportMusicXML();         // string
 el.exportMIDI();             // Uint8Array
+el.exportSVG();              // string
+el.exportPNG();              // Promise<Uint8Array>
 el.exportPDF();              // Promise<Uint8Array>
-el.downloadScore('pdf');     // 触发浏览器下载
+el.downloadScore('png');     // 触发浏览器下载（json / musicxml / midi / svg / png / pdf）
+el.downloadSVG();
+el.downloadPNG();
 el.downloadPDF();            // 等同 downloadScore('pdf')
 el.play(fromNoteIndex?);
 el.pause();

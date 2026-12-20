@@ -6,12 +6,12 @@ DuoScore is a TypeScript dual-notation score editor: one `Score` JSON model rend
 
 ## 1. Choose the right surface
 
-| Task                                                                    | Use                                                                                                                       |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Generate, edit, validate, transpose or analyze scores in Node or an app | `@duoscore/core` (data model, commands, helpers, demo scores) and `@duoscore/io` (JSON / MusicXML / MIDI, PDF in browser) |
-| Render a score to SVG without a browser                                 | `@duoscore/render` (`render(score, 'jianpu' \| 'staff', options)`)                                                        |
-| Interactive editor in any web app                                       | `@duoscore/editor` (`createEditor`) or `@duoscore/embed` (`<duoscore-editor>` Web Component)                              |
-| React app                                                               | `@duoscore/react` (`<DuoScore />` + `DuoScoreHandle` ref)                                                                 |
+| Task                                                                    | Use                                                                                                                                   |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Generate, edit, validate, transpose or analyze scores in Node or an app | `@duoscore/core` (data model, commands, helpers, demo scores) and `@duoscore/io` (JSON / MusicXML / MIDI / SVG; PNG & PDF in browser) |
+| Render a score to SVG without a browser                                 | `@duoscore/render` (`render(score, 'jianpu' \| 'staff', options)`)                                                                    |
+| Interactive editor in any web app                                       | `@duoscore/editor` (`createEditor`) or `@duoscore/embed` (`<duoscore-editor>` Web Component)                                          |
+| React app                                                               | `@duoscore/react` (`<DuoScore />` + `DuoScoreHandle` ref)                                                                             |
 
 Use headless packages whenever you only need data or SVG; do not drive a browser UI just to create a score JSON.
 
@@ -23,8 +23,8 @@ Use headless packages whenever you only need data or SVG; do not drive a browser
 4. **Wait for mount.** With `<duoscore-editor>`, wait until `.ds-root` exists (inside `el.shadowRoot` for raw DOM; Playwright CSS locators pierce open shadow DOM automatically).
 5. **Verify state after every mutation** with `getScore()` / `exportJSON()` or by listening to the `change` event.
 6. **Clean up.** Call `editor.destroy()` when unmounting a programmatic editor.
-7. **Respect the data units**: `pitch` is MIDI (`60 = C4`, `REST = -1`); `duration` is in quarter-note units (`1 = quarter`, `0.5 = eighth`, `1.5 = dotted quarter`); `key` is semitones from C (`0` = `1=C`, `7` = `1=G`); barlines are derived, not stored; a tie flag lives on the first note of a tied pair.
-8. **Environment limits**: JSON, MusicXML, MIDI export and SVG rendering work headless. PDF export needs a browser (`document` + canvas). MusicXML import needs `DOMParser`.
+7. **Respect the data units**: `pitch` is MIDI (`60 = C4`, `REST = -1`); `duration` is in quarter-note units (`1 = quarter`, `0.5 = eighth`, `1.5 = dotted quarter`); `key` is semitones from C (`0` = `1=C`, `7` = `1=G`); barlines are derived, not stored; a tie flag lives on the first note of a tied pair; decorative grace notes (倚音 / 和弦音记号) are stored on the main note as `grace: { pitch, duration? }` and do not consume measure time.
+8. **Environment limits**: JSON, MusicXML, MIDI and SVG export plus SVG rendering work headless. PNG/PDF export need a browser (`document` + canvas). MusicXML import needs `DOMParser`.
 
 ## 3. Headless recipe (Node / any JS runtime)
 
@@ -90,7 +90,7 @@ el.addEventListener('change', (event) => {
 });
 ```
 
-Attributes: `view`, `lang`, `theme`, `readonly`, `src`, `rate`, `shadow`, `width`, `autofocus`. Methods include `loadScore`, `getScore`, `setTitle`, `setComposer`, `exportScore` / `exportJSON` / `exportMusicXML` / `exportMIDI` / `exportPDF`, `downloadScore`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getEditor`, `reload`.
+Attributes: `view`, `lang`, `theme`, `readonly`, `src`, `rate`, `shadow`, `width`, `autofocus`. Methods include `loadScore`, `getScore`, `setTitle`, `setComposer`, `exportScore` / `exportJSON` / `exportMusicXML` / `exportMIDI` / `exportSVG` / `exportPNG` / `exportPDF`, `downloadScore` / `downloadSVG` / `downloadPNG` / `downloadPDF`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getEditor`, `reload`.
 
 Events are bubbling `CustomEvent`s: `change` (`detail.score`), `selectionChange` (`detail.selection`), `loopChange` (`detail.loop`), `playStateChange` (`detail.playing`), `play` / `pause` / `stop` / `end` / `loop`, `playhead` (`detail.noteIndex`), `cursorChange`, `viewChange`, `themeChange`, `languageChange`, `rateChange`.
 

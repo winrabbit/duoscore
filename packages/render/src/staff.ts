@@ -50,11 +50,19 @@ interface StaffRow {
   systemIndex: number;
 }
 
+interface PositionedStaffGrace {
+  x: number;
+  y: number;
+  stepIndex: number;
+  accidental: '#' | 'b' | '';
+}
+
 interface PositionedStaffNote {
   index: number;
   note: Note;
   x: number;
   y: number;
+  grace: PositionedStaffGrace | null;
   cellWidth: number;
   systemIndex: number;
   measureIndex: number;
@@ -109,7 +117,7 @@ function cellWidthFor(note: Note, showLyrics: boolean): number {
   const lyricWidth = showLyrics && note.lyric ? estimateTextWidth(note.lyric, 12.5) + 12 : 0;
   const display = getDurationDisplay(note.duration);
   const base = display.base >= 2 ? 32 : 28;
-  return Math.max(base, lyricWidth);
+  return Math.max(base, lyricWidth) + (note.grace ? 16 : 0);
 }
 
 function packRows(
@@ -243,14 +251,20 @@ export function layoutStaff(score: Score, options: RenderOptions = {}): RenderLa
       let cursorX = mX + NOTE_X_PADDING;
       for (const cell of cells) {
         const scaledCell = cell.intrinsicWidth * scale;
-        const x = cursorX + scaledCell / 2;
-        cursorX += scaledCell;
         const { note, index } = cell.measureNote;
+        const graceSpan = note.grace ? 16 * scale : 0;
+        const mainSpan = Math.max(10, scaledCell - graceSpan);
+        const x = cursorX + graceSpan + mainSpan / 2;
+        const graceX = cursorX + graceSpan / 2;
+        cursorX += scaledCell;
         const display = getDurationDisplay(note.duration);
         const isRest = note.pitch === REST;
         const pitchInfo = isRest ? null : staffPitchInfo(note.pitch, key);
         const stepIndex = pitchInfo?.stepIndex ?? 34;
         const y = row.staffBottom - (stepIndex - 30) * (STAFF_SPACING / 2);
+        const graceInfo = note.grace ? staffPitchInfo(note.grace.pitch, key) : null;
+        const graceStep = graceInfo?.stepIndex ?? stepIndex;
+        const graceY = row.staffBottom - (graceStep - 30) * (STAFF_SPACING / 2);
         const stemUp = stepIndex >= 34;
         const openHead = display.base >= 2;
         const noStem = display.base >= 4 || isRest;
@@ -261,6 +275,7 @@ export function layoutStaff(score: Score, options: RenderOptions = {}): RenderLa
           note,
           x,
           y,
+          grace: graceInfo ? { x: graceX, y: graceY, stepIndex: graceStep, accidental: graceInfo.accidental } : null,
           cellWidth: Math.max(22, scaledCell),
           systemIndex: rowIndex,
           measureIndex: measure.index,
@@ -471,6 +486,57 @@ export function layoutStaff(score: Score, options: RenderOptions = {}): RenderLa
     halves.push(
       `<rect class="ds-note-bg" x="${(p.x - 11).toFixed(1)}" y="${(p.y - 12).toFixed(1)}" width="22" height="24" rx="5"/>`,
     );
+
+    if (p.grace) {
+      const g = p.grace;
+      const graceParts: string[] = [];
+      for (let ly = p.staffTop - STAFF_SPACING; ly >= g.y - 0.1; ly -= STAFF_SPACING) {
+        graceParts.push(
+          `<line x1="${(g.x - 5.5).toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(g.x + 5.5).toFixed(
+            1,
+          )}" y2="${ly.toFixed(1)}" stroke="var(--_ds-fg-soft)" stroke-width="0.9"/>`,
+        );
+      }
+      for (let ly = p.staffBottom + STAFF_SPACING; ly <= g.y + 0.1; ly += STAFF_SPACING) {
+        graceParts.push(
+          `<line x1="${(g.x - 5.5).toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(g.x + 5.5).toFixed(
+            1,
+          )}" y2="${ly.toFixed(1)}" stroke="var(--_ds-fg-soft)" stroke-width="0.9"/>`,
+        );
+      }
+      if (g.accidental) {
+        graceParts.push(
+          `<text class="ds-grace-accidental" x="${(g.x - 6.5).toFixed(1)}" y="${(g.y + 3).toFixed(
+            1,
+          )}" text-anchor="middle" font-size="9.5" font-family="${MUSIC_FONT_STACK}" fill="var(--_ds-accent)">${g.accidental}</text>`,
+        );
+      }
+      graceParts.push(
+        `<ellipse class="ds-grace-notehead" cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(
+          1,
+        )}" rx="3.8" ry="2.6" transform="rotate(-20 ${g.x.toFixed(1)} ${g.y.toFixed(
+          1,
+        )})" fill="var(--_ds-fg)" stroke="var(--_ds-fg)" stroke-width="0.7"/>`,
+      );
+      const up = g.stepIndex >= 34;
+      const gsx = g.x + (up ? 3.1 : -3.1);
+      const gsy = g.y + (up ? -18 : 18);
+      graceParts.push(
+        `<line class="ds-grace-stem" x1="${gsx.toFixed(1)}" y1="${g.y.toFixed(
+          1,
+        )}" x2="${gsx.toFixed(1)}" y2="${gsy.toFixed(1)}" stroke="var(--_ds-fg)" stroke-width="1.1"/>`,
+      );
+      // Slashed grace note (acciaccatura).
+      const slashY = g.y + (up ? -11 : 11);
+      graceParts.push(
+        `<line class="ds-grace-slash" x1="${(gsx - 2.8).toFixed(1)}" y1="${(slashY + (up ? 4 : -4)).toFixed(
+          1,
+        )}" x2="${(gsx + 2.8).toFixed(1)}" y2="${(slashY - (up ? 4 : -4)).toFixed(
+          1,
+        )}" stroke="var(--_ds-fg)" stroke-width="1.3" stroke-linecap="round"/>`,
+      );
+      halves.push(`<g class="ds-grace" pointer-events="none">${graceParts.join('')}</g>`);
+    }
 
     if (p.isRest) {
       const display = p.display;

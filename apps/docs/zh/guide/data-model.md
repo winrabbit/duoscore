@@ -19,15 +19,23 @@ interface Track {
   notes: Note[]; // 扁平数组；小节线由时值推导
 }
 
+interface GraceNote {
+  pitch: number; // 倚音（装饰音）的 MIDI 音高
+  duration?: number; // 可选的播放/导出时值提示，单位为四分音符（默认 0.25）
+}
+
 interface Note {
   pitch: number; // MIDI 音高，60 = C4，或 REST (-1)
   duration: number; // 四分音符 = 1；附点四分 = 1.5
   lyric?: string;
   tie?: boolean; // 连音线延至下一音符
+  grace?: GraceNote; // 主音前的倚音（小音符装饰音 / 和弦音记号）
 }
 
 const REST = -1;
 ```
+
+`grace` 将小装饰音附着在主音之前，不占用小节时值。简谱视图渲染为左上方小字号数字 + 双减时线 + 连向主音的弧线；五线谱渲染为带斜线的小倚音；SVG/PNG/PDF 导出、MusicXML（`<grace/>`）、MIDI 与播放均支持，`transposeScore` 会同时移调主音与倚音。
 
 ### 调号
 

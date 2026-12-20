@@ -162,3 +162,9 @@ editor.downloadPDF();
 - E2E（Playwright）：**16 项全部通过**（桌面与 375px 移动端、多示例曲切换与持久化、视图默认与记忆、只读模式、多选与复制粘贴、JSON/MusicXML/MIDI/PDF 实际下载校验、Shadow DOM 隔离、文档站双语）
 - `pnpm lint`、`pnpm typecheck`、`pnpm format:check`、`pnpm build` 均通过
 - 文档站同步：`apps/docs/` 中英文 API、集成指南与入门文档均已更新
+
+## 13. 倚音（和弦音记号）与 SVG / PNG 导出
+
+- **倚音支持**：`Score.Note` 新增可选 `grace?: { pitch: number; duration?: number }`，用于表示主音前的小装饰音（图中红框的高音小 `1` 接低音 `6`）。简谱渲染为左上小字号数字 + 双下划线 + 指向主音的弧线；五线谱渲染为带斜线的小倚音；支持 JSON 校验/深拷贝/移调、MusicXML `<grace/>` 导入导出、MIDI 与播放调度。
+- **SVG / PNG 导出**：`@duoscore/io` 新增 `exportSVG` / `exportSVGBlob`（无头可用）与 `exportPNG` / `exportPNGBlob`（浏览器 Canvas，支持 `scale`、主题与视图选择）；`io` 聚合对象、`@duoscore/editor` 导出下拉与 `exportScore` / `downloadScore`、`@duoscore/embed` 元素方法及落地页 Demo 按钮全部同步加入 SVG / PNG。
+- **临时曲谱更新**：弥渡山歌四处句尾低音 `6` 前补录小倚音 `1`；npm 包版本升至 `0.2.0`。

@@ -1,7 +1,7 @@
 {
   "name": "@duoscore/io",
-  "version": "0.1.1",
-  "description": "Import and export helpers for duoscore: JSON, MusicXML and more",
+  "version": "0.2.0",
+  "description": "Import and export helpers for duoscore: JSON, MusicXML, MIDI, SVG, PNG and PDF",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",
   "repository": {
@@ -42,7 +42,10 @@
     "music-notation",
     "import",
     "export",
-    "duoscore"
+    "duoscore",
+    "svg",
+    "png",
+    "pdf"
   ],
   "publishConfig": {
     "access": "public"

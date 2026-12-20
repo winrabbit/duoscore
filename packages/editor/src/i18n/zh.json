@@ -42,6 +42,8 @@
   "toolbar.exportJson": "JSON",
   "toolbar.exportMusicXml": "MusicXML",
   "toolbar.exportMidi": "MIDI",
+  "toolbar.exportSvg": "SVG",
+  "toolbar.exportPng": "PNG",
   "toolbar.exportPdf": "PDF",
   "duration.whole": "全音符",
   "duration.half": "二分",

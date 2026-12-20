@@ -19,6 +19,10 @@ export interface PlaybackEvent {
   startBeat: number;
   durationBeats: number;
   endBeat: number;
+  /** Optional grace note pitch (倚音) leading into this event. */
+  gracePitch?: number;
+  /** Grace note duration hint in quarter-note beats (defaults to 0.125). */
+  graceDurationBeats?: number;
 }
 
 export interface Timeline {
@@ -96,14 +100,19 @@ export function buildTimeline(score: Score, trackIndex = 0): Timeline {
       tieFlag = nextNote.tie;
       j++;
     }
-    events.push({
+    const event: PlaybackEvent = {
       noteIndex: i,
       noteIndices,
       pitch: note.pitch,
       startBeat: tn.startBeat,
       durationBeats,
       endBeat: tn.startBeat + durationBeats,
-    });
+    };
+    if (note.grace && note.grace.pitch !== REST) {
+      event.gracePitch = note.grace.pitch;
+      event.graceDurationBeats = note.grace.duration ?? 0.125;
+    }
+    events.push(event);
     i = j;
   }
 

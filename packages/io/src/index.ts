@@ -9,5 +9,13 @@ export {
   type PdfDocumentOptions,
   type PdfImagePage,
 } from './pdf';
+export {
+  exportSVG,
+  exportSVGBlob,
+  exportPNG,
+  exportPNGBlob,
+  type SVGExportOptions,
+  type PNGExportOptions,
+} from './image';
 export { scoreFromJSON, scoreToJSON, ScoreFormatError, validateScore, isScore } from '@duoscore/core';
 export type { Score, Note, Track } from '@duoscore/core';

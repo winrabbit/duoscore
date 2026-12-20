@@ -30,7 +30,7 @@ const systemA: DemoNoteInput[] = [
   { degree: 1, duration: 0.5, lyric: '深' },
   { degree: 2, duration: 0.25, lyric: '山' },
   { degree: 1, duration: 0.25, lyric: '里' },
-  { degree: 6, octave: -1, duration: 1, lyric: '来' },
+  { degree: 6, octave: -1, duration: 1, lyric: '来', grace: { degree: 1 } },
 ];
 
 const systemB: DemoNoteInput[] = [
@@ -60,7 +60,7 @@ const systemB: DemoNoteInput[] = [
   { degree: 1, duration: 0.5, lyric: '祝' },
   { degree: 2, duration: 0.25, lyric: '英' },
   { degree: 1, duration: 0.25 },
-  { degree: 6, octave: -1, duration: 1, lyric: '台' },
+  { degree: 6, octave: -1, duration: 1, lyric: '台', grace: { degree: 1 } },
 ];
 
 export function createTempSongScore(): Score {

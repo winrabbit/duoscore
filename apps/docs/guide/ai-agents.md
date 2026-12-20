@@ -54,7 +54,7 @@ Barlines, underlines and staff spacing are derived from durations and `timeSigna
 ```ts
 import { createEmptyScore, createNote, createRest, scoreToJSON } from '@duoscore/core';
 import { render } from '@duoscore/render';
-import { exportMIDI, exportMusicXML } from '@duoscore/io';
+import { exportMIDI, exportMusicXML, exportSVG } from '@duoscore/io';
 
 const score = createEmptyScore({
   title: 'Agent draft',
@@ -82,6 +82,7 @@ const staffSvg = render(score, 'staff', { width: 900 });
 const json = scoreToJSON(score);
 const musicXml = exportMusicXML(score);
 const midi = exportMIDI(score);
+const svg = exportSVG(score, { view: 'jianpu', theme: 'light' });
 ```
 
 Useful helpers in `@duoscore/core`: `buildDemoScore(key, degrees)` builds a score from jianpu degrees, `validateScore` / `scoreFromJSON` validate input, `transposeScore` transposes while preserving spelling, and `pitchFromDegree` / `degreeFromPitch` convert between MIDI and scale degrees.
@@ -115,7 +116,7 @@ el.addEventListener('change', (event) => {
 
 Attributes: `view`, `lang`, `theme`, `readonly`, `src`, `rate`, `shadow`, `width`, `autofocus`.
 
-Methods: `loadScore`, `getScore`, `setTitle`, `setComposer`, `exportScore`, `exportJSON`, `exportMusicXML`, `exportMIDI`, `exportPDF`, `downloadScore`, `downloadPDF`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `getView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getPlayer`, `getEditor`, `reload`.
+Methods: `loadScore`, `getScore`, `setTitle`, `setComposer`, `exportScore`, `exportJSON`, `exportMusicXML`, `exportMIDI`, `exportSVG`, `exportPNG`, `exportPDF`, `downloadScore`, `downloadSVG`, `downloadPNG`, `downloadPDF`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `getView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getPlayer`, `getEditor`, `reload`.
 
 Events (bubbling `CustomEvent`s): `change`, `selectionChange`, `loopChange`, `playStateChange`, `play`, `pause`, `stop`, `end`, `loop`, `playhead`, `cursorChange`, `viewChange`, `themeChange`, `languageChange`, `rateChange`.
 

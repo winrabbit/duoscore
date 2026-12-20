@@ -14,6 +14,7 @@ import {
 } from '@duoscore/core';
 import { exportMIDI, importMIDI } from './midi';
 import { exportPDF, exportPDFBlob } from './pdf';
+import { exportPNG, exportPNGBlob, exportSVG, exportSVGBlob } from './image';
 
 const DIVISIONS = 16; // ticks per quarter note (supports 32nd notes exactly)
 
@@ -148,6 +149,18 @@ function noteToXml(note: Note, key: number, previousPitch: number | null, prevTi
   return parts.join('');
 }
 
+function graceNoteToXml(grace: NonNullable<Note['grace']>, key: number): string {
+  const spelling = spellingForPitch(grace.pitch, key);
+  const parts: string[] = ['<note>', '<grace/>', '<pitch>'];
+  parts.push(`<step>${spelling.step}</step>`);
+  if (spelling.alter !== 0) parts.push(`<alter>${spelling.alter}</alter>`);
+  parts.push(`<octave>${spelling.octave}</octave>`);
+  parts.push('</pitch>');
+  parts.push('<voice>1</voice>', '<type>16th</type>');
+  parts.push('</note>');
+  return parts.join('');
+}
+
 /** Export a score to MusicXML 4.0 partwise format. */
 export function exportMusicXML(score: Score): string {
   const key = normalizeKey(score.key);
@@ -209,6 +222,9 @@ export function exportMusicXML(score: Score): string {
           const prev = index > 0 ? measure.notes[index - 1].note : null;
           const previousPitch = prev && prev.pitch !== REST ? prev.pitch : null;
           const prevTie = !!prev?.tie;
+          if (measureNote.note.grace) {
+            parts.push(graceNoteToXml(measureNote.note.grace, key));
+          }
           parts.push(noteToXml(measureNote.note, key, previousPitch, prevTie));
         });
       }
@@ -234,6 +250,14 @@ function directChildren(parent: Element, tag: string): Element[] {
     if (child.tagName === tag) result.push(child);
   }
   return result;
+}
+
+function pitchFromXmlElement(pitchEl: Element): number {
+  const step = (childText(pitchEl, 'step') ?? 'C').toUpperCase();
+  const alter = Number(childText(pitchEl, 'alter') ?? '0') || 0;
+  const octave = Number(childText(pitchEl, 'octave') ?? '4') || 4;
+  const pc = (STEP_TO_PC[step] ?? 0) + alter;
+  return Math.max(0, Math.min(127, (octave + 1) * 12 + pc));
 }
 
 /** Import MusicXML (partwise) into a duoscore Score. */
@@ -272,6 +296,7 @@ export function importMusicXML(xml: string): Score {
     const partId = partEl.getAttribute('id') ?? '';
     const notes: Note[] = [];
     let divisions = 1;
+    let pendingGrace: NonNullable<Note['grace']> | null = null;
 
     for (const measure of directChildren(partEl, 'measure')) {
       for (const child of Array.from(measure.children)) {
@@ -308,21 +333,22 @@ export function importMusicXML(xml: string): Score {
           }
         } else if (child.tagName === 'note') {
           if (directChildren(child, 'chord').length > 0) continue; // chords are out of scope for the flat model
-          if (directChildren(child, 'grace').length > 0) continue;
+          if (directChildren(child, 'grace').length > 0) {
+            const gracePitchEl = directChildren(child, 'pitch')[0];
+            if (gracePitchEl) pendingGrace = { pitch: pitchFromXmlElement(gracePitchEl) };
+            continue;
+          }
           const durationText = childText(child, 'duration');
           const durationTicks = Number(durationText ?? '0');
           const quarterBeats = Number.isFinite(durationTicks) && durationTicks > 0 ? durationTicks / divisions : 1;
           const isRest = directChildren(child, 'rest').length > 0;
           const pitchEl = directChildren(child, 'pitch')[0];
           if (isRest || !pitchEl) {
+            pendingGrace = null;
             notes.push(createRest(quarterBeats));
             continue;
           }
-          const step = (childText(pitchEl, 'step') ?? 'C').toUpperCase();
-          const alter = Number(childText(pitchEl, 'alter') ?? '0') || 0;
-          const octave = Number(childText(pitchEl, 'octave') ?? '4') || 4;
-          const pc = (STEP_TO_PC[step] ?? 0) + alter;
-          const pitch = Math.max(0, Math.min(127, (octave + 1) * 12 + pc));
+          const pitch = pitchFromXmlElement(pitchEl);
           const lyricText = childText(child, 'text');
           const ties = directChildren(child, 'tie').map((t) => t.getAttribute('type'));
           if (ties.length === 0) {
@@ -334,7 +360,9 @@ export function importMusicXML(xml: string): Score {
           const note = createNote(pitch, quarterBeats, {
             lyric: lyricText ?? undefined,
             tie: ties.includes('start'),
+            grace: pendingGrace ?? undefined,
           });
+          pendingGrace = null;
           notes.push(note);
         }
       }
@@ -366,6 +394,10 @@ export interface IOHelpers {
   exportMusicXML: typeof exportMusicXML;
   importMIDI: typeof importMIDI;
   exportMIDI: typeof exportMIDI;
+  exportSVG: typeof exportSVG;
+  exportSVGBlob: typeof exportSVGBlob;
+  exportPNG: typeof exportPNG;
+  exportPNGBlob: typeof exportPNGBlob;
   exportPDF: typeof exportPDF;
   exportPDFBlob: typeof exportPDFBlob;
 }
@@ -377,6 +409,10 @@ export const io: IOHelpers = {
   exportMusicXML,
   importMIDI,
   exportMIDI,
+  exportSVG,
+  exportSVGBlob,
+  exportPNG,
+  exportPNGBlob,
   exportPDF,
   exportPDFBlob,
 };

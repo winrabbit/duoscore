@@ -67,7 +67,7 @@ Drag across notes to select a loop region; double-click a note to select its who
 
 Use the **Title** and **Author** fields at the top of the toolbar to edit the song title (`score.title`) and composer/author credit (`score.composer`); both update the score header live, support undo/redo, and are hidden in read-only mode. They can also be set programmatically with `editor.setTitle(...)` / `editor.setComposer(...)`.
 
-Use the **Export…** select in the toolbar (available in read-only mode as well) to download JSON, MusicXML, MIDI or PDF; the same formats are available from code via `editor.exportJSON()` / `editor.exportMusicXML()` / `editor.exportMIDI()` / `editor.exportPDF()` or `@duoscore/io`. Set `readonly: true` (or `<duoscore-editor readonly>`) for view-and-play-only integrations: editing controls are hidden while playback, click-to-seek and drag-to-loop selection keep working.
+Use the **Export…** select in the toolbar (available in read-only mode as well) to download JSON, MusicXML, MIDI, SVG, PNG or PDF; the same formats are available from code via `editor.exportJSON()` / `editor.exportMusicXML()` / `editor.exportMIDI()` / `editor.exportSVG()` / `editor.exportPNG()` / `editor.exportPDF()` or `@duoscore/io`. Set `readonly: true` (or `<duoscore-editor readonly>`) for view-and-play-only integrations: editing controls are hidden while playback, click-to-seek and drag-to-loop selection keep working.
 
 ## Try it as a Web Component
 

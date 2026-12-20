@@ -7,7 +7,7 @@ import {
   type ResolvedTheme,
   type Translator,
 } from '@duoscore/editor';
-import { exportJSON, exportMIDI, exportMusicXML, exportPDF } from '@duoscore/io';
+import { exportJSON, exportMIDI, exportMusicXML, exportPDF, exportPNG, exportSVG } from '@duoscore/io';
 import { TEMP_SONG_ID, createTempSongScore } from './temporary-song';
 
 const DEMO_STORAGE_KEY = 'duoscore.landing.demo.v1';
@@ -32,7 +32,7 @@ interface DemoEditorProps {
   onThemeChange: (theme: ResolvedTheme) => void;
 }
 
-type ExportKind = 'json' | 'musicxml' | 'midi' | 'pdf';
+type ExportKind = 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf';
 
 function loadInitialState(): { score: Score; restored: boolean; songId: string } {
   try {
@@ -107,6 +107,7 @@ export function DemoEditor(props: DemoEditorProps) {
   const [songId, setSongId] = useState(initialRef.current.songId);
   const [exportedKind, setExportedKind] = useState<ExportKind | null>(null);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [exportingPng, setExportingPng] = useState(false);
   const [readonly, setReadonlyState] = useState(false);
 
   useEffect(() => {
@@ -193,6 +194,15 @@ export function DemoEditor(props: DemoEditorProps) {
         const copy = new Uint8Array(bytes.byteLength);
         copy.set(bytes);
         downloadBlob(new Blob([copy.buffer], { type: 'audio/midi' }), `${base}.mid`);
+      } else if (format === 'svg') {
+        const svg = exportSVG(score, { view: editor.getView(), theme: 'light' });
+        downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${base}.svg`);
+      } else if (format === 'png') {
+        setExportingPng(true);
+        const bytes = await exportPNG(score, { view: editor.getView(), theme: 'light' });
+        const copy = new Uint8Array(bytes.byteLength);
+        copy.set(bytes);
+        downloadBlob(new Blob([copy.buffer], { type: 'image/png' }), `${base}.png`);
       } else {
         setExportingPdf(true);
         const bytes = await exportPDF(score, { view: editor.getView(), theme: 'light' });
@@ -205,6 +215,7 @@ export function DemoEditor(props: DemoEditorProps) {
       exportTimerRef.current = window.setTimeout(() => setExportedKind(null), 1800);
     } finally {
       if (format === 'pdf') setExportingPdf(false);
+      if (format === 'png') setExportingPng(false);
     }
   };
 
@@ -266,6 +277,17 @@ export function DemoEditor(props: DemoEditorProps) {
             </button>
             <button type="button" className="export-btn" onClick={() => void exportScore('midi')}>
               {labelFor('midi', 'site.demo.exportMidi')}
+            </button>
+            <button type="button" className="export-btn" onClick={() => void exportScore('svg')}>
+              {labelFor('svg', 'site.demo.exportSvg')}
+            </button>
+            <button
+              type="button"
+              className="export-btn"
+              onClick={() => void exportScore('png')}
+              disabled={exportingPng}
+            >
+              {exportingPng ? t('site.demo.exported') : labelFor('png', 'site.demo.exportPng')}
             </button>
             <button
               type="button"

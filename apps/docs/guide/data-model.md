@@ -19,15 +19,23 @@ interface Track {
   notes: Note[]; // flat array; barlines are derived
 }
 
+interface GraceNote {
+  pitch: number; // MIDI pitch of the grace / appoggiatura note
+  duration?: number; // optional playback/export hint in quarter units (default 0.25)
+}
+
 interface Note {
   pitch: number; // MIDI pitch, 60 = C4, or REST (-1)
   duration: number; // quarter note = 1; dotted quarter = 1.5
   lyric?: string;
   tie?: boolean; // extends into the next note
+  grace?: GraceNote; // 倚音 / grace note played before this note
 }
 
 const REST = -1;
 ```
+
+`grace` attaches a small ornamental note to the main note without consuming measure time. In jianpu it renders as a small raised digit with double underlines and a curved hook; in staff notation it renders as a small slashed grace note. It is included in SVG/PNG/PDF export, MusicXML (`<grace/>`), MIDI and playback; `transposeScore` transposes both main and grace pitches.
 
 ### Key
 

@@ -33,6 +33,8 @@ interface JianpuCell {
   hasAugmentationDot: boolean;
   accidental: '' | '#' | 'b';
   isRest: boolean;
+  mainWidth: number;
+  graceWidth: number;
   digitWidth: number;
   slots: JianpuSlot[];
   totalWidth: number;
@@ -59,6 +61,8 @@ interface PositionedJianpuNote {
   note: MeasureNote['note'];
   /** Center of the digit (and lyric) column. */
   x: number;
+  /** Center of the optional grace note (倚音) before the digit. */
+  graceX: number;
   /** Centers of trailing extension dashes (增时线). */
   dashXs: number[];
   dashCount: number;
@@ -105,7 +109,9 @@ function buildCell(measureNote: MeasureNote, key: number, showLyrics: boolean): 
   const accidental = info?.accidental ?? '';
   const lyricWidth = showLyrics && note.lyric ? estimateTextWidth(note.lyric, LYRIC_FONT_SIZE) + 12 : 0;
   const baseWidth = 30 + (accidental ? 5 : 0) + (hasAugmentationDot ? 4 : 0);
-  const digitWidth = Math.max(baseWidth, lyricWidth);
+  const mainWidth = Math.max(baseWidth, lyricWidth);
+  const graceWidth = !isRest && note.grace ? 16 : 0;
+  const digitWidth = mainWidth + graceWidth;
   const slots: JianpuSlot[] = [{ kind: 'digit', noteIndex: measureNote.index, intrinsicWidth: digitWidth }];
   for (let i = 0; i < dashCount; i++) {
     slots.push({ kind: 'dash', noteIndex: measureNote.index, intrinsicWidth: DASH_SLOT_WIDTH });
@@ -117,6 +123,8 @@ function buildCell(measureNote: MeasureNote, key: number, showLyrics: boolean): 
     hasAugmentationDot,
     accidental,
     isRest,
+    mainWidth,
+    graceWidth,
     digitWidth,
     slots,
     totalWidth,
@@ -239,6 +247,7 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
         const display = getDurationDisplay(note.duration);
         const info = cell.isRest ? null : degreeFromPitch(note.pitch, score.key);
         let digitX = cursorX;
+        let graceX = cursorX;
         const dashXs: number[] = [];
         let slotStartX = cursorX;
         let slotEndX = cursorX;
@@ -255,14 +264,24 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
           }
           slotEndX = right;
           cursorX = right;
-          if (slot.kind === 'digit') digitX = center;
-          else dashXs.push(center);
+          if (slot.kind === 'digit') {
+            if (cell.graceWidth > 0) {
+              const graceSpan = cell.graceWidth * scale;
+              const mainSpan = cell.mainWidth * scale;
+              graceX = left + graceSpan / 2;
+              digitX = left + graceSpan + mainSpan / 2;
+            } else {
+              digitX = center;
+              graceX = center;
+            }
+          } else dashXs.push(center);
         }
 
         positioned.push({
           index,
           note,
           x: digitX,
+          graceX,
           dashXs,
           dashCount: cell.dashCount,
           hasAugmentationDot: cell.hasAugmentationDot,
@@ -495,6 +514,60 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
         1,
       )}" width="${(span + 2).toFixed(1)}" height="50" rx="4"/>`,
     );
+
+    const graceInfo = p.note.grace ? degreeFromPitch(p.note.grace.pitch, score.key) : null;
+    if (p.note.grace && graceInfo) {
+      const gx = p.graceX;
+      const gy = p.baseline - 14;
+      const graceParts: string[] = [];
+      if (graceInfo.accidental) {
+        graceParts.push(
+          `<text class="ds-grace-accidental" x="${(gx - 8).toFixed(1)}" y="${(gy + 3).toFixed(
+            1,
+          )}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--_ds-accent)">${escapeXml(
+            graceInfo.accidental,
+          )}</text>`,
+        );
+      }
+      graceParts.push(
+        `<text class="ds-grace-digit" x="${gx.toFixed(1)}" y="${gy.toFixed(
+          1,
+        )}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${color}">${escapeXml(
+          String(graceInfo.degree),
+        )}</text>`,
+      );
+      // Grace notes use sixteenth-style double underlines.
+      for (let k = 0; k < 2; k++) {
+        const uy = p.baseline - 10.5 + k * 3;
+        graceParts.push(
+          `<line class="ds-grace-underline" x1="${(gx - 5).toFixed(1)}" y1="${uy.toFixed(
+            1,
+          )}" x2="${(gx + 5).toFixed(1)}" y2="${uy.toFixed(1)}" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>`,
+        );
+      }
+      if (graceInfo.octave > 0) {
+        graceParts.push(
+          `<circle class="ds-grace-octave-dot" cx="${gx.toFixed(1)}" cy="${(gy - 11).toFixed(
+            1,
+          )}" r="1.5" fill="${color}"/>`,
+        );
+      } else if (graceInfo.octave < 0) {
+        graceParts.push(
+          `<circle class="ds-grace-octave-dot" cx="${gx.toFixed(1)}" cy="${(p.baseline + 6).toFixed(
+            1,
+          )}" r="1.5" fill="${color}"/>`,
+        );
+      }
+      const hookEndX = Math.max(gx + 10, p.x - 9);
+      graceParts.push(
+        `<path class="ds-grace-hook" d="M ${(gx + 5).toFixed(1)} ${(p.baseline - 11.5).toFixed(
+          1,
+        )} Q ${(gx + 9).toFixed(1)} ${(p.baseline - 5).toFixed(1)} ${hookEndX.toFixed(
+          1,
+        )} ${(p.baseline - 2).toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round"/>`,
+      );
+      halves.push(`<g class="ds-grace" pointer-events="none">${graceParts.join('')}</g>`);
+    }
 
     if (p.accidental) {
       halves.push(

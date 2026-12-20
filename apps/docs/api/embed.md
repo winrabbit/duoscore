@@ -35,12 +35,16 @@ el.loadScore(scoreOrJson);   // object or JSON string
 el.getScore();               // Score | null
 el.setTitle('Song name');
 el.setComposer('Composer / arranger');
-el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'pdf' (pdf returns a Promise)
+el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf' (png/pdf return a Promise)
 el.exportJSON();             // string
 el.exportMusicXML();         // string
 el.exportMIDI();             // Uint8Array
+el.exportSVG();              // string
+el.exportPNG();              // Promise<Uint8Array>
 el.exportPDF();              // Promise<Uint8Array>
-el.downloadScore('pdf');     // triggers a browser download
+el.downloadScore('png');     // triggers a browser download (json / musicxml / midi / svg / png / pdf)
+el.downloadSVG();
+el.downloadPNG();
 el.downloadPDF();            // same as downloadScore('pdf')
 el.play(fromNoteIndex?);
 el.pause();

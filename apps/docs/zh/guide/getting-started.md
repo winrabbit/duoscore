@@ -67,7 +67,7 @@ editor.play();
 
 工具栏第一行的**歌曲名称**与**作者**输入框用于编辑 `score.title` 与 `score.composer`，输入时实时更新谱面标题和署名，支持撤销/重做，只读模式下隐藏；也可以通过 `editor.setTitle(...)` / `editor.setComposer(...)` 以代码设置。
 
-工具栏的**导出…**下拉（只读模式下同样可用）可下载 JSON、MusicXML、MIDI 或 PDF；代码中可调用 `editor.exportJSON()` / `editor.exportMusicXML()` / `editor.exportMIDI()` / `editor.exportPDF()` 或使用 `@duoscore/io`。集成时设置 `readonly: true`（或 `<duoscore-editor readonly>`）即可进入只读模式：编辑控件隐藏，播放、点击跳转与拖选循环仍然可用。
+工具栏的**导出…**下拉（只读模式下同样可用）可下载 JSON、MusicXML、MIDI、SVG、PNG 或 PDF；代码中可调用 `editor.exportJSON()` / `editor.exportMusicXML()` / `editor.exportMIDI()` / `editor.exportSVG()` / `editor.exportPNG()` / `editor.exportPDF()` 或使用 `@duoscore/io`。集成时设置 `readonly: true`（或 `<duoscore-editor readonly>`）即可进入只读模式：编辑控件隐藏，播放、点击跳转与拖选循环仍然可用。
 
 ## 作为 Web Component 使用
 

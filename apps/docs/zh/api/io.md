@@ -10,6 +10,8 @@ import {
   exportJSON,
   importMusicXML,
   exportMusicXML,
+  exportSVG,
+  exportPNG,
   validateScore,
   isScore,
   ScoreFormatError,
@@ -37,6 +39,7 @@ const parsed = importJSON(json); // 非法数据抛 ScoreFormatError（带路径
 - 每个 part 首小节 `<attributes>`：`divisions = 16`（精确表示 32/64 分音符）、由调号推导的 `fifths`、拍号、高音谱号；
 - 速度同时写入 `<metronome>` direction 与 `<sound tempo="...">`；
 - 音符音高按调号选择升/降拼写，包含 `<duration>`、`<voice>`、`<type>`、`<dot/>`、`<tie>`/`<notations><tied>` 与 `<lyric>`；
+- 倚音（`note.grace`）在主音之前输出 `<note><grace/>...`；
 - 空小节输出整小节休止。
 
 ### `importMusicXML(xml): Score`
@@ -46,7 +49,8 @@ const parsed = importJSON(json); // 非法数据抛 ScoreFormatError（带路径
 - 读取 `part-list` 名称、`divisions`、`key/fifths`（映射为 duoscore 调号偏移）、拍号、`sound@tempo` / `<per-minute>` 速度；
 - `<pitch>` 转 MIDI（`(octave + 1) * 12 + step + alter`），`<rest>` 转 `REST`，时值换算为四分音符单位；
 - 读取 `<lyric><text>`，`<tie type="start">` 写入 `note.tie`；
-- 跳过 `<chord/>` 与 `<grace/>`（v0.1 单声部扁平模型）；
+- 将 `<grace/>` 倚音附着到后续主音的 `note.grace`；
+- 跳过 `<chord/>` 和弦音（v0.1 单声部扁平模型）；
 - 返回归一化 `Score`，标题来自 `work-title`/`movement-title`，作曲来自 `creator[type=composer]`。
 
 ### 限制
@@ -77,6 +81,30 @@ const blob = new Blob([bytes], { type: 'audio/midi' });
 - 读取速度、拍号、调号、轨道名、running status、`noteOn`/`noteOff`（力度 0 视作 note-off），跳过 SysEx/音色/控制器事件；
 - ticks 换算为四分音符时值（`delta / division`），空隙补休止，结尾静音按结束事件补齐；重叠和弦降级为单声部顺序音；
 - 非法文件（缺少 `MThd`、VLQ 截断、SMPTE 时间精度）会抛出明确错误。
+
+## SVG 与 PNG
+
+### `exportSVG(score, options?): string` / `exportSVGBlob(score, options?): Blob`
+
+通过 `@duoscore/render` 输出独立 SVG，并把主题变量内联到根 `<svg>`：
+
+- 无头可用（Node、SSR、浏览器），不依赖 DOM；
+- 选项：`view`（默认 `'staff'`，可选 `'jianpu'`）、`theme`（默认 `'light'`，可选 `'dark'`）、`width`（默认 1000）、`showTitle`、`showLyrics`、`padding`；
+- 包含共享渲染器输出的倚音、歌词、标题与元数据。
+
+```ts
+const svg = exportSVG(score, { view: 'jianpu', theme: 'light' });
+const blob = exportSVGBlob(score, { view: 'staff' });
+```
+
+### `exportPNG(score, options?): Promise<Uint8Array>` / `exportPNGBlob(score, options?): Promise<Blob>`
+
+浏览器端 Canvas 栅格导出（需要 `document`、`Image`、`URL.createObjectURL`）。支持全部 `SVGExportOptions` 并额外支持 `scale`（`0.5–4`，默认 `2`），内联所选主题与背景并编码为 `image/png`。
+
+```ts
+const png = await exportPNG(score, { view: 'jianpu', theme: 'light', scale: 2 });
+const blob = await exportPNGBlob(score, { view: 'staff', scale: 3 });
+```
 
 ## PDF
 
@@ -109,10 +137,14 @@ io.importMusicXML(xml);
 io.exportMusicXML(score);
 io.importMIDI(bytes);
 io.exportMIDI(score);
+io.exportSVG(score, { view: 'jianpu' });
+io.exportSVGBlob(score);
+await io.exportPNG(score, { view: 'staff', scale: 2 });
+await io.exportPNGBlob(score);
 await io.exportPDF(score, { view: 'staff' });
 await io.exportPDFBlob(score);
 ```
 
 ## 编辑器导出集成
 
-`@duoscore/editor` 依赖 `@duoscore/io`：工具栏提供“导出…”下拉（JSON / MusicXML / MIDI，只读模式下同样可用），并暴露 `exportScore(format)`、`exportJSON()`、`exportMusicXML()`、`exportMIDI()`、`downloadScore(format)`。
+`@duoscore/editor` 依赖 `@duoscore/io`：工具栏提供“导出…”下拉（JSON / MusicXML / MIDI / SVG / PNG / PDF，只读模式下同样可用），并暴露 `exportScore(format)`、`exportJSON()`、`exportMusicXML()`、`exportMIDI()`、`exportSVG()`、`exportPNG()`、`exportPDF()`、`downloadScore(format)`、`downloadSVG()`、`downloadPNG()` 与 `downloadPDF()`。

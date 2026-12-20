@@ -147,6 +147,21 @@ describe('jianpu rendering', () => {
     expect((staffSvg.match(/class="ds-note-group is-selected"/g) ?? []).length).toBe(2);
   });
 
+  it('renders grace notes in jianpu and staff views', () => {
+    const score = createEmptyScore({
+      key: 7,
+      tracks: [{ name: 'M', notes: [createNote(64, 1, { grace: { pitch: 67 } })] }],
+    });
+    const jianpu = render(score, 'jianpu');
+    expect(jianpu).toContain('class="ds-grace-digit"');
+    expect(jianpu).toContain('class="ds-grace-hook"');
+    expect(jianpu).toContain('class="ds-grace-underline"');
+    const staff = render(score, 'staff');
+    expect(staff).toContain('class="ds-grace-notehead"');
+    expect(staff).toContain('class="ds-grace-slash"');
+    expect(staff).not.toContain('NaN');
+  });
+
   it('renders an empty score gracefully', () => {
     const score = createEmptyScore();
     const svg = render(score, 'jianpu');

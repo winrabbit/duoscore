@@ -9,6 +9,13 @@ export const DEFAULT_TEMPO = 100;
 export const MIN_TEMPO = 20;
 export const MAX_TEMPO = 400;
 
+export interface GraceNote {
+  /** MIDI pitch (0–127) of the grace / appoggiatura note before the main note. */
+  pitch: number;
+  /** Optional duration hint in quarter-note units (defaults to 0.25). */
+  duration?: number;
+}
+
 export interface Note {
   /** MIDI pitch (60 = C4), or REST (-1). */
   pitch: number;
@@ -18,6 +25,8 @@ export interface Note {
   lyric?: string;
   /** Tie extends this note into the following note. */
   tie?: boolean;
+  /** Optional grace note (倚音 / appoggiatura) played before this note. */
+  grace?: GraceNote;
 }
 
 export interface Track {
@@ -52,10 +61,24 @@ export interface Selection {
   indices?: number[];
 }
 
-export function createNote(pitch: number, duration: number, extra: Partial<Pick<Note, 'lyric' | 'tie'>> = {}): Note {
+export function normalizeGraceNote(grace: GraceNote): GraceNote {
+  const pitch = grace.pitch === REST ? REST : normalizePitch(grace.pitch);
+  const result: GraceNote = { pitch };
+  if (grace.duration !== undefined && Number.isFinite(grace.duration) && grace.duration > 0) {
+    result.duration = normalizeDuration(grace.duration);
+  }
+  return result;
+}
+
+export function createNote(
+  pitch: number,
+  duration: number,
+  extra: Partial<Pick<Note, 'lyric' | 'tie' | 'grace'>> = {},
+): Note {
   const note: Note = { pitch: normalizePitch(pitch), duration: normalizeDuration(duration) };
   if (extra.lyric !== undefined && extra.lyric !== '') note.lyric = extra.lyric;
   if (extra.tie) note.tie = true;
+  if (extra.grace) note.grace = normalizeGraceNote(extra.grace);
   return note;
 }
 
@@ -83,6 +106,7 @@ export function cloneNote(note: Note): Note {
   const copy: Note = { pitch: note.pitch, duration: note.duration };
   if (note.lyric !== undefined) copy.lyric = note.lyric;
   if (note.tie) copy.tie = true;
+  if (note.grace) copy.grace = { ...note.grace };
   return copy;
 }
 

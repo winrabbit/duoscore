@@ -46,7 +46,11 @@ import {
   exportMIDI as scoreToMIDI,
   exportMusicXML as scoreToMusicXML,
   exportPDF as scoreToPDF,
+  exportPNG as scoreToPNG,
+  exportSVG as scoreToSVG,
   type PDFExportOptions,
+  type PNGExportOptions,
+  type SVGExportOptions,
 } from '@duoscore/io';
 import { ScorePlayer, type LoopRange } from '@duoscore/player';
 import { renderScore } from '@duoscore/render';
@@ -71,7 +75,8 @@ import {
 } from './theme';
 import { normalizeViewMode, normalizeViewSetting, resolveView, setStoredView, type ViewSetting } from './view';
 
-export type ScoreExportFormat = 'json' | 'musicxml' | 'midi' | 'pdf';
+export type ScoreExportFormat = 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf';
+export type ScoreExportOptions = PDFExportOptions | SVGExportOptions | PNGExportOptions;
 
 function exportFileBaseName(title: string | undefined): string {
   const clean = (title ?? '')
@@ -418,19 +423,23 @@ export class DuoScoreEditor {
     this.setMetaValue('composer', composer.trim(), 'Set composer');
   }
 
-  /** Serialize the current score in the requested format. PDF export is async. */
+  /** Serialize the current score in the requested format. PDF and PNG export are async. */
   exportScore(format?: 'json'): string;
   exportScore(format: 'musicxml'): string;
   exportScore(format: 'midi'): Uint8Array;
+  exportScore(format: 'svg', options?: SVGExportOptions): string;
   exportScore(format: 'pdf', options?: PDFExportOptions): Promise<Uint8Array>;
-  exportScore(format: ScoreExportFormat, options?: PDFExportOptions): string | Uint8Array | Promise<Uint8Array>;
+  exportScore(format: 'png', options?: PNGExportOptions): Promise<Uint8Array>;
+  exportScore(format: ScoreExportFormat, options?: ScoreExportOptions): string | Uint8Array | Promise<Uint8Array>;
   exportScore(
     format: ScoreExportFormat = 'json',
-    options: PDFExportOptions = {},
+    options: ScoreExportOptions = {},
   ): string | Uint8Array | Promise<Uint8Array> {
     if (format === 'musicxml') return scoreToMusicXML(this.score);
     if (format === 'midi') return scoreToMIDI(this.score);
-    if (format === 'pdf') return this.exportPDF(options);
+    if (format === 'svg') return this.exportSVG(options as SVGExportOptions);
+    if (format === 'pdf') return this.exportPDF(options as PDFExportOptions);
+    if (format === 'png') return this.exportPNG(options as PNGExportOptions);
     return scoreToJSON(this.score, true);
   }
 
@@ -446,14 +455,29 @@ export class DuoScoreEditor {
     return this.exportScore('midi');
   }
 
+  /** Export a standalone themed SVG of the current view. */
+  exportSVG(options: SVGExportOptions = {}): string {
+    return scoreToSVG(this.score, { view: this.view, ...options });
+  }
+
+  /** Export a rasterized PNG of the current view (browser Canvas). */
+  exportPNG(options: PNGExportOptions = {}): Promise<Uint8Array> {
+    return scoreToPNG(this.score, { view: this.view, ...options });
+  }
+
   /** Export a paginated PDF of the current view (browser Canvas rasterization). */
   exportPDF(options: PDFExportOptions = {}): Promise<Uint8Array> {
     return scoreToPDF(this.score, { view: this.view, ...options });
   }
 
-  /** Trigger a browser download for JSON, MusicXML, MIDI or PDF. Available in read-only mode too. */
-  downloadScore(format: ScoreExportFormat = 'json', options: PDFExportOptions = {}): Promise<void> | void {
-    if (format === 'pdf') return this.downloadPDF(options);
+  /** Trigger a browser download for JSON, MusicXML, MIDI, SVG, PNG or PDF. Available in read-only mode too. */
+  downloadScore(format: ScoreExportFormat = 'json', options: ScoreExportOptions = {}): Promise<void> | void {
+    if (format === 'pdf') return this.downloadPDF(options as PDFExportOptions);
+    if (format === 'png') return this.downloadPNG(options as PNGExportOptions);
+    if (format === 'svg') {
+      this.downloadSVG(options as SVGExportOptions);
+      return;
+    }
     if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
       return;
     }
@@ -479,6 +503,23 @@ export class DuoScoreEditor {
       part = copy.buffer as ArrayBuffer;
     }
     this.saveBlob(new Blob([part], { type: mime }), `${exportFileBaseName(this.score.title)}.${extension}`);
+  }
+
+  /** Render and download an SVG of the current score view. */
+  downloadSVG(options: SVGExportOptions = {}): void {
+    const svg = this.exportSVG(options);
+    this.saveBlob(
+      new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
+      `${exportFileBaseName(this.score.title)}.svg`,
+    );
+  }
+
+  /** Render and download a PNG of the current score view. */
+  async downloadPNG(options: PNGExportOptions = {}): Promise<void> {
+    const bytes = await this.exportPNG(options);
+    const copy = new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    this.saveBlob(new Blob([copy.buffer], { type: 'image/png' }), `${exportFileBaseName(this.score.title)}.png`);
   }
 
   /** Render and download a PDF of the current score view. */
@@ -860,6 +901,8 @@ export class DuoScoreEditor {
         <option value="json">${esc(t('toolbar.exportJson'))}</option>
         <option value="musicxml">${esc(t('toolbar.exportMusicXml'))}</option>
         <option value="midi">${esc(t('toolbar.exportMidi'))}</option>
+        <option value="svg">${esc(t('toolbar.exportSvg'))}</option>
+        <option value="png">${esc(t('toolbar.exportPng'))}</option>
         <option value="pdf">${esc(t('toolbar.exportPdf'))}</option>
       </select>`,
     );
@@ -1658,7 +1701,14 @@ export class DuoScoreEditor {
       case 'export': {
         const select = el as HTMLSelectElement;
         const format = select.value;
-        if (format === 'json' || format === 'musicxml' || format === 'midi' || format === 'pdf') {
+        if (
+          format === 'json' ||
+          format === 'musicxml' ||
+          format === 'midi' ||
+          format === 'svg' ||
+          format === 'png' ||
+          format === 'pdf'
+        ) {
           void Promise.resolve(this.downloadScore(format)).catch(() => undefined);
         }
         select.value = '';

@@ -94,7 +94,7 @@ Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/M
 | [`@duoscore/render`](./packages/render) | 简谱/五线谱纯函数 SVG 渲染、主题 token                               |
 | [`@duoscore/player`](./packages/player) | AudioContext 预调度、循环/变速、默认合成音、可注入音源               |
 | [`@duoscore/editor`](./packages/editor) | 框架无关编辑器、工具栏、选区、i18n 与主题工具                        |
-| [`@duoscore/io`](./packages/io)         | JSON、MusicXML、MIDI 与 PDF 导入导出                                 |
+| [`@duoscore/io`](./packages/io)         | JSON、MusicXML、MIDI、SVG、PNG 与 PDF 导入导出                       |
 | [`@duoscore/embed`](./packages/embed)   | `<duoscore-editor>` Web Component、`attachIframeBridge`、IIFE 单文件 |
 | [`@duoscore/react`](./packages/react)   | React 绑定组件与 ref API                                             |
 

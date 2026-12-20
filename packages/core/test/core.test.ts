@@ -199,6 +199,25 @@ describe('serialization', () => {
     });
     expect(score.tracks[0].notes[0]).toEqual({ pitch: REST, duration: 1 });
   });
+
+  it('validates, clones and transposes grace notes', () => {
+    const score = createEmptyScore({
+      key: 7,
+      tracks: [{ name: 'M', notes: [createNote(64, 1, { grace: { pitch: 67, duration: 0.25 } })] }],
+    });
+    const parsed = scoreFromJSON(scoreToJSON(score));
+    expect(parsed.tracks[0].notes[0].grace).toEqual({ pitch: 67, duration: 0.25 });
+    const up = transposeScore(score, { semitones: 2 });
+    expect(up.key).toBe(9);
+    expect(up.tracks[0].notes[0].pitch).toBe(66);
+    expect(up.tracks[0].notes[0].grace?.pitch).toBe(69);
+    expect(() => validateScore({ tracks: [{ notes: [{ pitch: 60, duration: 1, grace: { pitch: 200 } }] }] })).toThrow(
+      ScoreFormatError,
+    );
+    expect(() =>
+      validateScore({ tracks: [{ notes: [{ pitch: 60, duration: 1, grace: { pitch: 60, duration: 0 } }] }] }),
+    ).toThrow(ScoreFormatError);
+  });
 });
 
 describe('commands & history', () => {

@@ -7,8 +7,11 @@ import {
   type KnownLanguage,
   type LanguageSetting,
   type PDFExportOptions,
+  type PNGExportOptions,
   type ResolvedTheme,
   type ScoreExportFormat,
+  type ScoreExportOptions,
+  type SVGExportOptions,
   type ThemeSetting,
   type ViewSetting,
 } from '@duoscore/editor';
@@ -125,14 +128,21 @@ export class DuoScoreElement extends HTMLElement {
   exportScore(format?: 'json'): string | null;
   exportScore(format: 'musicxml'): string | null;
   exportScore(format: 'midi'): Uint8Array | null;
+  exportScore(format: 'svg', options?: SVGExportOptions): string | null;
   exportScore(format: 'pdf', options?: PDFExportOptions): Promise<Uint8Array> | null;
-  exportScore(format: ScoreExportFormat, options?: PDFExportOptions): string | Uint8Array | Promise<Uint8Array> | null;
+  exportScore(format: 'png', options?: PNGExportOptions): Promise<Uint8Array> | null;
+  exportScore(
+    format: ScoreExportFormat,
+    options?: ScoreExportOptions,
+  ): string | Uint8Array | Promise<Uint8Array> | null;
   exportScore(
     format: ScoreExportFormat = 'json',
-    options: PDFExportOptions = {},
+    options: ScoreExportOptions = {},
   ): string | Uint8Array | Promise<Uint8Array> | null {
     if (!this.editor) return null;
-    if (format === 'pdf') return this.editor.exportPDF(options);
+    if (format === 'pdf') return this.editor.exportPDF(options as PDFExportOptions);
+    if (format === 'png') return this.editor.exportPNG(options as PNGExportOptions);
+    if (format === 'svg') return this.editor.exportSVG(options as SVGExportOptions);
     if (format === 'musicxml') return this.editor.exportScore('musicxml');
     if (format === 'midi') return this.editor.exportScore('midi');
     return this.editor.exportScore('json');
@@ -150,12 +160,28 @@ export class DuoScoreElement extends HTMLElement {
     return this.editor?.exportMIDI() ?? null;
   }
 
+  exportSVG(options: SVGExportOptions = {}): string | null {
+    return this.editor?.exportSVG(options) ?? null;
+  }
+
+  exportPNG(options: PNGExportOptions = {}): Promise<Uint8Array> | null {
+    return this.editor?.exportPNG(options) ?? null;
+  }
+
   exportPDF(options: PDFExportOptions = {}): Promise<Uint8Array> | null {
     return this.editor?.exportPDF(options) ?? null;
   }
 
-  downloadScore(format: ScoreExportFormat = 'json', options: PDFExportOptions = {}): Promise<void> | void {
+  downloadScore(format: ScoreExportFormat = 'json', options: ScoreExportOptions = {}): Promise<void> | void {
     return this.editor?.downloadScore(format, options);
+  }
+
+  downloadSVG(options: SVGExportOptions = {}): Promise<void> | void {
+    return this.editor?.downloadSVG(options);
+  }
+
+  downloadPNG(options: PNGExportOptions = {}): Promise<void> | void {
+    return this.editor?.downloadPNG(options);
   }
 
   downloadPDF(options: PDFExportOptions = {}): Promise<void> | void {

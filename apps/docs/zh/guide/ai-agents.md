@@ -54,7 +54,7 @@ interface Note {
 ```ts
 import { createEmptyScore, createNote, createRest, scoreToJSON } from '@duoscore/core';
 import { render } from '@duoscore/render';
-import { exportMIDI, exportMusicXML } from '@duoscore/io';
+import { exportMIDI, exportMusicXML, exportSVG } from '@duoscore/io';
 
 const score = createEmptyScore({
   title: 'Agent 草稿',
@@ -82,6 +82,7 @@ const staffSvg = render(score, 'staff', { width: 900 });
 const json = scoreToJSON(score);
 const musicXml = exportMusicXML(score);
 const midi = exportMIDI(score);
+const svg = exportSVG(score, { view: 'jianpu', theme: 'light' });
 ```
 
 `@duoscore/core` 常用辅助函数：`buildDemoScore(key, degrees)` 用简谱音级快速构造乐谱；`validateScore` / `scoreFromJSON` 校验输入；`transposeScore` 移调；`pitchFromDegree` / `degreeFromPitch` 在 MIDI 与音级之间换算。
@@ -115,7 +116,7 @@ el.addEventListener('change', (event) => {
 
 属性：`view`、`lang`、`theme`、`readonly`、`src`、`rate`、`shadow`、`width`、`autofocus`。
 
-方法：`loadScore`、`getScore`、`setTitle`、`setComposer`、`exportScore`、`exportJSON`、`exportMusicXML`、`exportMIDI`、`exportPDF`、`downloadScore`、`downloadPDF`、`play`、`pause`、`stop`、`togglePlay`、`setLoopRange`、`clearLoop`、`getLoop`、`setSelection`、`getSelection`、`clearSelection`、`setView`、`getView`、`setLanguage`、`setTheme`、`setReadonly`、`setRate`、`undo`、`redo`、`getPlayer`、`getEditor`、`reload`。
+方法：`loadScore`、`getScore`、`setTitle`、`setComposer`、`exportScore`、`exportJSON`、`exportMusicXML`、`exportMIDI`、`exportSVG`、`exportPNG`、`exportPDF`、`downloadScore`、`downloadSVG`、`downloadPNG`、`downloadPDF`、`play`、`pause`、`stop`、`togglePlay`、`setLoopRange`、`clearLoop`、`getLoop`、`setSelection`、`getSelection`、`clearSelection`、`setView`、`getView`、`setLanguage`、`setTheme`、`setReadonly`、`setRate`、`undo`、`redo`、`getPlayer`、`getEditor`、`reload`。
 
 事件（冒泡 `CustomEvent`）：`change`、`selectionChange`、`loopChange`、`playStateChange`、`play`、`pause`、`stop`、`end`、`loop`、`playhead`、`cursorChange`、`viewChange`、`themeChange`、`languageChange`、`rateChange`。
 

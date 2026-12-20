@@ -94,7 +94,7 @@ Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/M
 | [`@duoscore/render`](./packages/render) | Pure-function SVG renderers for staff and jianpu views, theme tokens                                 |
 | [`@duoscore/player`](./packages/player) | AudioContext lookahead scheduler, loop/rate control, default Web Audio synth, injectable instruments |
 | [`@duoscore/editor`](./packages/editor) | Framework-agnostic editor controller, toolbar, selection, i18n catalogues and theme helpers          |
-| [`@duoscore/io`](./packages/io)         | JSON, MusicXML, MIDI and PDF import/export                                                           |
+| [`@duoscore/io`](./packages/io)         | JSON, MusicXML, MIDI, SVG, PNG and PDF import/export                                                 |
 | [`@duoscore/embed`](./packages/embed)   | `<duoscore-editor>` Web Component, `attachIframeBridge`, IIFE CDN bundle (`dist/duoscore.min.js`)    |
 | [`@duoscore/react`](./packages/react)   | React binding component and imperative ref API                                                       |
 

@@ -203,7 +203,13 @@ describe('DuoScoreEditor', () => {
     expect(String.fromCharCode(...Array.from(midi.subarray(0, 4)))).toBe('MThd');
     expect(editor.exportScore('musicxml')).toBe(xml);
     expect(editor.exportScore('midi')).toEqual(midi);
+    const svg = editor.exportSVG();
+    expect(svg).toContain('<svg');
+    expect(editor.exportScore('svg')).toBe(svg);
+    expect(root.querySelector('[data-action="export"] option[value="svg"]')).toBeTruthy();
+    expect(root.querySelector('[data-action="export"] option[value="png"]')).toBeTruthy();
     expect(root.querySelector('[data-action="export"] option[value="pdf"]')).toBeTruthy();
+    expect(typeof editor.exportPNG).toBe('function');
     expect(typeof editor.exportPDF).toBe('function');
 
     editor.setReadonly(true);

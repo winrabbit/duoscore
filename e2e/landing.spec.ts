@@ -281,7 +281,7 @@ test.describe('landing page', () => {
     await expect(page.getByRole('button', { name: 'Clear' })).toBeEnabled();
   });
 
-  test('exports JSON, MusicXML, MIDI and PDF from the demo', async ({ page }) => {
+  test('exports JSON, MusicXML, MIDI, SVG, PNG and PDF from the demo', async ({ page }) => {
     await page.goto('/');
 
     const [jsonDownload] = await Promise.all([
@@ -314,6 +314,27 @@ test.describe('landing page', () => {
     const midiBytes = await readFile(midiPath!);
     expect(midiBytes.subarray(0, 4).toString('ascii')).toBe('MThd');
     expect(midiBytes.length).toBeGreaterThan(40);
+
+    const [svgDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Export SVG' }).click(),
+    ]);
+    expect(svgDownload.suggestedFilename()).toBe('Ode-to-Joy.svg');
+    const svgPath = await svgDownload.path();
+    const svgContent = await readFile(svgPath!, 'utf8');
+    expect(svgContent).toContain('<svg');
+    expect(svgContent).toContain('Ode to Joy');
+    expect(svgContent).toContain('ds-view-');
+
+    const [pngDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Export PNG' }).click(),
+    ]);
+    expect(pngDownload.suggestedFilename()).toBe('Ode-to-Joy.png');
+    const pngPath = await pngDownload.path();
+    const pngBytes = await readFile(pngPath!);
+    expect(pngBytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(pngBytes.length).toBeGreaterThan(1000);
 
     const [pdfDownload] = await Promise.all([
       page.waitForEvent('download'),

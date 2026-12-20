@@ -108,8 +108,10 @@ export function transposeScoreInPlace(
   if (!pitchShift) return;
   for (const track of score.tracks) {
     for (const note of track.notes) {
-      if (note.pitch === REST) continue;
-      note.pitch = transposePitch(note.pitch, pitchShift);
+      if (note.pitch !== REST) note.pitch = transposePitch(note.pitch, pitchShift);
+      if (note.grace && note.grace.pitch !== REST) {
+        note.grace.pitch = transposePitch(note.grace.pitch, pitchShift);
+      }
     }
   }
 }

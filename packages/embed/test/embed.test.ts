@@ -66,6 +66,10 @@ describe('<duoscore-editor>', () => {
     const midi = el.exportMIDI();
     expect(midi).toBeInstanceOf(Uint8Array);
     expect(String.fromCharCode(...Array.from(midi!.subarray(0, 4)))).toBe('MThd');
+    expect(el.exportSVG()).toContain('<svg');
+    expect(el.exportScore('svg')).toContain('<svg');
+    expect(typeof el.exportPNG).toBe('function');
+    expect(typeof el.downloadPNG).toBe('function');
   });
 
   it('reflects attributes including readonly and theme', () => {

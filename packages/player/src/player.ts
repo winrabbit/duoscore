@@ -401,7 +401,13 @@ export class ScorePlayer {
         while (occurrence < windowEnd) {
           const when = startCtxTime + (occurrence - startU) / bps;
           const duration = ev.durationBeats / bps;
-          source.noteOn(ev.pitch, Math.max(when, now + 0.001), duration, 0.8);
+          const mainWhen = Math.max(when, now + 0.001);
+          if (ev.gracePitch !== undefined) {
+            const graceDuration = Math.max(0.02, Math.min(0.12, (ev.graceDurationBeats ?? 0.125) / bps));
+            const graceWhen = Math.max(mainWhen - graceDuration, now + 0.001);
+            source.noteOn(ev.gracePitch, graceWhen, Math.max(0.02, mainWhen - graceWhen), 0.65);
+          }
+          source.noteOn(ev.pitch, mainWhen, duration, 0.8);
           occurrence += len;
         }
       }
@@ -413,7 +419,13 @@ export class ScorePlayer {
         if (U >= total) continue;
         const when = startCtxTime + (U - startU) / bps;
         const duration = Math.min(ev.durationBeats, total - U) / bps;
-        source.noteOn(ev.pitch, Math.max(when, now + 0.001), duration, 0.8);
+        const mainWhen = Math.max(when, now + 0.001);
+        if (ev.gracePitch !== undefined) {
+          const graceDuration = Math.max(0.02, Math.min(0.12, (ev.graceDurationBeats ?? 0.125) / bps));
+          const graceWhen = Math.max(mainWhen - graceDuration, now + 0.001);
+          source.noteOn(ev.gracePitch, graceWhen, Math.max(0.02, mainWhen - graceWhen), 0.65);
+        }
+        source.noteOn(ev.pitch, mainWhen, duration, 0.8);
       }
     }
     this.scheduledThroughU = windowEnd;
