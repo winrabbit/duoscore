@@ -8,6 +8,7 @@ import {
   RemoveIndicesCommand,
   RemoveNoteCommand,
   RemoveRangeCommand,
+  SetGraceCommand,
   SetKeyTransposeCommand,
   SetTempoCommand,
   SetTimeSignatureCommand,
@@ -157,6 +158,8 @@ const ICONS = {
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg>',
   dot: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg>',
   tie: '<svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 16c4-11 14-11 18 0"/></svg>',
+  grace:
+    '<svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><text x="3" y="11" font-size="10" font-weight="700" fill="currentColor" stroke="none">1</text><path d="M3 14h8M3 17h8"/><path d="M13 15c1 3 4 5 8 5"/></svg>',
   sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>',
   globe:
@@ -903,6 +906,13 @@ export class DuoScoreEditor {
         )}</span></button>`,
       );
       parts.push(
+        `<button type="button" class="ds-btn" data-action="grace" aria-pressed="false" title="${esc(
+          t('toolbar.graceHint'),
+        )}" aria-label="${esc(t('toolbar.graceHint'))}">${ICONS.grace}<span class="ds-btn-label">${esc(
+          t('toolbar.grace'),
+        )}</span></button>`,
+      );
+      parts.push(
         `<button type="button" class="ds-btn" data-action="octave-down" title="${esc(
           t('toolbar.octaveDown'),
         )}" aria-label="${esc(t('toolbar.octaveDown'))}">${ICONS.octaveDown}<span class="ds-btn-label">${esc(
@@ -1087,6 +1097,15 @@ export class DuoScoreEditor {
       if (tieBtn) {
         tieBtn.setAttribute('aria-pressed', String(!!activeNote?.tie));
         tieBtn.disabled = !activeNote || activeNote.pitch === REST;
+      }
+
+      const graceBtn = q<HTMLButtonElement>('[data-action="grace"]');
+      if (graceBtn) {
+        graceBtn.setAttribute('aria-pressed', String(!!activeNote?.grace));
+        graceBtn.disabled = !activeNote || activeNote.pitch === REST;
+        const graceLabel = activeNote?.grace ? t('toolbar.graceRemoveHint') : t('toolbar.graceHint');
+        graceBtn.title = graceLabel;
+        graceBtn.setAttribute('aria-label', graceLabel);
       }
 
       const octaveDisabled = !activeNote || activeNote.pitch === REST;
@@ -1398,6 +1417,19 @@ export class DuoScoreEditor {
     }, 'Toggle tie');
   }
 
+  private toggleGrace(): void {
+    if (this.readonlyMode || this.cursor <= 0) return;
+    const index = this.cursor - 1;
+    const note = this.notes()[index];
+    if (!note || note.pitch === REST) return;
+    if (note.grace) {
+      this.runCommand(new SetGraceCommand(0, index, null, 'Remove grace note'));
+      return;
+    }
+    const gracePitch = pitchFromDegree(1, 0, this.score.key);
+    this.runCommand(new SetGraceCommand(0, index, { pitch: gracePitch }, 'Add grace note'));
+  }
+
   private deleteBackward(): void {
     if (this.readonlyMode) return;
     if (this.selection) {
@@ -1668,6 +1700,10 @@ export class DuoScoreEditor {
         break;
       case 'tie':
         this.toggleTie();
+        this.focusScore();
+        break;
+      case 'grace':
+        this.toggleGrace();
         this.focusScore();
         break;
       case 'octave-down':
@@ -1942,6 +1978,11 @@ export class DuoScoreEditor {
     if (event.key.toLowerCase() === 't') {
       event.preventDefault();
       this.toggleTie();
+      return;
+    }
+    if (event.key.toLowerCase() === 'g') {
+      event.preventDefault();
+      this.toggleGrace();
       return;
     }
     if (event.key.toLowerCase() === 'l') {

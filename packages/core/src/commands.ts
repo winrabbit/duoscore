@@ -1,4 +1,13 @@
-import { cloneNote, normalizeKey, normalizeTempo, normalizeTimeSignature, type Note, type Score } from './model';
+import {
+  cloneNote,
+  normalizeGraceNote,
+  normalizeKey,
+  normalizeTempo,
+  normalizeTimeSignature,
+  type GraceNote,
+  type Note,
+  type Score,
+} from './model';
 import { transposeScoreInPlace, type TransposeOptions } from './pitch';
 
 /** A reversible edit. Commands mutate the provided Score so history can replay them. */
@@ -183,6 +192,41 @@ export class UpdateNoteCommand implements Command {
       return true;
     }
     return false;
+  }
+}
+
+export class SetGraceCommand implements Command {
+  readonly label: string;
+  private before: GraceNote | undefined;
+  private readonly after: GraceNote | undefined;
+  private captured = false;
+
+  constructor(
+    public readonly trackIndex: number,
+    public readonly index: number,
+    grace: GraceNote | null | undefined,
+    label?: string,
+  ) {
+    this.after = grace ? normalizeGraceNote(grace) : undefined;
+    this.label = label ?? (this.after ? 'Set grace note' : 'Remove grace note');
+  }
+
+  do(score: Score): void {
+    const note = score.tracks[this.trackIndex]?.notes[this.index];
+    if (!note) return;
+    if (!this.captured) {
+      this.before = note.grace ? { ...note.grace } : undefined;
+      this.captured = true;
+    }
+    if (this.after) note.grace = { ...this.after };
+    else delete note.grace;
+  }
+
+  undo(score: Score): void {
+    const note = score.tracks[this.trackIndex]?.notes[this.index];
+    if (!note) return;
+    if (this.before) note.grace = { ...this.before };
+    else delete note.grace;
   }
 }
 

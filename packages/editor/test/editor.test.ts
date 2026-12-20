@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildDemoScore, createDemoScore, createEmptyScore, degreeFromPitch } from '@duoscore/core';
+import { buildDemoScore, createDemoScore, createEmptyScore, createNote, degreeFromPitch } from '@duoscore/core';
 import { DuoScoreEditor, LANG_STORAGE_KEY, THEME_STORAGE_KEY, VIEW_STORAGE_KEY, createEditor } from '../src';
 
 function mount(editor: DuoScoreEditor): { scoreEl: HTMLElement; root: HTMLElement } {
@@ -56,6 +56,44 @@ describe('DuoScoreEditor', () => {
     containers.push(div);
     return div;
   }
+
+  it('adds and removes grace notes with the toolbar button and G shortcut', () => {
+    const container = makeContainer();
+    const editor = create(container, {
+      score: createEmptyScore({
+        key: 7,
+        timeSignature: [2, 4],
+        tracks: [{ name: 'M', notes: [createNote(64, 1), createNote(62, 1)] }],
+      }),
+      view: 'jianpu',
+      lang: 'en',
+    });
+    const { root, scoreEl } = mount(editor);
+    const graceBtn = root.querySelector('[data-action="grace"]') as HTMLButtonElement;
+    expect(graceBtn).toBeTruthy();
+    expect(graceBtn.disabled).toBe(true);
+
+    clickNote(scoreEl, 0);
+    expect(graceBtn.disabled).toBe(false);
+    graceBtn.click();
+    expect(editor.getScore().tracks[0].notes[0].grace).toEqual({ pitch: 67 });
+    expect(graceBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(scoreEl.querySelector('.ds-grace-digit')).toBeTruthy();
+
+    press(scoreEl, 'g');
+    expect(editor.getScore().tracks[0].notes[0].grace).toBeUndefined();
+    expect(scoreEl.querySelector('.ds-grace-digit')).toBeNull();
+    press(scoreEl, 'g');
+    expect(editor.getScore().tracks[0].notes[0].grace).toEqual({ pitch: 67 });
+
+    press(scoreEl, 'z', { ctrlKey: true });
+    expect(editor.getScore().tracks[0].notes[0].grace).toBeUndefined();
+    press(scoreEl, 'z', { ctrlKey: true, shiftKey: true });
+    expect(editor.getScore().tracks[0].notes[0].grace).toEqual({ pitch: 67 });
+
+    editor.setReadonly(true);
+    expect(root.querySelector('[data-action="grace"]')).toBeNull();
+  });
 
   it('supports enabling and disabling an API-provided watermark', () => {
     const container = makeContainer();

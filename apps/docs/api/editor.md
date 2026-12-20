@@ -134,6 +134,7 @@ Handled when focus is inside the editor (score surface):
 | `Backspace`                                    | Delete selection, else delete the note before the cursor                                                                                      |
 | `Delete`                                       | Delete selection, else delete the note at the cursor                                                                                          |
 | `T`                                            | Toggle tie on the active note                                                                                                                 |
+| `G`                                            | Toggle a grace note (倚音 / 和弦音记号) on the active note; newly added notes default to scale degree `1` in the current key                  |
 | `L`                                            | Focus the lyric input; `Enter` commits and moves to the next note, `Escape` returns to the score                                              |
 | `Space`                                        | Play / pause                                                                                                                                  |
 | `Escape`                                       | Clear selection                                                                                                                               |
@@ -151,7 +152,7 @@ Keyboard editing shortcuts are disabled in `readonly` mode; transport shortcuts,
 - **Copy / Paste** — toolbar buttons or `Ctrl/Cmd+C` / `Ctrl/Cmd+V` copy all selected notes (or the active note) with lyrics/ties/durations and insert them at the cursor; `Delete`/`Backspace` removes the selection as one undo step. `getSelectedIndices()` returns the flat list of selected note indices.
 - **Double-click a note** — select its whole measure for looping.
 - **Click empty score space** — clear the selection.
-- **Toolbar** — the first row contains **Title** and **Author** inputs for `score.title` and `score.composer`; edits update the score header live, are coalesced for undo, and are trimmed on blur (hidden in `readonly` mode). Below them: play/pause, stop, loop, speed (`0.5×`–`2×`), key (`1=C` …), meter, tempo, next-note duration, dot, rest, tie, undo/redo, copy/paste/delete, transpose ±1 semitone, lyric input, view switch, theme toggle (in `auto` mode), language toggle (in `auto` mode).
+- **Toolbar** — the first row contains **Title** and **Author** inputs for `score.title` and `score.composer`; edits update the score header live, are coalesced for undo, and are trimmed on blur (hidden in `readonly` mode). Below them: play/pause, stop, loop, speed (`0.5×`–`2×`), key (`1=C` …), meter, tempo, next-note duration, dot, rest, tie, grace note (倚音 / 和弦音记号), undo/redo, copy/paste/delete, transpose ±1 semitone, lyric input, view switch, theme toggle (in `auto` mode), language toggle (in `auto` mode). The **Grace / 倚音** button and `G` shortcut add or remove a grace note on the active pitched note (default degree `1`); state is undoable and reflects in jianpu/staff views and all exports.
 
 ### Lyric editing
 

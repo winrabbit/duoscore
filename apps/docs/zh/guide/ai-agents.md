@@ -150,9 +150,9 @@ editor.destroy();
 当浏览器 Agent 必须操作真实界面时：
 
 - **选择器**：挂载根 `.ds-root`、工具栏 `.ds-toolbar`、谱面 `.ds-score`。
-- **工具栏动作**：`[data-action="play"]`、`stop`、`loop`、`rate`、`key`、`time`、`tempo`、`duration`、`dot`、`rest`、`tie`、`octave-down`、`octave-up`、`undo`、`redo`、`copy`、`paste`、`delete`、`transpose-down`、`transpose-up`、`title`、`composer`、`lyric`、`export`、`view-jianpu`、`view-staff`、`theme`、`lang`。
+- **工具栏动作**：`[data-action="play"]`、`stop`、`loop`、`rate`、`key`、`time`、`tempo`、`duration`、`dot`、`rest`、`tie`、`octave-down`、`octave-up`、`undo`、`redo`、`copy`、`paste`、`delete`、`transpose-down`、`transpose-up`、`title`、`composer`、`lyric`、`export`、`view-jianpu`、`view-staff`、`theme`、`lang`、`grace`（为当前音符添加/移除倚音）。
 - **音符**：`[data-note-index="N"] .ds-note-hit` 用于点击或拖选；活跃音符带 `.is-active`，正在播放的音符带 `.is-playing`。
-- **键盘**（聚焦 `.ds-score`）：`1`–`7` 输入音级、`0` 休止、`.` 附点、`←`/`→` 移动光标、`↑`/`↓` 八度、`-`/`=` 时值、`T` 连音、`L` 歌词输入、`Space` 播放/暂停、`Backspace`/`Delete` 删除、`Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z` 或 `Ctrl/Cmd+Y` 重做、`Ctrl/Cmd+C`/`V` 复制粘贴、`Ctrl/Cmd+A` 全选、`Escape` 清空选区。
+- **键盘**（聚焦 `.ds-score`）：`1`–`7` 输入音级、`0` 休止、`.` 附点、`←`/`→` 移动光标、`↑`/`↓` 八度、`-`/`=` 时值、`T` 连音、`G` 添加/移除倚音、`L` 歌词输入、`Space` 播放/暂停、`Backspace`/`Delete` 删除、`Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z` 或 `Ctrl/Cmd+Y` 重做、`Ctrl/Cmd+C`/`V` 复制粘贴、`Ctrl/Cmd+A` 全选、`Escape` 清空选区。
 - **只读模式**（`readonly` 属性或 `readonly: true`）隐藏编辑控件并忽略编辑按键，但保留播放、点击定位与拖选循环。
 
 ```ts

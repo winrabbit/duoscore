@@ -123,9 +123,9 @@ The same editor events are available via `editor.on('change', (score) => ...)`, 
 
 When an agent must operate the real UI (e.g. Playwright):
 
-- **Stable hooks**: `.ds-root`, `.ds-toolbar`, `.ds-score`; toolbar controls use `[data-action="play" | "stop" | "loop" | "rate" | "key" | "time" | "tempo" | "duration" | "dot" | "rest" | "tie" | "octave-down" | "octave-up" | "undo" | "redo" | "copy" | "paste" | "delete" | "transpose-down" | "transpose-up" | "title" | "composer" | "lyric" | "export" | "view-jianpu" | "view-staff" | "theme" | "lang"]`.
+- **Stable hooks**: `.ds-root`, `.ds-toolbar`, `.ds-score`; toolbar controls use `[data-action="play" | "stop" | "loop" | "rate" | "key" | "time" | "tempo" | "duration" | "dot" | "rest" | "tie" | "grace" | "octave-down" | "octave-up" | "undo" | "redo" | "copy" | "paste" | "delete" | "transpose-down" | "transpose-up" | "title" | "composer" | "lyric" | "export" | "view-jianpu" | "view-staff" | "theme" | "lang"]`.
 - **Notes**: `[data-note-index="N"] .ds-note-hit` for clicking/dragging; active note has `.is-active`; playing note has `.is-playing`.
-- **Focus for keyboard**: use the score surface (`.ds-score`). Shortcuts: `1`–`7` insert scale degree, `0` rest, `.` dot, `←`/`→` cursor, `↑`/`↓` octave, `-`/`=` shorter/longer duration, `T` tie, `L` lyric input, `Space` play/pause, `Backspace`/`Delete` delete, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` redo, `Ctrl/Cmd+C`/`V` copy/paste, `Ctrl/Cmd+A` select all, `Escape` clear selection.
+- **Focus for keyboard**: use the score surface (`.ds-score`). Shortcuts: `1`–`7` insert scale degree, `0` rest, `.` dot, `←`/`→` cursor, `↑`/`↓` octave, `-`/`=` shorter/longer duration, `T` tie, `G` toggle grace note on the active note (default degree `1`), `L` lyric input, `Space` play/pause, `Backspace`/`Delete` delete, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` redo, `Ctrl/Cmd+C`/`V` copy/paste, `Ctrl/Cmd+A` select all, `Escape` clear selection.
 - **Read-only mode** (`readonly` attribute / `readonly: true`) hides editing controls and ignores editing keys but keeps playback, click-to-seek and drag-to-loop selection.
 - **Playwright example**:
 

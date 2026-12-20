@@ -168,6 +168,7 @@ editor.downloadPDF();
 - **倚音支持**：`Score.Note` 新增可选 `grace?: { pitch: number; duration?: number }`，用于表示主音前的小装饰音（图中红框的高音小 `1` 接低音 `6`）。简谱渲染为左上小字号数字 + 双下划线 + 指向主音的弧线；五线谱渲染为带斜线的小倚音；支持 JSON 校验/深拷贝/移调、MusicXML `<grace/>` 导入导出、MIDI 与播放调度。
 - **SVG / PNG 导出**：`@duoscore/io` 新增 `exportSVG` / `exportSVGBlob`（无头可用）与 `exportPNG` / `exportPNGBlob`（浏览器 Canvas，支持 `scale`、主题与视图选择）；`io` 聚合对象、`@duoscore/editor` 导出下拉与 `exportScore` / `downloadScore`、`@duoscore/embed` 元素方法及落地页 Demo 按钮全部同步加入 SVG / PNG。
 - **临时曲谱更新**：弥渡山歌四处句尾低音 `6` 前补录小倚音 `1`；npm 包版本升至 `0.2.0`。
+- **编辑器内添加倚音**：工具栏新增「倚音 / Grace」按钮（`data-action="grace"`）与 `G` 快捷键；选中音符后点击或按 `G` 添加/移除倚音（默认当前调的音级 `1`），通过新增核心命令 `SetGraceCommand` 支持撤销/重做；只读模式下隐藏按钮并禁用快捷键；底部操作提示同步显示 `G 倚音`。
 
 ## 14. 水印功能
 

@@ -7,6 +7,7 @@ import {
   RemoveIndicesCommand,
   RemoveNoteCommand,
   SetComposerCommand,
+  SetGraceCommand,
   createDemoScoreById,
   createJingleBellsScore,
   createTwinkleTwinkleScore,
@@ -259,6 +260,24 @@ describe('commands & history', () => {
     expect(score.tracks[0].notes.map((n) => n.pitch)).toEqual([60, 62, 64, 65]);
     history.redo(score);
     expect(score.tracks[0].notes.map((n) => n.pitch)).toEqual([60, 64]);
+  });
+
+  it('adds and removes grace notes with undo and redo', () => {
+    const score = createEmptyScore({
+      key: 7,
+      tracks: [{ name: 'M', notes: [createNote(64, 1)] }],
+    });
+    const history = new History();
+    history.execute(score, new SetGraceCommand(0, 0, { pitch: 67 }));
+    expect(score.tracks[0].notes[0].grace).toEqual({ pitch: 67 });
+    history.undo(score);
+    expect(score.tracks[0].notes[0].grace).toBeUndefined();
+    history.redo(score);
+    expect(score.tracks[0].notes[0].grace).toEqual({ pitch: 67 });
+    history.execute(score, new SetGraceCommand(0, 0, null));
+    expect(score.tracks[0].notes[0].grace).toBeUndefined();
+    history.undo(score);
+    expect(score.tracks[0].notes[0].grace).toEqual({ pitch: 67 });
   });
 
   it('removes and restores notes', () => {
