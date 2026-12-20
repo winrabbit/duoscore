@@ -14,7 +14,8 @@ import { DemoEditor } from './DemoEditor';
 import { createSiteTranslator, type SiteLang } from './i18n';
 
 const DOCS_URL = import.meta.env.VITE_DOCS_URL || '/docs/';
-const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/duoscore/duoscore';
+const LIVE_URL = import.meta.env.VITE_LIVE_URL || 'https://duoscore.codists.space';
+const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/winrabbit/duoscore';
 const NPM_URL = 'https://www.npmjs.com/package/@duoscore/editor';
 
 const NPM_SNIPPET = `import { createEditor } from '@duoscore/editor';
@@ -410,6 +411,9 @@ export function App() {
             <a href="#demo">{t('site.nav.demo')}</a>
             <a href="#packages">{t('site.nav.architecture')}</a>
             <a href={DOCS_URL}>{t('site.nav.docs')}</a>
+            <a href={NPM_URL} target="_blank" rel="noreferrer">
+              {t('site.nav.npm')}
+            </a>
           </nav>
           <div className="header-actions">
             <button
@@ -674,6 +678,9 @@ export function App() {
             <p className="footer-tagline">{t('site.footer.tagline')}</p>
           </div>
           <nav className="footer-links" aria-label="Footer">
+            <a href={LIVE_URL} target="_blank" rel="noreferrer">
+              {t('site.footer.live')}
+            </a>
             <a href={DOCS_URL}>{t('site.footer.docs')}</a>
             <a href={GITHUB_URL} target="_blank" rel="noreferrer">
               {t('site.footer.github')}

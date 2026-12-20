@@ -2,9 +2,9 @@ import { defineConfig } from 'vitepress';
 import { fileURLToPath } from 'node:url';
 
 const fromDocs = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
-const GITHUB_URL = 'https://github.com/duoscore/duoscore';
+const GITHUB_URL = 'https://github.com/winrabbit/duoscore';
 const NPM_URL = 'https://www.npmjs.com/package/@duoscore/editor';
-const LANDING_URL = process.env.VITE_LANDING_URL || '/';
+const LANDING_URL = process.env.VITE_LANDING_URL || 'https://duoscore.codists.space';
 
 const enSidebar = [
   {
@@ -131,7 +131,8 @@ export default defineConfig({
         darkModeSwitchTitle: 'Switch to dark theme',
         socialLinks: [{ icon: 'github', link: GITHUB_URL }],
         footer: {
-          message: 'Released under the MIT License.',
+          message:
+            'Released under the MIT License. · <a href="https://duoscore.codists.space" target="_blank" rel="noreferrer">duoscore.codists.space</a> · <a href="https://www.npmjs.com/package/@duoscore/editor" target="_blank" rel="noreferrer">npm · @duoscore/editor</a>',
           copyright: '© 2026 DuoScore contributors',
         },
       },
@@ -161,7 +162,8 @@ export default defineConfig({
         darkModeSwitchTitle: '切换到深色主题',
         socialLinks: [{ icon: 'github', link: GITHUB_URL }],
         footer: {
-          message: '基于 MIT 协议开源。',
+          message:
+            '基于 MIT 协议开源。 · <a href="https://duoscore.codists.space" target="_blank" rel="noreferrer">duoscore.codists.space</a> · <a href="https://www.npmjs.com/package/@duoscore/editor" target="_blank" rel="noreferrer">npm · @duoscore/editor</a>',
           copyright: '© 2026 DuoScore 贡献者',
         },
       },

@@ -10,8 +10,11 @@ hero:
       text: 快速开始
       link: /zh/guide/getting-started
     - theme: alt
-      text: API 参考
-      link: /zh/api/editor
+      text: 在线试用
+      link: https://duoscore.codists.space
+    - theme: alt
+      text: npm · @duoscore/editor
+      link: https://www.npmjs.com/package/@duoscore/editor
 
 features:
   - title: 单一数据模型

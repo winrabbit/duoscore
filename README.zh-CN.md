@@ -2,7 +2,9 @@
 
 **一份乐谱，两种记谱。** 开源（MIT）TypeScript 乐谱编辑器：原生支持**简谱**与**五线谱**双视图，共享同一份数据模型，提供基于音频时钟的精准播放、框选段落循环跟练，以及一条脚本即可嵌入的 Web Component。
 
-[English](./README.md) · [文档站源码](./apps/docs) · [落地页与在线 Demo](./apps/landing) · [npm](https://www.npmjs.com/package/@duoscore/editor)
+**在线试用：** [duoscore.codists.space](https://duoscore.codists.space) · **npm：** [`@duoscore/editor`](https://www.npmjs.com/package/@duoscore/editor) · **GitHub：** [winrabbit/duoscore](https://github.com/winrabbit/duoscore)
+
+[English](./README.md) · [文档站源码](./apps/docs) · [落地页与在线 Demo 源码](./apps/landing) · [npm 组织](https://www.npmjs.com/org/duoscore)
 
 ## 为什么选择 DuoScore？
 
@@ -106,8 +108,22 @@ pnpm dev           # 落地页 → http://localhost:5173
 pnpm dev:docs      # 文档站 → http://localhost:5174/docs/
 ```
 
-落地页环境变量：`VITE_DOCS_URL`（默认 `/docs/`）、`VITE_GITHUB_URL`（默认 `https://github.com/duoscore/duoscore`）。
-文档站环境变量：`VITE_LANDING_URL`（在线体验地址）。
+落地页环境变量：`VITE_DOCS_URL`（默认 `/docs/`）、`VITE_LIVE_URL`（默认 `https://duoscore.codists.space`）、`VITE_GITHUB_URL`（默认 `https://github.com/winrabbit/duoscore`）。
+文档站环境变量：`VITE_LANDING_URL`（默认 `https://duoscore.codists.space`）。
+
+### 一键部署
+
+需要先登录 Cloudflare Wrangler（`pnpm exec wrangler login`）和 npm 的 `@duoscore` 组织账号（`npm login --registry=https://registry.npmjs.org`）；发布 npm 时会自动提示输入 2FA OTP。
+
+```bash
+pnpm deploy        # 构建 → 部署 Cloudflare Pages → 发布 npm 上尚未发布的新版本
+pnpm deploy:cf     # 仅部署 Cloudflare Pages：落地页 / + 文档 /docs/
+pnpm deploy:npm    # 仅发布 npm 包（按依赖顺序）
+```
+
+脚本默认要求工作区干净（可设置 `DEPLOY_ALLOW_DIRTY=1` 跳过），会自动跳过 npm 上已存在的版本，并支持 `NPM_OTP`、`NPM_REGISTRY`、`CF_PAGES_PROJECT`（默认 `duoscore`）、`CF_PAGES_BRANCH`（默认 `main`）环境变量。
+
+在线试用：https://duoscore.codists.space · npm：https://www.npmjs.com/package/@duoscore/editor
 
 ## 当前进度
 

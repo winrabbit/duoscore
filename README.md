@@ -2,7 +2,9 @@
 
 **One score. Two notations.** An open-source (MIT) TypeScript score editor for the web with native **jianpu (numbered notation)** and **staff notation** views over a single data model, audio-clock playback, drag-to-loop practice, and a one-script embeddable Web Component.
 
-[简体中文](./README.zh-CN.md) · [Documentation](./apps/docs) · [Live demo app](./apps/landing) · [npm](https://www.npmjs.com/package/@duoscore/editor)
+**Live demo:** [duoscore.codists.space](https://duoscore.codists.space) · **npm:** [`@duoscore/editor`](https://www.npmjs.com/package/@duoscore/editor) · **GitHub:** [winrabbit/duoscore](https://github.com/winrabbit/duoscore)
+
+[简体中文](./README.zh-CN.md) · [Documentation](./apps/docs) · [Live demo source](./apps/landing) · [npm org](https://www.npmjs.com/org/duoscore)
 
 ## Why DuoScore?
 
@@ -106,8 +108,22 @@ pnpm dev           # landing page → http://localhost:5173
 pnpm dev:docs      # docs site → http://localhost:5174/docs/
 ```
 
-Landing page env vars: `VITE_DOCS_URL` (default `/docs/`) and `VITE_GITHUB_URL` (default `https://github.com/duoscore/duoscore`).
-Docs env var: `VITE_LANDING_URL` (link to the live demo).
+Landing page env vars: `VITE_DOCS_URL` (default `/docs/`), `VITE_LIVE_URL` (default `https://duoscore.codists.space`) and `VITE_GITHUB_URL` (default `https://github.com/winrabbit/duoscore`).
+Docs env var: `VITE_LANDING_URL` (default `https://duoscore.codists.space`).
+
+### One-click deploy
+
+Requires a logged-in Cloudflare Wrangler session (`pnpm exec wrangler login`) and npm authentication for the `@duoscore` org (`npm login --registry=https://registry.npmjs.org`). npm 2FA OTP is prompted automatically when publishing.
+
+```bash
+pnpm deploy        # build, deploy Cloudflare Pages, and publish new package versions to npm
+pnpm deploy:cf     # Cloudflare Pages only: landing at / + docs at /docs/
+pnpm deploy:npm    # npm packages only, in dependency order
+```
+
+The script refuses a dirty working tree unless `DEPLOY_ALLOW_DIRTY=1`, skips package versions already present on npm, and accepts `NPM_OTP`, `NPM_REGISTRY`, `CF_PAGES_PROJECT` (`duoscore`) and `CF_PAGES_BRANCH` (`main`) overrides.
+
+Live site: https://duoscore.codists.space · npm: https://www.npmjs.com/package/@duoscore/editor
 
 ## Status
 

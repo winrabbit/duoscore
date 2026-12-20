@@ -10,8 +10,11 @@ hero:
       text: Get started
       link: /guide/getting-started
     - theme: alt
-      text: API reference
-      link: /api/editor
+      text: Live demo
+      link: https://duoscore.codists.space
+    - theme: alt
+      text: npm · @duoscore/editor
+      link: https://www.npmjs.com/package/@duoscore/editor
 
 features:
   - title: Single data model

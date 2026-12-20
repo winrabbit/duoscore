@@ -2,6 +2,8 @@
 
 DuoScore is a monorepo of small TypeScript packages that together provide a dual-notation (jianpu + staff) score editor for the web. This page gets a working editor on screen in a few minutes.
 
+Try it online at [duoscore.codists.space](https://duoscore.codists.space), or browse the packages on [npm](https://www.npmjs.com/package/@duoscore/editor).
+
 ## Install
 
 ```bash

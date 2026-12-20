@@ -102,9 +102,10 @@ export const siteEn: Record<string, string> = {
   'site.footer.ctaTitle': 'Put a score on any page.',
   'site.footer.ctaText': 'Drop in the editor with npm or a single script tag — MIT licensed, no framework required.',
   'site.footer.tagline': 'One score. Two notations. Open source.',
+  'site.footer.live': 'duoscore.codists.space',
   'site.footer.docs': 'Documentation',
   'site.footer.github': 'GitHub',
-  'site.footer.npm': 'npm',
+  'site.footer.npm': 'npm · @duoscore/editor',
   'site.footer.license': 'MIT License',
   'site.footer.built': 'Built with TypeScript, SVG and the Web Audio API.',
 };
@@ -205,9 +206,10 @@ export const siteZh: Record<string, string> = {
   'site.footer.ctaTitle': '把乐谱放进任意网页。',
   'site.footer.ctaText': '通过 npm 或一条脚本标签即可嵌入——MIT 协议，无框架依赖。',
   'site.footer.tagline': '一份乐谱，两种记谱，开源。',
+  'site.footer.live': '在线试用 · duoscore.codists.space',
   'site.footer.docs': '文档',
   'site.footer.github': 'GitHub',
-  'site.footer.npm': 'npm',
+  'site.footer.npm': 'npm · @duoscore/editor',
   'site.footer.license': 'MIT 协议',
   'site.footer.built': '使用 TypeScript、SVG 与 Web Audio API 构建。',
 };

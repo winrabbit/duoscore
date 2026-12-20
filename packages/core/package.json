@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Core data model, commands, history and music theory helpers for duoscore",
   "license": "MIT",
+  "homepage": "https://duoscore.codists.space",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/winrabbit/duoscore.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/winrabbit/duoscore/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
