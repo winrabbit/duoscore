@@ -9,5 +9,5 @@ export {
   type PdfDocumentOptions,
   type PdfImagePage,
 } from './pdf';
-export { scoreFromJSON, scoreToJSON, ScoreFormatError, validateScore, isScore } from 'duoscore-core';
-export type { Score, Note, Track } from 'duoscore-core';
+export { scoreFromJSON, scoreToJSON, ScoreFormatError, validateScore, isScore } from '@duoscore/core';
+export type { Score, Note, Track } from '@duoscore/core';

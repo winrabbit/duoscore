@@ -1,5 +1,5 @@
 {
-  "name": "duoscore-embed",
+  "name": "@duoscore/embed",
   "version": "0.1.0",
   "description": "Zero-build embeddable <duoscore-editor> Web Component with CDN single-file bundle",
   "license": "MIT",
@@ -26,11 +26,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "duoscore-core": "workspace:^",
-    "duoscore-editor": "workspace:^",
-    "duoscore-io": "workspace:^",
-    "duoscore-player": "workspace:^",
-    "duoscore-render": "workspace:^"
+    "@duoscore/core": "workspace:^",
+    "@duoscore/editor": "workspace:^",
+    "@duoscore/io": "workspace:^",
+    "@duoscore/player": "workspace:^",
+    "@duoscore/render": "workspace:^"
   },
   "keywords": [
     "web-component",

@@ -1,4 +1,4 @@
-import type { Score, ViewMode } from 'duoscore-core';
+import type { Score, ViewMode } from '@duoscore/core';
 import { layoutJianpu, renderJianpu } from './jianpu';
 import { layoutStaff, renderStaff } from './staff';
 import type { RenderLayout, RenderOptions, RenderedScore } from './types';

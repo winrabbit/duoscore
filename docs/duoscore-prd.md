@@ -108,7 +108,7 @@
 | 编号 | 需求 | 优先级 |
 | --- | --- | --- |
 | E-01 | **npm 深度集成**：核心包不依赖任何框架，React/Vue/Angular/原生 JS 均可接入 | P0 |
-| E-02 | **零构建嵌入**：发布 `duoscore-embed` 独立产物（单 JS 文件），第三方页面插入一条 `<script>` 标签即可使用 | P0 |
+| E-02 | **零构建嵌入**：发布 `@duoscore/embed` 独立产物（单 JS 文件），第三方页面插入一条 `<script>` 标签即可使用 | P0 |
 | E-03 | **Web Component 封装**：暴露 `<duoscore-editor>` 自定义元素，属性/JS API 控制配置（见 §4.6） | P0 |
 | E-04 | 嵌入实例支持只读模式（仅查看＋播放，隐藏编辑 UI），供展示型集成 | P0 |
 | E-05 | 实例提供完整 JS API：加载/导出 JSON、播放控制、设置选区循环、监听事件（`change`、`play`、`selectionChange`…） | P0 |
@@ -177,19 +177,19 @@ const REST = -1;            // pitch 为 REST 表示休止符
 ```
 duoscore/                        ← GitHub 仓库 github.com/<org>/duoscore
 ├── packages/
-│   ├── core/                    → npm: duoscore-core
+│   ├── core/                    → npm: @duoscore/core
 │   │     数据模型、Command、撤销重做、转调、时值运算
-│   ├── render/                  → npm: duoscore-render
+│   ├── render/                  → npm: @duoscore/render
 │   │     model → SVG 纯函数渲染，staff / jianpu 双视图（CSS 变量主题）
-│   ├── player/                  → npm: duoscore-player
+│   ├── player/                  → npm: @duoscore/player
 │   │     AudioContext 调度器：播放、段落循环、变速、音源注入
-│   ├── editor/                  → npm: duoscore-editor
+│   ├── editor/                  → npm: @duoscore/editor
 │   │     编辑交互 + 光标模型：键盘/鼠标输入、选区、i18n 语言包、主题适配
-│   ├── embed/                   → npm: duoscore-embed（CDN 单文件产物）
+│   ├── embed/                   → npm: @duoscore/embed（CDN 单文件产物）
 │   │     Web Component 封装 + <script> 零构建嵌入 + 配置/事件 API
-│   ├── io/                      → npm: duoscore-io
+│   ├── io/                      → npm: @duoscore/io
 │   │     JSON / MusicXML / MIDI 导入导出
-│   └── react/                   → npm: duoscore-react（P1）
+│   └── react/                   → npm: @duoscore/react（P1）
 │         React 绑定组件
 ├── apps/
 │   ├── landing/                 落地页：内嵌可交互 Demo（Cloudflare Pages）
@@ -197,7 +197,7 @@ duoscore/                        ← GitHub 仓库 github.com/<org>/duoscore
 └── packages/editor/src/i18n/    en.json / zh.json 语言包（可被 embed 复用）
 ```
 
-包命名采用无 scope 的 `duoscore-*` 前缀方案（`@duoscore/*` scope 管理成本更高；`duoscore-*` 已验证全部可用）。每个包输出 ESM + CJS + `.d.ts`，tree-shaking 友好。
+包统一发布到 npm 的 `duoscore` 组织下，采用 `@duoscore/*` scope 命名（`core`、`render`、`player`、`editor`、`io`、`embed`、`react`）。每个包输出 ESM + CJS + `.d.ts`，tree-shaking 友好。
 
 ### 4.4 关键机制
 
@@ -236,7 +236,7 @@ interface Selection {
 ### 4.6 第三方集成 API（Web Component 形态）
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
 <duoscore-editor
   view="jianpu"            <!-- jianpu | staff -->
   lang="auto"              <!-- auto | en | zh -->
@@ -277,7 +277,7 @@ el.addEventListener('selectionChange', e => { /* e.detail.selection */ });
 
 - Monorepo：pnpm workspace + changesets，自动版本号与 changelog；
 - 语义化版本；首发时先发布 0.0.1 占位 npm 包名，再按里程碑迭代；
-- `duoscore-embed` 同步发布到 npm 并接入 jsDelivr/unpkg CDN，保证 §4.6 的 `<script>` 一行接入可用。
+- `@duoscore/embed` 同步发布到 npm 并接入 jsDelivr/unpkg CDN，保证 §4.6 的 `<script>` 一行接入可用。
 
 ### 5.2 开源治理
 
@@ -295,9 +295,9 @@ el.addEventListener('selectionChange', e => { /* e.detail.selection */ });
 
 | 版本 | 内容 | 验收标准 |
 | --- | --- | --- |
-| v0.1（5–6 周） | duoscore-core / -render（仅简谱视图）/ -player / -editor；**i18n（中英）与明暗主题**；**落地页（含可交互 Demo）+ 文档站骨架** | Demo 完整输入简谱并框选循环播放；落地页双语、双主题；文档站可访问 |
+| v0.1（5–6 周） | @duoscore/core / -render（仅简谱视图）/ -player / -editor；**i18n（中英）与明暗主题**；**落地页（含可交互 Demo）+ 文档站骨架** | Demo 完整输入简谱并框选循环播放；落地页双语、双主题；文档站可访问 |
 | v0.2 | 五线谱视图与编辑、视图切换光标同步、撤销重做、移调、JSON 持久化 | 同一份数据双视图互转编辑，光标同步 |
-| v0.3 | **duoscore-embed（Web Component + CDN 单文件）**、MusicXML 导入导出、PDF/PNG 导出、duoscore-react、全量包发布 | 第三方页面用一条 `<script>` 嵌入可工作的编辑器；React 项目 npm 接入通过集成测试 |
+| v0.3 | **@duoscore/embed（Web Component + CDN 单文件）**、MusicXML 导入导出、PDF/PNG 导出、@duoscore/react、全量包发布 | 第三方页面用一条 `<script>` 嵌入可工作的编辑器；React 项目 npm 接入通过集成测试 |
 | v1.0 | 多轨、歌词排版完善、集成指南四例齐全、性能优化（万级音符流畅渲染）、文档站补全 | 社区用户按文档即可完成集成，无需作者答疑 |
 
 ---
@@ -340,7 +340,7 @@ el.addEventListener('selectionChange', e => { /* e.detail.selection */ });
 
 | 问题 | 决议 |
 | --- | --- |
-| 项目与包命名 | **duoscore**，sub-package 为 `duoscore-*`（npm 已验证可用；GitHub 组织名注册时确认） |
+| 项目与包命名 | **duoscore**，sub-package 为 `@duoscore/*`（发布到 npm `duoscore` 组织） |
 | 五线谱在 MVP 中是否可编辑 | MVP（v0.1）仅简谱可编辑；五线谱 v0.2 起可编辑 |
 | 是否支持简谱鼠标点选输入 | 纳入 P2，v0.1 以键盘输入为主交互 |
 | 简线对照混排是否提前 | 维持 P2，v0.3 后评估社区呼声 |

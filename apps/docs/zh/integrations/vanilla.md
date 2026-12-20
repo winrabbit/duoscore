@@ -1,9 +1,9 @@
 # 原生 JS / npm 集成
 
-`duoscore-editor` 输出 ESM + CJS 与 TypeScript 类型，无框架 peer 依赖。
+`@duoscore/editor` 输出 ESM + CJS 与 TypeScript 类型，无框架 peer 依赖。
 
 ```bash
-pnpm add duoscore-editor duoscore-core
+pnpm add @duoscore/editor @duoscore/core
 ```
 
 ## 最小接入
@@ -12,8 +12,8 @@ pnpm add duoscore-editor duoscore-core
 <div id="score" style="max-width: 960px"></div>
 
 <script type="module">
-  import { createEditor } from 'duoscore-editor';
-  import { createDemoScore } from 'duoscore-core';
+  import { createEditor } from '@duoscore/editor';
+  import { createDemoScore } from '@duoscore/core';
 
   const editor = createEditor({
     container: document.querySelector('#score'),
@@ -34,7 +34,7 @@ pnpm add duoscore-editor duoscore-core
 ## 加载与导出
 
 ```ts
-import { scoreFromJSON, scoreToJSON } from 'duoscore-core';
+import { scoreFromJSON, scoreToJSON } from '@duoscore/core';
 
 const saved = localStorage.getItem('my-score');
 if (saved) editor.loadScore(scoreFromJSON(saved));

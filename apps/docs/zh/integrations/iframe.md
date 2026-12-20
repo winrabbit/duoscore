@@ -4,7 +4,7 @@
 
 ## 1. iframe 内页面
 
-创建 `editor.html`，加载 CDN 产物、渲染自定义元素，并调用 `duoscore-embed` 导出的 `attachIframeBridge`：
+创建 `editor.html`，加载 CDN 产物、渲染自定义元素，并调用 `@duoscore/embed` 导出的 `attachIframeBridge`：
 
 ```html
 <!doctype html>
@@ -12,7 +12,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
     <style>
       html,
       body,
@@ -37,7 +37,7 @@
 </html>
 ```
 
-`attachIframeBridge` 由 `duoscore-embed` 导出（ESM 与 IIFE 全局 `DuoScore.attachIframeBridge`），负责把编辑器事件转发给父窗口并处理传入命令。
+`attachIframeBridge` 由 `@duoscore/embed` 导出（ESM 与 IIFE 全局 `DuoScore.attachIframeBridge`），负责把编辑器事件转发给父窗口并处理传入命令。
 
 ## 2. 宿主页面
 

@@ -10,7 +10,7 @@
 
 ## 1. 简谱印刷谱版式
 
-参考传统简谱排版调整了 `duoscore-render` 的简谱渲染：
+参考传统简谱排版调整了 `@duoscore/render` 的简谱渲染：
 
 - **增时线**：二分音符显示 `X -`，附点二分/三拍显示 `X - -`，全音符显示 `X - - -`；版面宽度、点击命中区域、选区与光标位置均把增时线计算在内。新增核心工具 `getExtensionDashes(duration)`。
 - **调号与拍号**：头部改为印刷谱样式——大号调号字母 `1=C`（`C` 为 44px 加粗）、上下叠排的分数拍号 `4/4`、右上角作者署名、弱化速度标记 `♩ = 96`。标题存在时显示在顶部居中。
@@ -37,7 +37,7 @@
 新增核心命令与编辑器 API：
 
 ```ts
-import { UpdateMetaCommand, SetTitleCommand, SetComposerCommand } from 'duoscore-core';
+import { UpdateMetaCommand, SetTitleCommand, SetComposerCommand } from '@duoscore/core';
 
 editor.setTitle('铃儿响叮当');
 editor.setComposer('James Lord Pierpont');
@@ -79,13 +79,13 @@ editor.downloadPDF();
 
 `exportScore(format, options?)` 支持 `'json' | 'musicxml' | 'midi' | 'pdf'`，其中 `'pdf'` 返回 `Promise<Uint8Array>`。
 
-### 6.3 MIDI（`duoscore-io`）
+### 6.3 MIDI（`@duoscore/io`）
 
 - `exportMIDI(score, options?) → Uint8Array`：标准 MIDI 文件（format 1，默认 480 ticks/quarter）；第 0 轨写入名称、速度（`FF 51`）、拍号（`FF 58`）、调号（`FF 59`）；每条乐谱轨生成独立 `MTrk`；同音高连续连音线音符合并为持续音；保留末尾休止；可配置 `ticksPerQuarter`。
 - `importMIDI(data) → Score`：解析 format 0/1 MIDI，支持 running status、速度/拍号/调号元事件、轨道名、音符起止与末尾静音；重叠和弦简化为单声部；非法数据抛出明确错误。
 - `io.importMIDI` / `io.exportMIDI` 同步暴露。
 
-### 6.4 PDF（`duoscore-io`）
+### 6.4 PDF（`@duoscore/io`）
 
 - `exportPDF(score, options?) → Promise<Uint8Array>` 与 `exportPDFBlob(score, options?) → Promise<Blob>`：
   - 按当前视图渲染 SVG（默认 `'staff'`，可选 `'jianpu'`），注入主题 token（默认打印友好的 `'light'`，可选 `'dark'`）并高分辨率栅格化；
@@ -96,8 +96,8 @@ editor.downloadPDF();
 
 ### 6.5 其他入口
 
-- **duoscore-embed**：新增 `exportJSON`、`exportMusicXML`、`exportMIDI`、`exportPDF`、`downloadScore(format, options?)`、`downloadPDF(options?)`；iframe 桥接 `duoscore:export` 支持 `format: 'pdf'`（异步返回）。
-- **duoscore-react**：ref 句柄新增 `exportScore`、`exportPDF`、`downloadScore`、`downloadPDF`。
+- **@duoscore/embed**：新增 `exportJSON`、`exportMusicXML`、`exportMIDI`、`exportPDF`、`downloadScore(format, options?)`、`downloadPDF(options?)`；iframe 桥接 `duoscore:export` 支持 `format: 'pdf'`（异步返回）。
+- **@duoscore/react**：ref 句柄新增 `exportScore`、`exportPDF`、`downloadScore`、`downloadPDF`。
 
 ## 7. 多选音符与复制粘贴
 
@@ -137,12 +137,12 @@ editor.downloadPDF();
 
 | 包 | 本次新增/变更 |
 | --- | --- |
-| `duoscore-core` | `getExtensionDashes`、`UpdateMetaCommand`、`SetTitleCommand`、`SetComposerCommand`、`RemoveIndicesCommand`；`Selection.indices` 可选字段、`selectionIndices`、`makeIndicesSelection`、`isContiguousSelection`；示例曲 `createJingleBellsScore` / `createTwinkleTwinkleScore` / `DEMO_SCORES` / `getDemoScore` / `createDemoScoreById` |
-| `duoscore-render` | 简谱增时线、印刷谱头部、标题 28px 与留白、五线谱共用头部、连续/多段选区色带；`render()` 函数默认视图保持 `'jianpu'` 不变 |
-| `duoscore-editor` | 标题/作者输入、高音/低音按钮、只读模式完善、导出下拉（JSON/MusicXML/MIDI/PDF）、多选与复制粘贴、`setTitle`/`setComposer`、`exportPDF`/`downloadPDF`、`setView` 持久化、`setViewSetting`、`getSelectedIndices`、默认视图改为 `staff` |
-| `duoscore-io` | `exportMIDI` / `importMIDI`、`exportPDF` / `exportPDFBlob` / `buildImagePdf` / `PDF_PAGE_SIZES`；新增依赖 `duoscore-render` |
-| `duoscore-embed` | 元素方法 `setTitle` / `setComposer` / `exportScore` / `exportJSON` / `exportMusicXML` / `exportMIDI` / `exportPDF` / `downloadScore` / `downloadPDF`；iframe 桥接导出支持 PDF；`view` 属性默认 `auto` |
-| `duoscore-react` | `view` 支持 `'auto'`；ref 句柄增加 `setTitle` / `setComposer` / `exportScore` / `exportPDF` / `downloadScore` / `downloadPDF` |
+| `@duoscore/core` | `getExtensionDashes`、`UpdateMetaCommand`、`SetTitleCommand`、`SetComposerCommand`、`RemoveIndicesCommand`；`Selection.indices` 可选字段、`selectionIndices`、`makeIndicesSelection`、`isContiguousSelection`；示例曲 `createJingleBellsScore` / `createTwinkleTwinkleScore` / `DEMO_SCORES` / `getDemoScore` / `createDemoScoreById` |
+| `@duoscore/render` | 简谱增时线、印刷谱头部、标题 28px 与留白、五线谱共用头部、连续/多段选区色带；`render()` 函数默认视图保持 `'jianpu'` 不变 |
+| `@duoscore/editor` | 标题/作者输入、高音/低音按钮、只读模式完善、导出下拉（JSON/MusicXML/MIDI/PDF）、多选与复制粘贴、`setTitle`/`setComposer`、`exportPDF`/`downloadPDF`、`setView` 持久化、`setViewSetting`、`getSelectedIndices`、默认视图改为 `staff` |
+| `@duoscore/io` | `exportMIDI` / `importMIDI`、`exportPDF` / `exportPDFBlob` / `buildImagePdf` / `PDF_PAGE_SIZES`；新增依赖 `@duoscore/render` |
+| `@duoscore/embed` | 元素方法 `setTitle` / `setComposer` / `exportScore` / `exportJSON` / `exportMusicXML` / `exportMIDI` / `exportPDF` / `downloadScore` / `downloadPDF`；iframe 桥接导出支持 PDF；`view` 属性默认 `auto` |
+| `@duoscore/react` | `view` 支持 `'auto'`；ref 句柄增加 `setTitle` / `setComposer` / `exportScore` / `exportPDF` / `downloadScore` / `downloadPDF` |
 | `apps/landing` | 多示例曲下拉、只读模式开关、JSON/MusicXML/MIDI/PDF 导出、偏好与内容持久化、五线谱优先展示 |
 | `apps/docs` | 中英文文档已同步上述 API、布局、只读、多选、导出（含 PDF/MIDI）与示例曲说明 |
 

@@ -19,13 +19,13 @@
     "sourceMap": true,
     "baseUrl": ".",
     "paths": {
-      "duoscore-core": ["packages/core/src/index.ts"],
-      "duoscore-render": ["packages/render/src/index.ts"],
-      "duoscore-player": ["packages/player/src/index.ts"],
-      "duoscore-editor": ["packages/editor/src/index.ts"],
-      "duoscore-io": ["packages/io/src/index.ts"],
-      "duoscore-embed": ["packages/embed/src/index.ts"],
-      "duoscore-react": ["packages/react/src/index.ts"]
+      "@duoscore/core": ["packages/core/src/index.ts"],
+      "@duoscore/render": ["packages/render/src/index.ts"],
+      "@duoscore/player": ["packages/player/src/index.ts"],
+      "@duoscore/editor": ["packages/editor/src/index.ts"],
+      "@duoscore/io": ["packages/io/src/index.ts"],
+      "@duoscore/embed": ["packages/embed/src/index.ts"],
+      "@duoscore/react": ["packages/react/src/index.ts"]
     }
   }
 }

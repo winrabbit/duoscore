@@ -1,6 +1,6 @@
-# duoscore-io
+# @duoscore/io
 
-Import/export helpers layered on `duoscore-core`.
+Import/export helpers layered on `@duoscore/core`.
 
 ```ts
 import {
@@ -14,12 +14,12 @@ import {
   isScore,
   ScoreFormatError,
   io,
-} from 'duoscore-io';
+} from '@duoscore/io';
 ```
 
 ## JSON
 
-`scoreFromJSON` / `scoreToJSON` are re-exported from `duoscore-core` as `importJSON` / `exportJSON` aliases:
+`scoreFromJSON` / `scoreToJSON` are re-exported from `@duoscore/core` as `importJSON` / `exportJSON` aliases:
 
 ```ts
 const json = exportJSON(score, true);
@@ -92,7 +92,7 @@ Accepts an `ArrayBuffer`, `Uint8Array` or plain byte array and parses format 0/1
 
 Browser-side PDF export (requires Canvas):
 
-- Renders the score SVG via `duoscore-render` using the chosen `view` (`'staff'` default, or `'jianpu'`), injects the theme tokens (`'light'` default or `'dark'`) and rasterizes it at high resolution onto a canvas.
+- Renders the score SVG via `@duoscore/render` using the chosen `view` (`'staff'` default, or `'jianpu'`), injects the theme tokens (`'light'` default or `'dark'`) and rasterizes it at high resolution onto a canvas.
 - Slices the image into A4 (or Letter) pages respecting margins; long scores continue across multiple PDF pages.
 - Encodes each page as JPEG and assembles a PDF 1.4 document containing JPEG image XObjects.
 - Options: `view`, `theme`, `width` (default 1000), `scale` (default 2), `pageSize` (`'a4' | 'letter'`), `orientation` (`'portrait' | 'landscape'`), `margin` (points, default 36), `quality` (default 0.95).
@@ -123,4 +123,4 @@ await io.exportPDFBlob(score);
 
 ## Editor export integration
 
-`duoscore-editor` depends on `duoscore-io`: the toolbar has an Export select (JSON / MusicXML / MIDI, available in read-only mode too), and the editor exposes `exportScore(format)`, `exportJSON()`, `exportMusicXML()`, `exportMIDI()` and `downloadScore(format)`.
+`@duoscore/editor` depends on `@duoscore/io`: the toolbar has an Export select (JSON / MusicXML / MIDI, available in read-only mode too), and the editor exposes `exportScore(format)`, `exportJSON()`, `exportMusicXML()`, `exportMIDI()` and `downloadScore(format)`.

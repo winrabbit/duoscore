@@ -4,7 +4,7 @@ Some CMS platforms and sandboxed environments do not allow third-party `<script>
 
 ## 1. Host page (inside the iframe)
 
-Create `editor.html` that loads the CDN bundle, renders the custom element and attaches the bridge exported by `duoscore-embed`:
+Create `editor.html` that loads the CDN bundle, renders the custom element and attaches the bridge exported by `@duoscore/embed`:
 
 ```html
 <!doctype html>
@@ -12,7 +12,7 @@ Create `editor.html` that loads the CDN bundle, renders the custom element and a
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
     <style>
       html,
       body,
@@ -37,7 +37,7 @@ Create `editor.html` that loads the CDN bundle, renders the custom element and a
 </html>
 ```
 
-`attachIframeBridge` is exported from `duoscore-embed` (ESM and IIFE global `DuoScore.attachIframeBridge`). It forwards editor events to the parent window and handles incoming commands.
+`attachIframeBridge` is exported from `@duoscore/embed` (ESM and IIFE global `DuoScore.attachIframeBridge`). It forwards editor events to the parent window and handles incoming commands.
 
 ## 2. Host page (parent)
 

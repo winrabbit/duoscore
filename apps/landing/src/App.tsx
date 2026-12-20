@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildDemoScore } from 'duoscore-core';
+import { buildDemoScore } from '@duoscore/core';
 import {
   getStoredTheme,
   resolveTheme,
@@ -7,18 +7,18 @@ import {
   setStoredLanguage,
   setStoredTheme,
   watchSystemTheme,
-} from 'duoscore-editor';
-import type { DuoScoreEditor, KnownLanguage, ResolvedTheme } from 'duoscore-editor';
-import { renderScore } from 'duoscore-render';
+} from '@duoscore/editor';
+import type { DuoScoreEditor, KnownLanguage, ResolvedTheme } from '@duoscore/editor';
+import { renderScore } from '@duoscore/render';
 import { DemoEditor } from './DemoEditor';
 import { createSiteTranslator, type SiteLang } from './i18n';
 
 const DOCS_URL = import.meta.env.VITE_DOCS_URL || '/docs/';
 const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/duoscore/duoscore';
-const NPM_URL = 'https://www.npmjs.com/package/duoscore-editor';
+const NPM_URL = 'https://www.npmjs.com/package/@duoscore/editor';
 
-const NPM_SNIPPET = `import { createEditor } from 'duoscore-editor';
-import { createDemoScore } from 'duoscore-core';
+const NPM_SNIPPET = `import { createEditor } from '@duoscore/editor';
+import { createDemoScore } from '@duoscore/core';
 
 const editor = createEditor({
   container: document.querySelector('#score'),
@@ -30,7 +30,7 @@ const editor = createEditor({
 
 editor.play();`;
 
-const SCRIPT_SNIPPET = `<script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+const SCRIPT_SNIPPET = `<script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
 
 <duoscore-editor
   view="jianpu"
@@ -58,13 +58,13 @@ const SPECIMEN_SEQUENCE = [
 ];
 
 const PACKAGE_KEYS: Array<{ name: string; key: string }> = [
-  { name: 'duoscore-core', key: 'core' },
-  { name: 'duoscore-render', key: 'render' },
-  { name: 'duoscore-player', key: 'player' },
-  { name: 'duoscore-editor', key: 'editor' },
-  { name: 'duoscore-io', key: 'io' },
-  { name: 'duoscore-embed', key: 'embed' },
-  { name: 'duoscore-react', key: 'react' },
+  { name: '@duoscore/core', key: 'core' },
+  { name: '@duoscore/render', key: 'render' },
+  { name: '@duoscore/player', key: 'player' },
+  { name: '@duoscore/editor', key: 'editor' },
+  { name: '@duoscore/io', key: 'io' },
+  { name: '@duoscore/embed', key: 'embed' },
+  { name: '@duoscore/react', key: 'react' },
 ];
 
 const FEATURE_CARDS: Array<{ id: string; span: string }> = [
@@ -499,7 +499,7 @@ export function App() {
                 </div>
                 <div
                   className="specimen-art"
-                  // Rendered by duoscore-render, the same pure function used by the editor.
+                  // Rendered by @duoscore/render, the same pure function used by the editor.
                   dangerouslySetInnerHTML={{ __html: staffSvg }}
                 />
               </div>

@@ -1,9 +1,9 @@
-# duoscore-render
+# @duoscore/render
 
 Pure-function layout and SVG rendering for both views. No DOM or framework dependency — works in browsers and server-side rendering.
 
 ```ts
-import { render, renderScore, renderWithLayout } from 'duoscore-render';
+import { render, renderScore, renderWithLayout } from '@duoscore/render';
 ```
 
 ## Entry points

@@ -1,4 +1,4 @@
-import { REST, createEmptyScore, createNote, createRest, normalizeKey, type Note, type Score } from 'duoscore-core';
+import { REST, createEmptyScore, createNote, createRest, normalizeKey, type Note, type Score } from '@duoscore/core';
 
 const DEFAULT_DIVISION = 480;
 

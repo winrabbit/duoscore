@@ -1,9 +1,9 @@
-# duoscore-core
+# @duoscore/core
 
 无框架、无 DOM 依赖的数据模型、Command、历史栈与乐理工具，可在 Node / SSR 中使用。
 
 ```ts
-import { createEmptyScore, createNote, createRest, REST, createDemoScore, buildDemoScore } from 'duoscore-core';
+import { createEmptyScore, createNote, createRest, REST, createDemoScore, buildDemoScore } from '@duoscore/core';
 ```
 
 ## 模型与工厂
@@ -62,7 +62,7 @@ import { createEmptyScore, createNote, createRest, REST, createDemoScore, buildD
 ## Command 与历史栈
 
 ```ts
-import { History, InsertNoteCommand, UpdateNoteCommand, SetKeyTransposeCommand } from 'duoscore-core';
+import { History, InsertNoteCommand, UpdateNoteCommand, SetKeyTransposeCommand } from '@duoscore/core';
 
 const history = new History(200);
 history.execute(score, new InsertNoteCommand(0, 0, createNote(60, 1)));

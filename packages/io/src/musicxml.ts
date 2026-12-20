@@ -11,7 +11,7 @@ import {
   splitMeasures,
   type Note,
   type Score,
-} from 'duoscore-core';
+} from '@duoscore/core';
 import { exportMIDI, importMIDI } from './midi';
 import { exportPDF, exportPDFBlob } from './pdf';
 

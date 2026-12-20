@@ -25,5 +25,5 @@ features:
   - title: Bilingual and themed
     details: English and Chinese out of the box with browser detection and localStorage memory; light/dark themes driven by CSS variables.
   - title: Embed anywhere
-    details: Use duoscore-editor from npm in React, Vue or vanilla JS, or load duoscore-embed from a CDN and drop in a custom element.
+    details: Use @duoscore/editor from npm in React, Vue or vanilla JS, or load @duoscore/embed from a CDN and drop in a custom element.
 ---

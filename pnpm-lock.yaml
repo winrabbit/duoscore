@@ -227,13 +227,13 @@ importers:
 
   apps/docs:
     dependencies:
-      duoscore-core:
+      '@duoscore/core':
         specifier: workspace:^
         version: link:../../packages/core
-      duoscore-editor:
+      '@duoscore/editor':
         specifier: workspace:^
         version: link:../../packages/editor
-      duoscore-render:
+      '@duoscore/render':
         specifier: workspace:^
         version: link:../../packages/render
     devDependencies:
@@ -252,22 +252,22 @@ importers:
 
   apps/landing:
     dependencies:
-      duoscore-core:
+      '@duoscore/core':
         specifier: workspace:^
         version: link:../../packages/core
-      duoscore-editor:
+      '@duoscore/editor':
         specifier: workspace:^
         version: link:../../packages/editor
-      duoscore-embed:
+      '@duoscore/embed':
         specifier: workspace:^
         version: link:../../packages/embed
-      duoscore-io:
+      '@duoscore/io':
         specifier: workspace:^
         version: link:../../packages/io
-      duoscore-player:
+      '@duoscore/player':
         specifier: workspace:^
         version: link:../../packages/player
-      duoscore-render:
+      '@duoscore/render':
         specifier: workspace:^
         version: link:../../packages/render
       react:
@@ -297,58 +297,58 @@ importers:
 
   packages/editor:
     dependencies:
-      duoscore-core:
+      '@duoscore/core':
         specifier: workspace:^
         version: link:../core
-      duoscore-io:
+      '@duoscore/io':
         specifier: workspace:^
         version: link:../io
-      duoscore-player:
+      '@duoscore/player':
         specifier: workspace:^
         version: link:../player
-      duoscore-render:
+      '@duoscore/render':
         specifier: workspace:^
         version: link:../render
 
   packages/embed:
     dependencies:
-      duoscore-core:
+      '@duoscore/core':
         specifier: workspace:^
         version: link:../core
-      duoscore-editor:
+      '@duoscore/editor':
         specifier: workspace:^
         version: link:../editor
-      duoscore-io:
+      '@duoscore/io':
         specifier: workspace:^
         version: link:../io
-      duoscore-player:
+      '@duoscore/player':
         specifier: workspace:^
         version: link:../player
-      duoscore-render:
+      '@duoscore/render':
         specifier: workspace:^
         version: link:../render
 
   packages/io:
     dependencies:
-      duoscore-core:
+      '@duoscore/core':
         specifier: workspace:^
         version: link:../core
-      duoscore-render:
+      '@duoscore/render':
         specifier: workspace:^
         version: link:../render
 
   packages/player:
     dependencies:
-      duoscore-core:
+      '@duoscore/core':
         specifier: workspace:^
         version: link:../core
 
   packages/react:
     dependencies:
-      duoscore-core:
+      '@duoscore/core':
         specifier: workspace:^
         version: link:../core
-      duoscore-editor:
+      '@duoscore/editor':
         specifier: workspace:^
         version: link:../editor
     devDependencies:
@@ -367,7 +367,7 @@ importers:
 
   packages/render:
     dependencies:
-      duoscore-core:
+      '@duoscore/core':
         specifier: workspace:^
         version: link:../core
 

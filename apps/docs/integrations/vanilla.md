@@ -1,9 +1,9 @@
 # Vanilla JS / npm integration
 
-`duoscore-editor` is compiled to ESM + CJS with TypeScript declarations and has no framework peer dependencies.
+`@duoscore/editor` is compiled to ESM + CJS with TypeScript declarations and has no framework peer dependencies.
 
 ```bash
-pnpm add duoscore-editor duoscore-core
+pnpm add @duoscore/editor @duoscore/core
 ```
 
 ## Minimal setup
@@ -12,8 +12,8 @@ pnpm add duoscore-editor duoscore-core
 <div id="score" style="max-width: 960px"></div>
 
 <script type="module">
-  import { createEditor } from 'duoscore-editor';
-  import { createDemoScore } from 'duoscore-core';
+  import { createEditor } from '@duoscore/editor';
+  import { createDemoScore } from '@duoscore/core';
 
   const editor = createEditor({
     container: document.querySelector('#score'),
@@ -40,7 +40,7 @@ pnpm add duoscore-editor duoscore-core
 ## Loading and exporting
 
 ```ts
-import { scoreFromJSON, scoreToJSON } from 'duoscore-core';
+import { scoreFromJSON, scoreToJSON } from '@duoscore/core';
 
 // Restore from localStorage
 const saved = localStorage.getItem('my-score');

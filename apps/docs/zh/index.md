@@ -25,5 +25,5 @@ features:
   - title: 中英双语与明暗主题
     details: 默认英语并自动检测浏览器语言，手动切换后记忆；明暗主题跟随系统，由 CSS 变量驱动，可覆盖品牌色。
   - title: 随处嵌入
-    details: npm 接入 React、Vue 或原生 JS，也可从 CDN 加载 duoscore-embed 直接使用自定义元素。
+    details: npm 接入 React、Vue 或原生 JS，也可从 CDN 加载 @duoscore/embed 直接使用自定义元素。
 ---

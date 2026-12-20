@@ -5,8 +5,8 @@ DuoScore is framework-agnostic; a Vue wrapper is about twenty lines. Works in Vu
 ```vue
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { createEditor, type DuoScoreEditor } from 'duoscore-editor';
-import { createDemoScore } from 'duoscore-core';
+import { createEditor, type DuoScoreEditor } from '@duoscore/editor';
+import { createDemoScore } from '@duoscore/core';
 
 const host = ref<HTMLDivElement | null>(null);
 const editor = ref<DuoScoreEditor | null>(null);
@@ -61,7 +61,7 @@ onBeforeUnmount(() => editor.value?.destroy());
 
 ## Alternative: use the Web Component
 
-Vue 3 treats custom elements as native HTML. Import `duoscore-embed` in your entry (or load the CDN script) and configure Vite to recognise `<duoscore-editor>` as a custom element if needed:
+Vue 3 treats custom elements as native HTML. Import `@duoscore/embed` in your entry (or load the CDN script) and configure Vite to recognise `<duoscore-editor>` as a custom element if needed:
 
 ```ts
 // vite.config.ts

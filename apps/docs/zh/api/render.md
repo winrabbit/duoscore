@@ -1,9 +1,9 @@
-# duoscore-render
+# @duoscore/render
 
 简谱与五线谱双视图的纯函数排版与 SVG 渲染，无 DOM / 框架依赖，可用于浏览器与 SSR。
 
 ```ts
-import { render, renderScore, renderWithLayout } from 'duoscore-render';
+import { render, renderScore, renderWithLayout } from '@duoscore/render';
 
 const jianpuSvg: string = render(score, 'jianpu');
 const staffSvg = render(score, 'staff', { width: 720, showLyrics: false });

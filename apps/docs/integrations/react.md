@@ -1,17 +1,17 @@
 # React integration
 
-Use either the published `duoscore-react` binding or mount `duoscore-editor` yourself with a ref.
+Use either the published `@duoscore/react` binding or mount `@duoscore/editor` yourself with a ref.
 
-## Option 1 — `duoscore-react` (recommended)
+## Option 1 — `@duoscore/react` (recommended)
 
 ```bash
-pnpm add duoscore-react duoscore-core duoscore-editor react react-dom
+pnpm add @duoscore/react @duoscore/core @duoscore/editor react react-dom
 ```
 
 ```tsx
 import { useRef } from 'react';
-import { DuoScore, type DuoScoreHandle } from 'duoscore-react';
-import { createDemoScore } from 'duoscore-core';
+import { DuoScore, type DuoScoreHandle } from '@duoscore/react';
+import { createDemoScore } from '@duoscore/core';
 
 export function ScorePanel() {
   const editorRef = useRef<DuoScoreHandle>(null);
@@ -64,7 +64,7 @@ That is about 20 lines and covers mounting, persistence and imperative control. 
 
 ```tsx
 import { useEffect, useRef } from 'react';
-import { createEditor } from 'duoscore-editor';
+import { createEditor } from '@duoscore/editor';
 
 export function Score({ score }: { score: unknown }) {
   const host = useRef<HTMLDivElement>(null);

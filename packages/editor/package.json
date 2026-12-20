@@ -1,5 +1,5 @@
 {
-  "name": "duoscore-editor",
+  "name": "@duoscore/editor",
   "version": "0.1.0",
   "description": "Framework-agnostic interactive score editor for duoscore with keyboard input, selection loop, i18n and theming",
   "license": "MIT",
@@ -24,10 +24,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "duoscore-core": "workspace:^",
-    "duoscore-io": "workspace:^",
-    "duoscore-player": "workspace:^",
-    "duoscore-render": "workspace:^"
+    "@duoscore/core": "workspace:^",
+    "@duoscore/io": "workspace:^",
+    "@duoscore/player": "workspace:^",
+    "@duoscore/render": "workspace:^"
   },
   "keywords": [
     "music",

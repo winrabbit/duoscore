@@ -1,9 +1,9 @@
-# duoscore-editor
+# @duoscore/editor
 
 框架无关的交互编辑器：工具栏、键盘/指针输入、选区循环、i18n 与主题处理齐备，仅注入带 `.ds-` 前缀的样式。
 
 ```ts
-import { createEditor, DuoScoreEditor } from 'duoscore-editor';
+import { createEditor, DuoScoreEditor } from '@duoscore/editor';
 
 const editor = createEditor({
   container: document.querySelector('#score')!,
@@ -139,7 +139,7 @@ editor.on('rateChange', (rate) => {});
 
 ## i18n 与主题工具
 
-`duoscore-editor` 还导出 `createTranslator`、`resolveLanguage`、`detectBrowserLanguage`、`normalizeLanguage`、`getStoredLanguage`、`setStoredLanguage`、`LANG_STORAGE_KEY`、`BUILTIN_MESSAGES`、`SUPPORTED_LANGUAGES`、`resolveTheme`、`getSystemTheme`、`getStoredTheme`、`setStoredTheme`、`applyThemeToElement`、`watchSystemTheme`、`THEME_STORAGE_KEY` 以及完整样式字符串 `EDITOR_CSS`。详见[国际化与主题](../guide/i18n-theme)。
+`@duoscore/editor` 还导出 `createTranslator`、`resolveLanguage`、`detectBrowserLanguage`、`normalizeLanguage`、`getStoredLanguage`、`setStoredLanguage`、`LANG_STORAGE_KEY`、`BUILTIN_MESSAGES`、`SUPPORTED_LANGUAGES`、`resolveTheme`、`getSystemTheme`、`getStoredTheme`、`setStoredTheme`、`applyThemeToElement`、`watchSystemTheme`、`THEME_STORAGE_KEY` 以及完整样式字符串 `EDITOR_CSS`。详见[国际化与主题](../guide/i18n-theme)。
 
 ## 样式与隔离
 

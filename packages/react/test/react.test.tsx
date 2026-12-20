@@ -1,7 +1,7 @@
 import { act, createRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createEmptyScore, createNote } from 'duoscore-core';
+import { createEmptyScore, createNote } from '@duoscore/core';
 import { DuoScore, type DuoScoreHandle } from '../src';
 
 // React act environment flag for tests

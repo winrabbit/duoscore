@@ -1,5 +1,5 @@
 {
-  "name": "duoscore-react",
+  "name": "@duoscore/react",
   "version": "0.1.0",
   "description": "React bindings for the duoscore score editor",
   "license": "MIT",
@@ -24,8 +24,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "duoscore-core": "workspace:^",
-    "duoscore-editor": "workspace:^"
+    "@duoscore/core": "workspace:^",
+    "@duoscore/editor": "workspace:^"
   },
   "peerDependencies": {
     "react": ">=18",

@@ -7,6 +7,6 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   treeshake: true,
-  external: ['duoscore-core', 'duoscore-render', 'duoscore-player', 'duoscore-io'],
+  external: ['@duoscore/core', '@duoscore/render', '@duoscore/player', '@duoscore/io'],
   outExtension: ({ format }) => ({ js: format === 'cjs' ? '.cjs' : '.js' }),
 });

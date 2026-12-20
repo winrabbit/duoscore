@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "duoscore-core": "workspace:^",
-    "duoscore-editor": "workspace:^",
-    "duoscore-render": "workspace:^"
+    "@duoscore/core": "workspace:^",
+    "@duoscore/editor": "workspace:^",
+    "@duoscore/render": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

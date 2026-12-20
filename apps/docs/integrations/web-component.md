@@ -5,10 +5,10 @@ The fastest path: one script tag, one custom element, no build tools.
 ## 1. Add the script
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
 ```
 
-The bundle self-registers `<duoscore-editor>` and exposes a global `DuoScore` object. Unpkg works too: `https://unpkg.com/duoscore-embed@latest/dist/duoscore.min.js`.
+The bundle self-registers `<duoscore-editor>` and exposes a global `DuoScore` object. Unpkg works too: `https://unpkg.com/@duoscore/embed@latest/dist/duoscore.min.js`.
 
 ## 2. Place the element
 
@@ -69,7 +69,7 @@ el.addEventListener('playhead', (event) => {
 });
 ```
 
-All methods and events are documented in the [duoscore-embed API reference](../api/embed).
+All methods and events are documented in the [@duoscore/embed API reference](../api/embed).
 
 ## Attributes
 
@@ -112,4 +112,4 @@ In this mode the editor appends scoped `.ds-*` markup directly to the element an
 
 ## Without CDN (self-hosted)
 
-Copy `node_modules/duoscore-embed/dist/duoscore.min.js` into your static assets and reference it locally — useful for CSP-restricted or offline environments.
+Copy `node_modules/@duoscore/embed/dist/duoscore.min.js` into your static assets and reference it locally — useful for CSP-restricted or offline environments.

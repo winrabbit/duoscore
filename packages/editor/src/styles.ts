@@ -1,4 +1,4 @@
-import { themeFallbackCss } from 'duoscore-render';
+import { themeFallbackCss } from '@duoscore/render';
 
 const FONT_STACK =
   "'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', system-ui, -apple-system, sans-serif";

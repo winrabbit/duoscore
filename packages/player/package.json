@@ -1,5 +1,5 @@
 {
-  "name": "duoscore-player",
+  "name": "@duoscore/player",
   "version": "0.1.0",
   "description": "Web Audio timeline scheduler and synthesizer for duoscore: playback, loop, rate and injectable instruments",
   "license": "MIT",
@@ -24,7 +24,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "duoscore-core": "workspace:^"
+    "@duoscore/core": "workspace:^"
   },
   "keywords": [
     "music",

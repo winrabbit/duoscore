@@ -10,28 +10,28 @@ DuoScore is built around four principles:
 ## Package graph
 
 ```text
-duoscore-core          duoscore-render (SVG strings)
+@duoscore/core          @duoscore/render (SVG strings)
       │                      │
-      ├──── duoscore-player  │
+      ├──── @duoscore/player  │
       │            │         │
-      └──────── duoscore-editor (DOM controller + i18n + theme)
+      └──────── @duoscore/editor (DOM controller + i18n + theme)
                    │   │
-                   │   └── duoscore-embed (Web Component + IIFE)
+                   │   └── @duoscore/embed (Web Component + IIFE)
                    │
-                   └── duoscore-react
+                   └── @duoscore/react
 
-duoscore-io (MusicXML / JSON helpers, depends on core)
+@duoscore/io (MusicXML / JSON helpers, depends on core)
 ```
 
-| Package           | Runtime                  | Responsibilities                                                                                                                                     |
-| ----------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `duoscore-core`   | framework-free, DOM-free | `Score` / `Track` / `Note`, duration math, key & scale-degree mapping, `Command` classes, `History`, selection helpers, JSON validation, demo scores |
-| `duoscore-render` | pure, SSR-safe           | Layout and SVG output for `jianpu` and `staff`, note hit targets (`data-note-index`), selection/cursor/playhead classes, CSS variable theme tokens   |
-| `duoscore-player` | browser Web Audio        | `buildTimeline`, tie merging, loop range expansion, AudioContext-based lookahead scheduler, pluggable `InstrumentSource`, default `WebAudioSynth`    |
-| `duoscore-editor` | browser DOM              | Toolbar, score surface, keyboard and pointer input, selection dragging, player wiring, i18n catalogues, theme resolution, `localStorage` preferences |
-| `duoscore-io`     | pure (+ `DOMParser`)     | MusicXML 4.0 export/import, JSON re-exports                                                                                                          |
-| `duoscore-embed`  | browser custom elements  | `<duoscore-editor>` element with attributes, methods and bubbling CustomEvents; single-file IIFE build                                               |
-| `duoscore-react`  | React 18+                | `DuoScore` component, imperative ref API, prop synchronization                                                                                       |
+| Package            | Runtime                  | Responsibilities                                                                                                                                     |
+| ------------------ | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@duoscore/core`   | framework-free, DOM-free | `Score` / `Track` / `Note`, duration math, key & scale-degree mapping, `Command` classes, `History`, selection helpers, JSON validation, demo scores |
+| `@duoscore/render` | pure, SSR-safe           | Layout and SVG output for `jianpu` and `staff`, note hit targets (`data-note-index`), selection/cursor/playhead classes, CSS variable theme tokens   |
+| `@duoscore/player` | browser Web Audio        | `buildTimeline`, tie merging, loop range expansion, AudioContext-based lookahead scheduler, pluggable `InstrumentSource`, default `WebAudioSynth`    |
+| `@duoscore/editor` | browser DOM              | Toolbar, score surface, keyboard and pointer input, selection dragging, player wiring, i18n catalogues, theme resolution, `localStorage` preferences |
+| `@duoscore/io`     | pure (+ `DOMParser`)     | MusicXML 4.0 export/import, JSON re-exports                                                                                                          |
+| `@duoscore/embed`  | browser custom elements  | `<duoscore-editor>` element with attributes, methods and bubbling CustomEvents; single-file IIFE build                                               |
+| `@duoscore/react`  | React 18+                | `DuoScore` component, imperative ref API, prop synchronization                                                                                       |
 
 ## Rendering pipeline
 
@@ -75,7 +75,7 @@ Every edit executes a command, stops playback if needed, rebuilds the player tim
 ## Build and distribution
 
 - TypeScript 5 strict mode, `tsup` emits ESM + CJS + `.d.ts` per package.
-- `duoscore-embed` additionally builds `dist/duoscore.min.js` (IIFE, global `DuoScore`) with all `duoscore-*` code bundled; it is minified and registers `<duoscore-editor>` on load.
+- `@duoscore/embed` additionally builds `dist/duoscore.min.js` (IIFE, global `DuoScore`) with all `@duoscore/*` code bundled; it is minified and registers `<duoscore-editor>` on load.
 - The landing app is Vite + React; the docs site is VitePress. Both reuse the library's i18n/theme helpers and design tokens.
 - Tests use Vitest (model, render snapshots/structure, scheduler with a fake AudioContext, editor DOM behaviour, React and embed lifecycle).
 

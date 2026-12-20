@@ -41,15 +41,15 @@ import {
   type Score,
   type Selection,
   type ViewMode,
-} from 'duoscore-core';
+} from '@duoscore/core';
 import {
   exportMIDI as scoreToMIDI,
   exportMusicXML as scoreToMusicXML,
   exportPDF as scoreToPDF,
   type PDFExportOptions,
-} from 'duoscore-io';
-import { ScorePlayer, type LoopRange } from 'duoscore-player';
-import { renderScore } from 'duoscore-render';
+} from '@duoscore/io';
+import { ScorePlayer, type LoopRange } from '@duoscore/player';
+import { renderScore } from '@duoscore/render';
 import {
   createTranslator,
   resolveLanguage,

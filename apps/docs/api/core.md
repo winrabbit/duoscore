@@ -1,9 +1,9 @@
-# duoscore-core
+# @duoscore/core
 
 Framework-free data model, commands, history and music-theory helpers. No DOM dependencies, safe in Node and SSR.
 
 ```ts
-import { createEmptyScore, createNote, createRest, createDemoScore, buildDemoScore, REST } from 'duoscore-core';
+import { createEmptyScore, createNote, createRest, createDemoScore, buildDemoScore, REST } from '@duoscore/core';
 ```
 
 ## Model
@@ -48,7 +48,7 @@ import {
   noteIndexAtBeat,
   beatOfNote,
   DURATION_CHOICES,
-} from 'duoscore-core';
+} from '@duoscore/core';
 ```
 
 | Function                                        | Returns                                                                                                                              |
@@ -83,7 +83,7 @@ import {
   KEY_NAMES,
   KEY_CHOICES,
   MAJOR_SCALE,
-} from 'duoscore-core';
+} from '@duoscore/core';
 ```
 
 | Function                                                 | Description                                                              |
@@ -114,7 +114,7 @@ import {
   SetTimeSignatureCommand,
   SetTempoCommand,
   TransposeCommand,
-} from 'duoscore-core';
+} from '@duoscore/core';
 
 const history = new History(200);
 history.execute(score, new InsertNoteCommand(0, score.tracks[0].notes.length, createNote(60, 1)));
@@ -157,7 +157,7 @@ selectionContains(selection, index);
 ## Serialization
 
 ```ts
-import { scoreToJSON, scoreFromJSON, validateScore, isScore, ScoreFormatError } from 'duoscore-core';
+import { scoreToJSON, scoreFromJSON, validateScore, isScore, ScoreFormatError } from '@duoscore/core';
 ```
 
 - `scoreToJSON(score, pretty = true)` — JSON string

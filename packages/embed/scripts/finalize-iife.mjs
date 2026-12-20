@@ -16,4 +16,4 @@ if (!candidate) {
   process.exit(1);
 }
 renameSync(join(dist, candidate), join(dist, 'duoscore.min.js'));
-console.log(`[duoscore-embed] finalized dist/duoscore.min.js (from ${candidate})`);
+console.log(`[@duoscore/embed] finalized dist/duoscore.min.js (from ${candidate})`);

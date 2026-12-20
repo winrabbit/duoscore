@@ -6,20 +6,20 @@ DuoScore is a monorepo of small TypeScript packages that together provide a dual
 
 ```bash
 # with pnpm (Bun and npm work too)
-pnpm add duoscore-editor duoscore-core
+pnpm add @duoscore/editor @duoscore/core
 ```
 
 For zero-build embedding, use the CDN single-file bundle instead:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
 ```
 
 ## Create an editor
 
 ```ts
-import { createEditor } from 'duoscore-editor';
-import { createDemoScore } from 'duoscore-core';
+import { createEditor } from '@duoscore/editor';
+import { createDemoScore } from '@duoscore/core';
 
 const editor = createEditor({
   container: document.querySelector('#score')!,
@@ -65,7 +65,7 @@ Drag across notes to select a loop region; double-click a note to select its who
 
 Use the **Title** and **Author** fields at the top of the toolbar to edit the song title (`score.title`) and composer/author credit (`score.composer`); both update the score header live, support undo/redo, and are hidden in read-only mode. They can also be set programmatically with `editor.setTitle(...)` / `editor.setComposer(...)`.
 
-Use the **Export…** select in the toolbar (available in read-only mode as well) to download JSON, MusicXML, MIDI or PDF; the same formats are available from code via `editor.exportJSON()` / `editor.exportMusicXML()` / `editor.exportMIDI()` / `editor.exportPDF()` or `duoscore-io`. Set `readonly: true` (or `<duoscore-editor readonly>`) for view-and-play-only integrations: editing controls are hidden while playback, click-to-seek and drag-to-loop selection keep working.
+Use the **Export…** select in the toolbar (available in read-only mode as well) to download JSON, MusicXML, MIDI or PDF; the same formats are available from code via `editor.exportJSON()` / `editor.exportMusicXML()` / `editor.exportMIDI()` / `editor.exportPDF()` or `@duoscore/io`. Set `readonly: true` (or `<duoscore-editor readonly>`) for view-and-play-only integrations: editing controls are hidden while playback, click-to-seek and drag-to-loop selection keep working.
 
 ## Try it as a Web Component
 
@@ -86,15 +86,15 @@ Use the **Export…** select in the toolbar (available in read-only mode as well
 
 ## Packages
 
-| Package           | Purpose                                                                     |
-| ----------------- | --------------------------------------------------------------------------- |
-| `duoscore-core`   | Data model, commands, history, durations, pitch mapping, JSON serialization |
-| `duoscore-render` | Pure-function SVG renderers for jianpu and staff, theme tokens              |
-| `duoscore-player` | AudioContext scheduler, Web Audio synth, loop and rate control              |
-| `duoscore-editor` | Framework-agnostic interactive editor, i18n and theme helpers               |
-| `duoscore-io`     | JSON and MusicXML import/export                                             |
-| `duoscore-embed`  | `<duoscore-editor>` Web Component + IIFE CDN bundle                         |
-| `duoscore-react`  | React binding component                                                     |
+| Package            | Purpose                                                                     |
+| ------------------ | --------------------------------------------------------------------------- |
+| `@duoscore/core`   | Data model, commands, history, durations, pitch mapping, JSON serialization |
+| `@duoscore/render` | Pure-function SVG renderers for jianpu and staff, theme tokens              |
+| `@duoscore/player` | AudioContext scheduler, Web Audio synth, loop and rate control              |
+| `@duoscore/editor` | Framework-agnostic interactive editor, i18n and theme helpers               |
+| `@duoscore/io`     | JSON and MusicXML import/export                                             |
+| `@duoscore/embed`  | `<duoscore-editor>` Web Component + IIFE CDN bundle                         |
+| `@duoscore/react`  | React binding component                                                     |
 
 ## Next steps
 

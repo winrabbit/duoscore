@@ -11,5 +11,5 @@ export default defineConfig({
   platform: 'browser',
   target: 'es2020',
   treeshake: true,
-  noExternal: [/^duoscore-/],
+  noExternal: [/^@duoscore\//],
 });

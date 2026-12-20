@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDemoScore, createEmptyScore, createNote, createRest, REST } from 'duoscore-core';
+import { createDemoScore, createEmptyScore, createNote, createRest, REST } from '@duoscore/core';
 import {
   buildImagePdf,
   exportJSON,

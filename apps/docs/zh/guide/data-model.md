@@ -115,7 +115,7 @@ interface Command {
 
 ## JSON 格式
 
-`scoreToJSON(score)` / `scoreFromJSON(input)`（`duoscore-io` 亦导出）负责序列化与校验。非法数据会抛出带路径信息的 `ScoreFormatError`。
+`scoreToJSON(score)` / `scoreFromJSON(input)`（`@duoscore/io` 亦导出）负责序列化与校验。非法数据会抛出带路径信息的 `ScoreFormatError`。
 
 ```json
 {

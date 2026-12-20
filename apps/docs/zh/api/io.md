@@ -1,6 +1,6 @@
-# duoscore-io
+# @duoscore/io
 
-基于 `duoscore-core` 的导入导出工具。
+基于 `@duoscore/core` 的导入导出工具。
 
 ```ts
 import {
@@ -14,7 +14,7 @@ import {
   isScore,
   ScoreFormatError,
   io,
-} from 'duoscore-io';
+} from '@duoscore/io';
 ```
 
 ## JSON
@@ -84,7 +84,7 @@ const blob = new Blob([bytes], { type: 'audio/midi' });
 
 浏览器端 PDF 导出（需要 Canvas）：
 
-- 使用 `duoscore-render` 按指定视图渲染 SVG（默认 `'staff'` 五线谱，也可 `'jianpu'`），注入主题变量（默认 `'light'`，可 `'dark'`），再高分辨率栅格化到 canvas；
+- 使用 `@duoscore/render` 按指定视图渲染 SVG（默认 `'staff'` 五线谱，也可 `'jianpu'`），注入主题变量（默认 `'light'`，可 `'dark'`），再高分辨率栅格化到 canvas；
 - 按 A4/Letter 页面与边距切分为多页，长谱自动分页；
 - 每页编码为 JPEG 并组装成 PDF 1.4（JPEG Image XObject）。
 - 选项：`view`、`theme`、`width`（默认 1000）、`scale`（默认 2）、`pageSize`（`'a4' | 'letter'`）、`orientation`（`'portrait' | 'landscape'`）、`margin`（点，默认 36）、`quality`（默认 0.95）。
@@ -115,4 +115,4 @@ await io.exportPDFBlob(score);
 
 ## 编辑器导出集成
 
-`duoscore-editor` 依赖 `duoscore-io`：工具栏提供“导出…”下拉（JSON / MusicXML / MIDI，只读模式下同样可用），并暴露 `exportScore(format)`、`exportJSON()`、`exportMusicXML()`、`exportMIDI()`、`downloadScore(format)`。
+`@duoscore/editor` 依赖 `@duoscore/io`：工具栏提供“导出…”下拉（JSON / MusicXML / MIDI，只读模式下同样可用），并暴露 `exportScore(format)`、`exportJSON()`、`exportMusicXML()`、`exportMIDI()`、`downloadScore(format)`。

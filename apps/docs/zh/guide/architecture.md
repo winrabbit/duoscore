@@ -10,28 +10,28 @@ DuoScore 遵循四条核心原则：
 ## 包依赖关系
 
 ```text
-duoscore-core          duoscore-render（SVG 字符串）
+@duoscore/core          @duoscore/render（SVG 字符串）
       │                      │
-      ├──── duoscore-player  │
+      ├──── @duoscore/player  │
       │            │         │
-      └──────── duoscore-editor（DOM 控制器 + i18n + 主题）
+      └──────── @duoscore/editor（DOM 控制器 + i18n + 主题）
                    │   │
-                   │   └── duoscore-embed（Web Component + IIFE）
+                   │   └── @duoscore/embed（Web Component + IIFE）
                    │
-                   └── duoscore-react
+                   └── @duoscore/react
 
-duoscore-io（MusicXML / JSON，依赖 core）
+@duoscore/io（MusicXML / JSON，依赖 core）
 ```
 
-| 包                | 运行环境                | 职责                                                                                                          |
-| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `duoscore-core`   | 无 DOM / 框架依赖       | `Score`/`Track`/`Note`、时值运算、调号与音级映射、`Command`、`History`、选区工具、JSON 校验、示例谱           |
-| `duoscore-render` | 纯函数，可 SSR          | `jianpu`/`staff` 排版与 SVG、`data-note-index` 命中区域、选区/光标/播放高亮类名、主题 token                   |
-| `duoscore-player` | 浏览器 Web Audio        | `buildTimeline`、tie 合并、循环区间扩展、AudioContext 预调度、可注入 `InstrumentSource`、默认 `WebAudioSynth` |
-| `duoscore-editor` | 浏览器 DOM              | 工具栏、谱面交互、键盘/指针输入、拖选循环、播放器接线、i18n、主题与偏好记忆                                   |
-| `duoscore-io`     | 纯函数（+ `DOMParser`） | MusicXML 4.0 导入导出、JSON 转发                                                                              |
-| `duoscore-embed`  | 浏览器自定义元素        | `<duoscore-editor>` 属性/方法/事件、IIFE 单文件、iframe 桥接                                                  |
-| `duoscore-react`  | React 18+               | `DuoScore` 组件、ref API、属性同步                                                                            |
+| 包                 | 运行环境                | 职责                                                                                                          |
+| ------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `@duoscore/core`   | 无 DOM / 框架依赖       | `Score`/`Track`/`Note`、时值运算、调号与音级映射、`Command`、`History`、选区工具、JSON 校验、示例谱           |
+| `@duoscore/render` | 纯函数，可 SSR          | `jianpu`/`staff` 排版与 SVG、`data-note-index` 命中区域、选区/光标/播放高亮类名、主题 token                   |
+| `@duoscore/player` | 浏览器 Web Audio        | `buildTimeline`、tie 合并、循环区间扩展、AudioContext 预调度、可注入 `InstrumentSource`、默认 `WebAudioSynth` |
+| `@duoscore/editor` | 浏览器 DOM              | 工具栏、谱面交互、键盘/指针输入、拖选循环、播放器接线、i18n、主题与偏好记忆                                   |
+| `@duoscore/io`     | 纯函数（+ `DOMParser`） | MusicXML 4.0 导入导出、JSON 转发                                                                              |
+| `@duoscore/embed`  | 浏览器自定义元素        | `<duoscore-editor>` 属性/方法/事件、IIFE 单文件、iframe 桥接                                                  |
+| `@duoscore/react`  | React 18+               | `DuoScore` 组件、ref API、属性同步                                                                            |
 
 ## 渲染管线
 
@@ -69,7 +69,7 @@ duoscore-io（MusicXML / JSON，依赖 core）
 ## 构建与发布
 
 - TypeScript 5 strict；`tsup` 为每个包输出 ESM + CJS + `.d.ts`。
-- `duoscore-embed` 另外输出 `dist/duoscore.min.js`（IIFE，全局 `DuoScore`，打包全部 `duoscore-*` 代码），加载即注册 `<duoscore-editor>`。
+- `@duoscore/embed` 另外输出 `dist/duoscore.min.js`（IIFE，全局 `DuoScore`，打包全部 `@duoscore/*` 代码），加载即注册 `<duoscore-editor>`。
 - 落地页为 Vite + React，文档站为 VitePress，共用库的 i18n/主题工具与设计 token。
 - 测试使用 Vitest：模型、渲染结构、假 AudioContext 调度、编辑器 DOM 行为、React 与 Web Component 生命周期。
 

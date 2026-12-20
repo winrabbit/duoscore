@@ -1,5 +1,5 @@
 {
-  "name": "duoscore-core",
+  "name": "@duoscore/core",
   "version": "0.1.0",
   "description": "Core data model, commands, history and music theory helpers for duoscore",
   "license": "MIT",

@@ -6,20 +6,20 @@ DuoScore 由一组小型 TypeScript 包组成，提供简谱 + 五线谱双谱�
 
 ```bash
 # pnpm（Bun / npm 同样可用）
-pnpm add duoscore-editor duoscore-core
+pnpm add @duoscore/editor @duoscore/core
 ```
 
 零构建嵌入可直接使用 CDN 单文件产物：
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
 ```
 
 ## 创建编辑器
 
 ```ts
-import { createEditor } from 'duoscore-editor';
-import { createDemoScore } from 'duoscore-core';
+import { createEditor } from '@duoscore/editor';
+import { createDemoScore } from '@duoscore/core';
 
 const editor = createEditor({
   container: document.querySelector('#score')!,
@@ -65,7 +65,7 @@ editor.play();
 
 工具栏第一行的**歌曲名称**与**作者**输入框用于编辑 `score.title` 与 `score.composer`，输入时实时更新谱面标题和署名，支持撤销/重做，只读模式下隐藏；也可以通过 `editor.setTitle(...)` / `editor.setComposer(...)` 以代码设置。
 
-工具栏的**导出…**下拉（只读模式下同样可用）可下载 JSON、MusicXML、MIDI 或 PDF；代码中可调用 `editor.exportJSON()` / `editor.exportMusicXML()` / `editor.exportMIDI()` / `editor.exportPDF()` 或使用 `duoscore-io`。集成时设置 `readonly: true`（或 `<duoscore-editor readonly>`）即可进入只读模式：编辑控件隐藏，播放、点击跳转与拖选循环仍然可用。
+工具栏的**导出…**下拉（只读模式下同样可用）可下载 JSON、MusicXML、MIDI 或 PDF；代码中可调用 `editor.exportJSON()` / `editor.exportMusicXML()` / `editor.exportMIDI()` / `editor.exportPDF()` 或使用 `@duoscore/io`。集成时设置 `readonly: true`（或 `<duoscore-editor readonly>`）即可进入只读模式：编辑控件隐藏，播放、点击跳转与拖选循环仍然可用。
 
 ## 作为 Web Component 使用
 
@@ -86,15 +86,15 @@ editor.play();
 
 ## 包一览
 
-| 包                | 职责                                                   |
-| ----------------- | ------------------------------------------------------ |
-| `duoscore-core`   | 数据模型、Command、历史栈、时值、音高映射、JSON 序列化 |
-| `duoscore-render` | 简谱与五线谱纯函数 SVG 渲染、主题 token                |
-| `duoscore-player` | AudioContext 调度器、Web Audio 合成音、循环与变速      |
-| `duoscore-editor` | 框架无关的交互编辑器、i18n 与主题工具                  |
-| `duoscore-io`     | JSON 与 MusicXML 导入导出                              |
-| `duoscore-embed`  | `<duoscore-editor>` Web Component 与 CDN IIFE 单文件   |
-| `duoscore-react`  | React 绑定组件                                         |
+| 包                 | 职责                                                   |
+| ------------------ | ------------------------------------------------------ |
+| `@duoscore/core`   | 数据模型、Command、历史栈、时值、音高映射、JSON 序列化 |
+| `@duoscore/render` | 简谱与五线谱纯函数 SVG 渲染、主题 token                |
+| `@duoscore/player` | AudioContext 调度器、Web Audio 合成音、循环与变速      |
+| `@duoscore/editor` | 框架无关的交互编辑器、i18n 与主题工具                  |
+| `@duoscore/io`     | JSON 与 MusicXML 导入导出                              |
+| `@duoscore/embed`  | `<duoscore-editor>` Web Component 与 CDN IIFE 单文件   |
+| `@duoscore/react`  | React 绑定组件                                         |
 
 ## 下一步
 

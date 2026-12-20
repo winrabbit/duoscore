@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildDemoScore, createEmptyScore, createNote, createRest } from 'duoscore-core';
+import { buildDemoScore, createEmptyScore, createNote, createRest } from '@duoscore/core';
 import {
   ScorePlayer,
   buildTimeline,

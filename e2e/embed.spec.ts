@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const embedBundle = fileURLToPath(new URL('../packages/embed/dist/duoscore.min.js', import.meta.url));
 
-test.describe('duoscore-embed zero-build integration', () => {
+test.describe('@duoscore/embed zero-build integration', () => {
   test('mounts from a blank page inside Shadow DOM and isolates host styles', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));

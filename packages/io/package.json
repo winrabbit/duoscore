@@ -1,5 +1,5 @@
 {
-  "name": "duoscore-io",
+  "name": "@duoscore/io",
   "version": "0.1.0",
   "description": "Import and export helpers for duoscore: JSON, MusicXML and more",
   "license": "MIT",
@@ -24,8 +24,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "duoscore-core": "workspace:^",
-    "duoscore-render": "workspace:^"
+    "@duoscore/core": "workspace:^",
+    "@duoscore/render": "workspace:^"
   },
   "keywords": [
     "musicxml",

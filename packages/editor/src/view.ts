@@ -1,4 +1,4 @@
-import type { ViewMode } from 'duoscore-core';
+import type { ViewMode } from '@duoscore/core';
 
 export type ViewSetting = 'auto' | ViewMode;
 

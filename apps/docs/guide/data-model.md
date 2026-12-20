@@ -67,7 +67,7 @@ Durations are measured in quarter-note units using exact binary fractions:
 | Sixteenth      | `0.25`     |
 | Thirty-second  | `0.125`    |
 
-Helpers in `duoscore-core`:
+Helpers in `@duoscore/core`:
 
 - `measureCapacity([num, den])` returns the length of a measure in quarter units (`(num * 4) / den`).
 - `getDurationDisplay(duration)` returns `{ base, dotted, underlines, short }`, where `underlines` is the number of jianpu beams (0–4).
@@ -118,7 +118,7 @@ Built-in commands: `InsertNoteCommand`, `InsertNotesCommand`, `RemoveNoteCommand
 
 ## JSON format
 
-`scoreToJSON(score)` / `scoreFromJSON(input)` (also exported from `duoscore-io`) serialize and validate scores. Validation throws `ScoreFormatError` with a path for invalid values (bad timing, out-of-range pitch, non-positive duration, etc.).
+`scoreToJSON(score)` / `scoreFromJSON(input)` (also exported from `@duoscore/io`) serialize and validate scores. Validation throws `ScoreFormatError` with a path for invalid values (bad timing, out-of-range pitch, non-positive duration, etc.).
 
 ```json
 {

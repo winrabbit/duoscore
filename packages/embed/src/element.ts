@@ -1,5 +1,5 @@
-import type { LoopRange, Score, Selection, ViewMode } from 'duoscore-core';
-import type { ScorePlayer } from 'duoscore-player';
+import type { LoopRange, Score, Selection, ViewMode } from '@duoscore/core';
+import type { ScorePlayer } from '@duoscore/player';
 import {
   DuoScoreEditor,
   resolveView,
@@ -11,7 +11,7 @@ import {
   type ScoreExportFormat,
   type ThemeSetting,
   type ViewSetting,
-} from 'duoscore-editor';
+} from '@duoscore/editor';
 
 export type DuoScoreElementAttribute =
   'view' | 'lang' | 'theme' | 'readonly' | 'src' | 'rate' | 'shadow' | 'width' | 'autofocus';

@@ -1,4 +1,4 @@
-import { createTranslator, type Translator } from 'duoscore-editor';
+import { createTranslator, type Translator } from '@duoscore/editor';
 
 export type SiteLang = 'en' | 'zh';
 
@@ -33,7 +33,7 @@ export const siteEn: Record<string, string> = {
   'site.demo.eyebrow': '01 — Live demo',
   'site.demo.title': 'Write jianpu. Drag a phrase. Loop it.',
   'site.demo.lead':
-    'This is the actual duoscore-editor running on the page — the same code shipped in the npm package. Pick a sample song, click the score, type 1–7, press Space to play, then drag across notes to loop a tricky bar.',
+    'This is the actual @duoscore/editor running on the page — the same code shipped in the npm package. Pick a sample song, click the score, type 1–7, press Space to play, then drag across notes to loop a tricky bar.',
   'site.demo.tip':
     '1–7 notes · 0 rest · . dot · ↑↓ octave · ←→ cursor · −/= length · T tie · L lyric · Space play · drag to loop · double-click a measure',
   'site.demo.songLabel': 'Demo song',
@@ -84,12 +84,12 @@ export const siteEn: Record<string, string> = {
   'site.start.script': 'Script tag / Web Component',
   'site.start.copy': 'Copy',
   'site.start.copied': 'Copied',
-  'site.start.npmNote': 'Framework-agnostic. Wrap it with duoscore-react in React, or mount it directly anywhere.',
+  'site.start.npmNote': 'Framework-agnostic. Wrap it with @duoscore/react in React, or mount it directly anywhere.',
   'site.start.scriptNote': 'One request, no build step. Configure with attributes and control it with the element API.',
 
   'site.arch.eyebrow': '04 — Packages',
   'site.arch.title': 'Small packages, clear seams.',
-  'site.arch.lead': 'Published as duoscore-* on npm. Every package ships ESM, CJS and TypeScript types.',
+  'site.arch.lead': 'Published as @duoscore/* on npm. Every package ships ESM, CJS and TypeScript types.',
   'site.pkg.core': 'Data model, commands, undo/redo, transposition, durations',
   'site.pkg.render': 'Pure-function SVG renderer for staff and jianpu views',
   'site.pkg.player': 'AudioContext scheduler, loop, rate, injectable instruments',
@@ -140,7 +140,7 @@ export const siteZh: Record<string, string> = {
   'site.demo.eyebrow': '01 — 在线体验',
   'site.demo.title': '写简谱，框选一句，循环跟练。',
   'site.demo.lead':
-    '这就是运行在页面里的 duoscore-editor 本体，与 npm 包发布的是同一份代码。可以选择示例曲目（欢乐颂 / 铃儿响叮当 / 小星星），点击谱面按 1–7 输入音符，空格播放，再在音符上拖动框选一段难点循环。',
+    '这就是运行在页面里的 @duoscore/editor 本体，与 npm 包发布的是同一份代码。可以选择示例曲目（欢乐颂 / 铃儿响叮当 / 小星星），点击谱面按 1–7 输入音符，空格播放，再在音符上拖动框选一段难点循环。',
   'site.demo.tip':
     '1–7 音符 · 0 休止 · . 附点 · ↑↓ 八度 · ←→ 光标 · −/= 时值 · T 连音 · L 歌词 · 空格 播放 · 拖动循环 · 双击选整小节',
   'site.demo.songLabel': '示例曲目',
@@ -187,12 +187,12 @@ export const siteZh: Record<string, string> = {
   'site.start.script': '脚本标签 / Web Component',
   'site.start.copy': '复制',
   'site.start.copied': '已复制',
-  'site.start.npmNote': '不绑定框架。在 React 中可配合 duoscore-react，其它场景直接挂载即可。',
+  'site.start.npmNote': '不绑定框架。在 React 中可配合 @duoscore/react，其它场景直接挂载即可。',
   'site.start.scriptNote': '一次请求、零构建。通过属性配置，用元素 JS API 控制播放与选区。',
 
   'site.arch.eyebrow': '04 — 包结构',
   'site.arch.title': '小包拆分，边界清晰。',
-  'site.arch.lead': '全部以 duoscore-* 发布到 npm，每个包同时输出 ESM、CJS 与 TypeScript 类型。',
+  'site.arch.lead': '全部以 @duoscore/* 发布到 npm，每个包同时输出 ESM、CJS 与 TypeScript 类型。',
   'site.pkg.core': '数据模型、Command、撤销重做、移调、时值运算',
   'site.pkg.render': '五线谱与简谱的纯函数 SVG 渲染',
   'site.pkg.player': 'AudioContext 调度器、循环、变速、可注入音源',

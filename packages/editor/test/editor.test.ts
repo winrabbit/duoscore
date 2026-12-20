@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildDemoScore, createDemoScore, createEmptyScore, degreeFromPitch } from 'duoscore-core';
+import { buildDemoScore, createDemoScore, createEmptyScore, degreeFromPitch } from '@duoscore/core';
 import { DuoScoreEditor, LANG_STORAGE_KEY, THEME_STORAGE_KEY, VIEW_STORAGE_KEY, createEditor } from '../src';
 
 function mount(editor: DuoScoreEditor): { scoreEl: HTMLElement; root: HTMLElement } {

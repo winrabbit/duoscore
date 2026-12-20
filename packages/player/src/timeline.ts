@@ -1,4 +1,4 @@
-import { REST, totalBeats, type Note, type Score } from 'duoscore-core';
+import { REST, totalBeats, type Note, type Score } from '@duoscore/core';
 
 export interface TimelineNote {
   index: number;

@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, type CSSProperties } from 'react';
-import { createEmptyScore, type LoopRange, type Score, type Selection, type ViewMode } from 'duoscore-core';
+import { createEmptyScore, type LoopRange, type Score, type Selection, type ViewMode } from '@duoscore/core';
 import {
   createEditor,
   type DuoScoreEditor,
@@ -12,7 +12,7 @@ import {
   type ScoreExportFormat,
   type ThemeSetting,
   type ViewSetting,
-} from 'duoscore-editor';
+} from '@duoscore/editor';
 
 export interface DuoScoreProps {
   score?: Score | string | unknown;

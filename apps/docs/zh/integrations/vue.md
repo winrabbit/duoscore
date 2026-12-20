@@ -5,8 +5,8 @@ DuoScore 不绑定框架，Vue 3 `<script setup>` 封装约二十行即可。
 ```vue
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { createEditor, type DuoScoreEditor } from 'duoscore-editor';
-import { createDemoScore } from 'duoscore-core';
+import { createEditor, type DuoScoreEditor } from '@duoscore/editor';
+import { createDemoScore } from '@duoscore/core';
 
 const host = ref<HTMLDivElement | null>(null);
 const editor = ref<DuoScoreEditor | null>(null);
@@ -61,7 +61,7 @@ onBeforeUnmount(() => editor.value?.destroy());
 
 ## 备选：直接使用 Web Component
 
-Vue 3 默认识别自定义元素。引入 `duoscore-embed` 或加载 CDN 脚本后即可使用：
+Vue 3 默认识别自定义元素。引入 `@duoscore/embed` 或加载 CDN 脚本后即可使用：
 
 ```ts
 // vite.config.ts

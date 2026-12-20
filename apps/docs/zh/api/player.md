@@ -1,9 +1,9 @@
-# duoscore-player
+# @duoscore/player
 
 基于 AudioContext 的播放调度器，支持段落循环、变速与可注入音源，可在测试中注入假时钟与假音源。
 
 ```ts
-import { ScorePlayer, WebAudioSynth, createAudioContext } from 'duoscore-player';
+import { ScorePlayer, WebAudioSynth, createAudioContext } from '@duoscore/player';
 
 const player = new ScorePlayer({
   rate: 1,

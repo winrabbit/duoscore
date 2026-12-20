@@ -1,5 +1,5 @@
-import type { Score } from 'duoscore-core';
-import { degreeLabel, keyName } from 'duoscore-core';
+import type { Score } from '@duoscore/core';
+import { degreeLabel, keyName } from '@duoscore/core';
 import type { RenderOptions } from './types';
 
 export const DEFAULT_WIDTH = 900;

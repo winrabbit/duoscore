@@ -1,7 +1,7 @@
 import DefaultTheme from 'vitepress/theme';
 import { onMounted, onUnmounted } from 'vue';
-import { DUOSCORE_THEME_CSS } from 'duoscore-render';
-import { getStoredLanguage, setStoredLanguage } from 'duoscore-editor';
+import { DUOSCORE_THEME_CSS } from '@duoscore/render';
+import { getStoredLanguage, setStoredLanguage } from '@duoscore/editor';
 import './custom.css';
 
 const LANGUAGE_VISITED_KEY = 'duoscore.docs.visited';

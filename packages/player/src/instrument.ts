@@ -1,4 +1,4 @@
-import { midiToFrequency } from 'duoscore-core';
+import { midiToFrequency } from '@duoscore/core';
 
 /** Pluggable sound source. `when` and `durationSeconds` are in AudioContext time. */
 export interface InstrumentSource {

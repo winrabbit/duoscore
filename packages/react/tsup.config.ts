@@ -7,6 +7,6 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   treeshake: true,
-  external: ['react', 'react-dom', 'duoscore-core', 'duoscore-editor'],
+  external: ['react', 'react-dom', '@duoscore/core', '@duoscore/editor'],
   outExtension: ({ format }) => ({ js: format === 'cjs' ? '.cjs' : '.js' }),
 });

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createEmptyScore, createNote } from 'duoscore-core';
+import { createEmptyScore, createNote } from '@duoscore/core';
 import { DuoScoreElement, attachIframeBridge, defineDuoscoreElement } from '../src';
 import '../src';
 

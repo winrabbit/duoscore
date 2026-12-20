@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { DUOSCORE_THEME_CSS } from 'duoscore-render';
-import { resolveLanguage, resolveTheme } from 'duoscore-editor';
+import { DUOSCORE_THEME_CSS } from '@duoscore/render';
+import { resolveLanguage, resolveTheme } from '@duoscore/editor';
 import { App } from './App';
 import './styles.css';
 

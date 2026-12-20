@@ -1,4 +1,4 @@
-import type { Score } from 'duoscore-core';
+import type { Score } from '@duoscore/core';
 import { createAudioContext, WebAudioSynth, type InstrumentSource } from './instrument';
 import {
   beatOfTimelineNote,

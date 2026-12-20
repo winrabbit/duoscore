@@ -1,5 +1,5 @@
-import type { Score, ViewMode } from 'duoscore-core';
-import { DARK_TOKENS, LIGHT_TOKENS, renderWithLayout } from 'duoscore-render';
+import type { Score, ViewMode } from '@duoscore/core';
+import { DARK_TOKENS, LIGHT_TOKENS, renderWithLayout } from '@duoscore/render';
 
 export const PDF_PAGE_SIZES = {
   a4: { width: 595.28, height: 841.89 },

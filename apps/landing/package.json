@@ -10,12 +10,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "duoscore-core": "workspace:^",
-    "duoscore-editor": "workspace:^",
-    "duoscore-embed": "workspace:^",
-    "duoscore-io": "workspace:^",
-    "duoscore-player": "workspace:^",
-    "duoscore-render": "workspace:^",
+    "@duoscore/core": "workspace:^",
+    "@duoscore/editor": "workspace:^",
+    "@duoscore/embed": "workspace:^",
+    "@duoscore/io": "workspace:^",
+    "@duoscore/player": "workspace:^",
+    "@duoscore/render": "workspace:^",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

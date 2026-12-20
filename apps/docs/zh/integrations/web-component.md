@@ -5,10 +5,10 @@
 ## 1. 引入脚本
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
 ```
 
-产物加载后自动注册 `<duoscore-editor>` 并暴露全局 `DuoScore`。unpkg 同样可用：`https://unpkg.com/duoscore-embed@latest/dist/duoscore.min.js`。
+产物加载后自动注册 `<duoscore-editor>` 并暴露全局 `DuoScore`。unpkg 同样可用：`https://unpkg.com/@duoscore/embed@latest/dist/duoscore.min.js`。
 
 ## 2. 放置元素
 
@@ -57,7 +57,7 @@ el.addEventListener('selectionChange', (event) => console.log(event.detail.selec
 el.addEventListener('playhead', (event) => console.log(event.detail.noteIndex));
 ```
 
-完整方法与事件见 [duoscore-embed API](../api/embed)。
+完整方法与事件见 [@duoscore/embed API](../api/embed)。
 
 ## 属性
 
@@ -98,4 +98,4 @@ duoscore-editor {
 
 ## 自托管
 
-将 `node_modules/duoscore-embed/dist/duoscore.min.js` 复制到静态资源目录并本地引用，适用于 CSP 受限或离线环境。
+将 `node_modules/@duoscore/embed/dist/duoscore.min.js` 复制到静态资源目录并本地引用，适用于 CSP 受限或离线环境。

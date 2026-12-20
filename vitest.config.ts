@@ -7,12 +7,12 @@ const pkg = (name: string) => `${rootDir}packages/${name}/src/index.ts`;
 export default defineConfig({
   resolve: {
     alias: {
-      'duoscore-core': pkg('core'),
-      'duoscore-render': pkg('render'),
-      'duoscore-player': pkg('player'),
-      'duoscore-editor': pkg('editor'),
-      'duoscore-io': pkg('io'),
-      'duoscore-embed': pkg('embed'),
+      '@duoscore/core': pkg('core'),
+      '@duoscore/render': pkg('render'),
+      '@duoscore/player': pkg('player'),
+      '@duoscore/editor': pkg('editor'),
+      '@duoscore/io': pkg('io'),
+      '@duoscore/embed': pkg('embed'),
     },
   },
   test: {

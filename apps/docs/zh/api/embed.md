@@ -1,9 +1,9 @@
-# duoscore-embed
+# @duoscore/embed
 
 零构建集成包：`<duoscore-editor>` Web Component 与压缩后的 IIFE 单文件 `dist/duoscore.min.js`（内含 core、render、player、editor）。加载脚本即自动注册自定义元素；同时转发主题与 i18n 工具。
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
 
 <duoscore-editor view="jianpu" lang="auto" theme="auto" readonly="false" src="/scores/demo.json"></duoscore-editor>
 ```
@@ -108,7 +108,7 @@ duoscore-editor {
 ## 构建产物
 
 - `dist/duoscore.min.js`：IIFE、压缩、ES2020、全局 `DuoScore`，加载即注册元素；`unpkg` / `jsdelivr` 字段指向它。
-- `dist/index.js` / `.cjs` / `.d.ts`：npm ESM/CJS 入口，`duoscore-*` 依赖保持外部引用。
+- `dist/index.js` / `.cjs` / `.d.ts`：npm ESM/CJS 入口，`@duoscore/*` 依赖保持外部引用。
 - gzip 体积目标 < 150KB。
 
 ## iframe 嵌入

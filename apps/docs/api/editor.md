@@ -1,9 +1,9 @@
-# duoscore-editor
+# @duoscore/editor
 
-Framework-agnostic interactive editor with toolbar, keyboard/pointer input, selection loop, i18n catalogues and theme handling. It imports `duoscore-core`, `duoscore-render` and `duoscore-player`, and injects only scoped `.ds-*` CSS.
+Framework-agnostic interactive editor with toolbar, keyboard/pointer input, selection loop, i18n catalogues and theme handling. It imports `@duoscore/core`, `@duoscore/render` and `@duoscore/player`, and injects only scoped `.ds-*` CSS.
 
 ```ts
-import { createEditor, DuoScoreEditor } from 'duoscore-editor';
+import { createEditor, DuoScoreEditor } from '@duoscore/editor';
 ```
 
 ## Creating an editor
@@ -156,7 +156,7 @@ The lyric input mirrors the active note's lyric. Typing executes coalesced `Upda
 
 ## Localization helpers
 
-Also exported from `duoscore-editor`:
+Also exported from `@duoscore/editor`:
 
 ```ts
 import {
@@ -169,7 +169,7 @@ import {
   LANG_STORAGE_KEY,
   BUILTIN_MESSAGES,
   SUPPORTED_LANGUAGES,
-} from 'duoscore-editor';
+} from '@duoscore/editor';
 ```
 
 See [i18n & Themes](../guide/i18n-theme).
@@ -185,7 +185,7 @@ import {
   applyThemeToElement,
   watchSystemTheme,
   THEME_STORAGE_KEY,
-} from 'duoscore-editor';
+} from '@duoscore/editor';
 ```
 
 `EDITOR_CSS` is the full scoped stylesheet string if you need to inject it yourself (for example in a non-standard shadow setup).

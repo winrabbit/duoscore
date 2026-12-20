@@ -1,9 +1,9 @@
-# duoscore-embed
+# @duoscore/embed
 
 The zero-build integration package: a `<duoscore-editor>` Web Component plus a minified IIFE bundle (`dist/duoscore.min.js`) that bundles core, render, player and editor. Loading the script registers the custom element automatically. Theme and i18n helpers are re-exported for convenience.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/duoscore-embed@latest/dist/duoscore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
 
 <duoscore-editor view="jianpu" lang="auto" theme="auto" readonly="false" src="/scores/demo.json"></duoscore-editor>
 ```
@@ -124,8 +124,8 @@ The fetched JSON is validated with `scoreFromJSON`; invalid data fires `loaderro
 
 ## Bundle
 
-- `dist/duoscore.min.js` — IIFE, minified, browser target ES2020, global `DuoScore`, auto-defines `duoscore-editor`.
-- `dist/index.js` / `dist/index.cjs` / `dist/index.d.ts` — npm ESM/CJS entry that keeps `duoscore-*` dependencies external.
+- `dist/duoscore.min.js` — IIFE, minified, browser target ES2020, global `DuoScore`, auto-defines `@duoscore/editor`.
+- `dist/index.js` / `dist/index.cjs` / `dist/index.d.ts` — npm ESM/CJS entry that keeps `@duoscore/*` dependencies external.
 - Served from npm via jsDelivr/unpkg (`unpkg` and `jsdelivr` fields point at `dist/duoscore.min.js`).
 
 ## iframe embedding

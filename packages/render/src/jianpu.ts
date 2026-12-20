@@ -9,7 +9,7 @@ import {
   type Measure,
   type MeasureNote,
   type Score,
-} from 'duoscore-core';
+} from '@duoscore/core';
 import type { NoteBox, RenderLayout, RenderOptions, RenderedScore } from './types';
 import {
   DEFAULT_PADDING,

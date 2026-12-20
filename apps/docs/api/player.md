@@ -1,9 +1,9 @@
-# duoscore-player
+# @duoscore/player
 
 AudioContext-driven scheduler for playback, loop regions, playback rate and injectable instruments. Framework-free and testable with an injected audio context and source.
 
 ```ts
-import { ScorePlayer, WebAudioSynth, createAudioContext } from 'duoscore-player';
+import { ScorePlayer, WebAudioSynth, createAudioContext } from '@duoscore/player';
 ```
 
 ## `ScorePlayer`
@@ -129,7 +129,7 @@ import {
   normalizeLoopRange,
   noteIndexAtTimelineBeat,
   beatOfTimelineNote,
-} from 'duoscore-player';
+} from '@duoscore/player';
 
 const timeline = buildTimeline(score);
 // timeline: { notes, events, totalBeats, tempo }

@@ -1,4 +1,4 @@
-import type { Selection, ViewMode } from 'duoscore-core';
+import type { Selection, ViewMode } from '@duoscore/core';
 
 export interface RenderOptions {
   view?: ViewMode;

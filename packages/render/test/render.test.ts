@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDemoScore, createEmptyScore, createNote, createRest } from 'duoscore-core';
+import { createDemoScore, createEmptyScore, createNote, createRest } from '@duoscore/core';
 import { layoutJianpu, render, renderStaff, renderWithLayout } from '../src';
 
 describe('jianpu rendering', () => {

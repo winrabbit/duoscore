@@ -1,17 +1,17 @@
 # React 集成
 
-可使用官方 `duoscore-react` 绑定，或在 `useEffect` 中直接挂载 `duoscore-editor`。
+可使用官方 `@duoscore/react` 绑定，或在 `useEffect` 中直接挂载 `@duoscore/editor`。
 
-## 方案一：`duoscore-react`（推荐）
+## 方案一：`@duoscore/react`（推荐）
 
 ```bash
-pnpm add duoscore-react duoscore-core duoscore-editor react react-dom
+pnpm add @duoscore/react @duoscore/core @duoscore/editor react react-dom
 ```
 
 ```tsx
 import { useRef } from 'react';
-import { DuoScore, type DuoScoreHandle } from 'duoscore-react';
-import { createDemoScore } from 'duoscore-core';
+import { DuoScore, type DuoScoreHandle } from '@duoscore/react';
+import { createDemoScore } from '@duoscore/core';
 
 export function ScorePanel() {
   const editorRef = useRef<DuoScoreHandle>(null);
@@ -58,7 +58,7 @@ export function ScorePanel() {
 
 ```tsx
 import { useEffect, useRef } from 'react';
-import { createEditor } from 'duoscore-editor';
+import { createEditor } from '@duoscore/editor';
 
 export function Score({ score }: { score: unknown }) {
   const host = useRef<HTMLDivElement>(null);

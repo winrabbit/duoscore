@@ -26,7 +26,7 @@ DuoScore 内置英语与简体中文，默认**英语**，并根据浏览器语�
 ### 翻译函数
 
 ```ts
-import { createTranslator, resolveLanguage } from 'duoscore-editor';
+import { createTranslator, resolveLanguage } from '@duoscore/editor';
 
 const translator = createTranslator(resolveLanguage('auto'));
 translator.t('toolbar.play'); // "Play" 或 "播放"
@@ -94,7 +94,7 @@ my-widget {
 | `--duoscore-focus`                                                                                        | 键盘焦点环               |
 | `--duoscore-shadow`                                                                                       | 阴影                     |
 
-`duoscore-render` 导出 `LIGHT_TOKENS`、`DARK_TOKENS`、`DUOSCORE_THEME_CSS`（供在 `<html>` 上设置 `data-duoscore-theme` 的宿主页面使用）与 `themeFallbackCss()`（编辑器内部回退层）。落地页与本文档站使用同一套 token。
+`@duoscore/render` 导出 `LIGHT_TOKENS`、`DARK_TOKENS`、`DUOSCORE_THEME_CSS`（供在 `<html>` 上设置 `data-duoscore-theme` 的宿主页面使用）与 `themeFallbackCss()`（编辑器内部回退层）。落地页与本文档站使用同一套 token。
 
 ## SSR 与导出
 

@@ -6,15 +6,15 @@ import {
   getDemoScore,
   scoreFromJSON,
   type Score,
-} from 'duoscore-core';
+} from '@duoscore/core';
 import {
   createEditor,
   type DuoScoreEditor,
   type KnownLanguage,
   type ResolvedTheme,
   type Translator,
-} from 'duoscore-editor';
-import { exportJSON, exportMIDI, exportMusicXML, exportPDF } from 'duoscore-io';
+} from '@duoscore/editor';
+import { exportJSON, exportMIDI, exportMusicXML, exportPDF } from '@duoscore/io';
 
 const DEMO_STORAGE_KEY = 'duoscore.landing.demo.v1';
 const DEMO_SONG_STORAGE_KEY = 'duoscore.landing.demo.song';

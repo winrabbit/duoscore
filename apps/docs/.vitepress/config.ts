@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const fromDocs = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 const GITHUB_URL = 'https://github.com/duoscore/duoscore';
-const NPM_URL = 'https://www.npmjs.com/package/duoscore-editor';
+const NPM_URL = 'https://www.npmjs.com/package/@duoscore/editor';
 const LANDING_URL = process.env.VITE_LANDING_URL || '/';
 
 const enSidebar = [
@@ -19,12 +19,12 @@ const enSidebar = [
   {
     text: 'API Reference',
     items: [
-      { text: 'duoscore-core', link: '/api/core' },
-      { text: 'duoscore-render', link: '/api/render' },
-      { text: 'duoscore-player', link: '/api/player' },
-      { text: 'duoscore-editor', link: '/api/editor' },
-      { text: 'duoscore-io', link: '/api/io' },
-      { text: 'duoscore-embed', link: '/api/embed' },
+      { text: '@duoscore/core', link: '/api/core' },
+      { text: '@duoscore/render', link: '/api/render' },
+      { text: '@duoscore/player', link: '/api/player' },
+      { text: '@duoscore/editor', link: '/api/editor' },
+      { text: '@duoscore/io', link: '/api/io' },
+      { text: '@duoscore/embed', link: '/api/embed' },
     ],
   },
   {
@@ -56,12 +56,12 @@ const zhSidebar = [
   {
     text: 'API 参考',
     items: [
-      { text: 'duoscore-core', link: '/zh/api/core' },
-      { text: 'duoscore-render', link: '/zh/api/render' },
-      { text: 'duoscore-player', link: '/zh/api/player' },
-      { text: 'duoscore-editor', link: '/zh/api/editor' },
-      { text: 'duoscore-io', link: '/zh/api/io' },
-      { text: 'duoscore-embed', link: '/zh/api/embed' },
+      { text: '@duoscore/core', link: '/zh/api/core' },
+      { text: '@duoscore/render', link: '/zh/api/render' },
+      { text: '@duoscore/player', link: '/zh/api/player' },
+      { text: '@duoscore/editor', link: '/zh/api/editor' },
+      { text: '@duoscore/io', link: '/zh/api/io' },
+      { text: '@duoscore/embed', link: '/zh/api/embed' },
     ],
   },
   {
@@ -170,11 +170,11 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: {
-        'duoscore-core': fromDocs('../../../packages/core/src/index.ts'),
-        'duoscore-render': fromDocs('../../../packages/render/src/index.ts'),
-        'duoscore-player': fromDocs('../../../packages/player/src/index.ts'),
-        'duoscore-editor': fromDocs('../../../packages/editor/src/index.ts'),
-        'duoscore-io': fromDocs('../../../packages/io/src/index.ts'),
+        '@duoscore/core': fromDocs('../../../packages/core/src/index.ts'),
+        '@duoscore/render': fromDocs('../../../packages/render/src/index.ts'),
+        '@duoscore/player': fromDocs('../../../packages/player/src/index.ts'),
+        '@duoscore/editor': fromDocs('../../../packages/editor/src/index.ts'),
+        '@duoscore/io': fromDocs('../../../packages/io/src/index.ts'),
       },
     },
   },

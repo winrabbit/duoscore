@@ -10,7 +10,7 @@ export {
   setStoredLanguage,
   getStoredTheme,
   setStoredTheme,
-} from 'duoscore-editor';
+} from '@duoscore/editor';
 export type {
   EditorConfig,
   EditorEvents,
@@ -18,9 +18,9 @@ export type {
   ResolvedTheme,
   ScoreExportFormat,
   ThemeSetting,
-} from 'duoscore-editor';
-export { render, renderScore } from 'duoscore-render';
-export type { Score, Note, Track, ViewMode, Selection, LoopRange } from 'duoscore-core';
+} from '@duoscore/editor';
+export { render, renderScore } from '@duoscore/render';
+export type { Score, Note, Track, ViewMode, Selection, LoopRange } from '@duoscore/core';
 
 import { defineDuoscoreElement } from './element';
 

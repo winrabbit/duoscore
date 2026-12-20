@@ -26,7 +26,7 @@ Clicking the 简谱 / 五线谱 (Jianpu / Staff) switch in the toolbar writes `d
 ### Translators
 
 ```ts
-import { createTranslator, resolveLanguage } from 'duoscore-editor';
+import { createTranslator, resolveLanguage } from '@duoscore/editor';
 
 const translator = createTranslator(resolveLanguage('auto'));
 translator.t('toolbar.play'); // "Play" or "播放"
@@ -96,7 +96,7 @@ Because custom properties inherit through Shadow DOM, brand overrides work even 
 | `--duoscore-focus`                                                                                        | Keyboard focus rings                           |
 | `--duoscore-shadow`                                                                                       | Elevation shadows                              |
 
-The tokens are exported from `duoscore-render` as `LIGHT_TOKENS`, `DARK_TOKENS`, `DUOSCORE_THEME_CSS` (for host pages that set `data-duoscore-theme` on `<html>`) and `themeFallbackCss()` (the internal fallback layer used by the editor). The landing page and this documentation site both consume the same tokens.
+The tokens are exported from `@duoscore/render` as `LIGHT_TOKENS`, `DARK_TOKENS`, `DUOSCORE_THEME_CSS` (for host pages that set `data-duoscore-theme` on `<html>`) and `themeFallbackCss()` (the internal fallback layer used by the editor). The landing page and this documentation site both consume the same tokens.
 
 ## SSR & export
 
