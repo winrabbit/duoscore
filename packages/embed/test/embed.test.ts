@@ -73,6 +73,9 @@ describe('<duoscore-editor>', () => {
     expect(typeof el.setExternalPlayhead).toBe('function');
     expect(typeof el.attachAudioElement).toBe('function');
     expect(typeof el.setFollowPlayback).toBe('function');
+    expect(typeof el.setImportEnabled).toBe('function');
+    expect(typeof el.setExportEnabled).toBe('function');
+    expect(typeof el.importFile).toBe('function');
   });
 
   it('supports watermark attributes and API toggle', () => {
@@ -100,6 +103,22 @@ describe('<duoscore-editor>', () => {
     expect(disabledAttr.shadowRoot?.querySelector('.ds-watermark')).toBeNull();
     disabledAttr.setWatermarkEnabled(true);
     expect(disabledAttr.shadowRoot?.querySelector('.ds-watermark')).toBeTruthy();
+  });
+
+  it('honors import-enabled and export-enabled attributes', () => {
+    const el = makeElement({ 'import-enabled': 'false', 'export-enabled': 'false' });
+    expect(el.shadowRoot?.querySelector('[data-action="import"]')).toBeNull();
+    expect(el.shadowRoot?.querySelector('[data-action="export"]')).toBeNull();
+    expect(el.isImportEnabled()).toBe(false);
+    expect(el.isExportEnabled()).toBe(false);
+    el.setImportEnabled(true);
+    el.setExportEnabled(true);
+    expect(el.shadowRoot?.querySelector('[data-action="import"]')).toBeTruthy();
+    expect(el.shadowRoot?.querySelector('[data-action="export"]')).toBeTruthy();
+    el.setAttribute('export-enabled', 'true');
+    expect(el.shadowRoot?.querySelector('[data-action="export"]')).toBeTruthy();
+    el.setAttribute('export-enabled', 'false');
+    expect(el.shadowRoot?.querySelector('[data-action="export"]')).toBeNull();
   });
 
   it('reflects attributes including readonly and theme', () => {

@@ -21,6 +21,8 @@ const editor = createEditor({
   rate: 1, // playback rate
   autofocus: false, // focus the score surface on mount
   followPlayback: true, // auto-scroll the score to keep the active/playing note visible
+  importEnabled: true, // show the Import button and allow importFile()
+  exportEnabled: true, // show the Export menu and allow browser downloads
   watermark: { text: 'Internal Draft', enabled: true }, // optional; string, object, or null/false
   // watermark: 'Internal Draft', // shorthand string form
   // watermark: { text: 'Internal Draft', enabled: false, opacity: 0.12, fontSize: 32, angle: -28 },
@@ -66,6 +68,9 @@ const editor = createEditor({
 | `focusScore()`                                      | Move keyboard focus to the score surface                                                                                   |
 | `getPlayer()`                                       | Underlying `ScorePlayer` (advanced use)                                                                                    |
 | `setFollowPlayback(enabled)` / `isFollowPlayback()` | Enable/disable auto-scrolling to the active/playing note (default `true`)                                                  |
+| `importFile(file)`                                  | Import a local `.json` / `.musicxml` / `.xml` / `.mid` / `.midi` file; returns `Promise<boolean>`                          |
+| `setImportEnabled(enabled)` / `isImportEnabled()`   | Show/hide the Import button and enable/disable `importFile()` (default `true`)                                             |
+| `setExportEnabled(enabled)` / `isExportEnabled()`   | Show/hide the Export menu and enable/disable browser download methods (default `true`)                                     |
 | `scrollToNote(noteIndex, behavior?)`                | Scroll a note into view (`'smooth'` default or `'auto'`)                                                                   |
 | `setExternalPlayhead(state, options?)`              | Drive highlight/scroll from an external source: `{ beat }`, `{ seconds }`, `{ noteIndex }`, `{ playing: false }` or `null` |
 | `attachAudioElement(media, options?)`               | Bind an `<audio>` / `<video>` element; auto-highlight and scroll from `currentTime`; returns cleanup                       |
@@ -169,7 +174,7 @@ Handled when focus is inside the editor (score surface):
 | `Backspace`                                    | Delete selection, else delete the note before the cursor                                                                                      |
 | `Delete`                                       | Delete selection, else delete the note at the cursor                                                                                          |
 | `T`                                            | Toggle tie on the active note                                                                                                                 |
-| `G`                                            | Toggle a grace note (倚音 / 和弦音记号) on the active note; newly added notes default to scale degree `1` in the current key                  |
+| `G`                                            | Toggle a grace note (倚音 / 和弦音记号) on the active note; newly added notes use the currently selected grace degree (default `1`)           |
 | `L`                                            | Focus the lyric input; `Enter` commits and moves to the next note, `Escape` returns to the score                                              |
 | `Space`                                        | Play / pause                                                                                                                                  |
 | `Escape`                                       | Clear selection                                                                                                                               |
@@ -187,7 +192,7 @@ Keyboard editing shortcuts are disabled in `readonly` mode; transport shortcuts,
 - **Copy / Paste** — toolbar buttons or `Ctrl/Cmd+C` / `Ctrl/Cmd+V` copy all selected notes (or the active note) with lyrics/ties/durations and insert them at the cursor; `Delete`/`Backspace` removes the selection as one undo step. `getSelectedIndices()` returns the flat list of selected note indices.
 - **Double-click a note** — select its whole measure for looping.
 - **Click empty score space** — clear the selection.
-- **Toolbar** — the first row contains **Title** and **Author** inputs for `score.title` and `score.composer`; edits update the score header live, are coalesced for undo, and are trimmed on blur (hidden in `readonly` mode). Below them: play/pause, stop, loop, speed (`0.5×`–`2×`), key (`1=C` …), meter, tempo, next-note duration, dot, rest, tie, grace note (倚音 / 和弦音记号), undo/redo, copy/paste/delete, transpose ±1 semitone, lyric input, view switch, theme toggle (in `auto` mode), language toggle (in `auto` mode). The **Grace / 倚音** button and `G` shortcut add or remove a grace note on the active pitched note (default degree `1`); state is undoable and reflects in jianpu/staff views and all exports.
+- **Toolbar** — the first row contains **Title** and **Author** inputs for `score.title` and `score.composer`; edits update the score header live, are coalesced for undo, and are trimmed on blur (hidden in `readonly` mode). Below them: play/pause, stop, loop, speed (`0.5×`–`2×`), key (`1=C` …), meter, tempo, next-note duration, dot, rest, tie, grace note (倚音 / 和弦音记号) + degree selector (`None` / `1`–`7`), undo/redo, copy/paste/delete, transpose ±1 semitone, lyric input, import (JSON/MusicXML/MIDI), view switch, theme toggle (in `auto` mode), language toggle (in `auto` mode). The **Grace / 倚音** button and `G` shortcut toggle/remove a grace note using the selected degree; choosing `2`, `3`, `4`… replaces the active note's grace pitch. State is undoable and reflects in jianpu/staff views and all exports. `importEnabled: false` hides the Import button and makes `importFile()` return `false`; `exportEnabled: false` hides the Export menu and disables browser download methods (raw serialization helpers remain callable for host code). Both can be toggled at runtime with `setImportEnabled()` / `setExportEnabled()`.
 
 ### Lyric editing
 

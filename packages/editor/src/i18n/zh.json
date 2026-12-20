@@ -13,8 +13,12 @@
   "toolbar.dot": "附点",
   "toolbar.tie": "连音线",
   "toolbar.grace": "倚音",
-  "toolbar.graceHint": "添加倚音（和弦音记号，默认 1）",
+  "toolbar.graceHint": "按当前所选音级添加倚音（和弦音记号）",
   "toolbar.graceRemoveHint": "移除倚音（和弦音记号）",
+  "toolbar.graceDegree": "倚音音级",
+  "toolbar.graceNone": "无",
+  "toolbar.import": "导入",
+  "toolbar.importHint": "导入乐谱文件（JSON、MusicXML、MIDI）",
   "toolbar.undo": "撤销",
   "toolbar.redo": "重做",
   "toolbar.delete": "删除",
@@ -67,5 +71,7 @@
   "switch.toDark": "切换到深色主题",
   "switch.toLight": "切换到浅色主题",
   "switch.language": "切换语言",
-  "error.invalidScore": "乐谱数据无效"
+  "error.invalidScore": "乐谱数据无效",
+  "import.success": "已导入 {title}",
+  "import.error": "导入失败：{message}"
 }

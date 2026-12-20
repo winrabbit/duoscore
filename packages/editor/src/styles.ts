@@ -356,6 +356,24 @@ ${themeFallbackCss('.ds-root')}
   white-space: nowrap;
 }
 
+.ds-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ds-grace-degree {
+  min-width: 52px;
+}
+
 @media (max-width: 560px) {
   .ds-toolbar {
     padding: 8px;

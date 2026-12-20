@@ -114,6 +114,88 @@ describe('DuoScoreEditor', () => {
     }
   });
 
+  it('lets the grace note degree be chosen from the toolbar select', () => {
+    const container = makeContainer();
+    const editor = create(container, {
+      score: createEmptyScore({
+        key: 7,
+        timeSignature: [2, 4],
+        tracks: [{ name: 'M', notes: [createNote(64, 1), createNote(62, 1)] }],
+      }),
+      view: 'jianpu',
+      lang: 'en',
+    });
+    const { root, scoreEl } = mount(editor);
+    const select = root.querySelector('[data-action="grace-degree"]') as HTMLSelectElement;
+    expect(select).toBeTruthy();
+    expect(select.disabled).toBe(true);
+
+    clickNote(scoreEl, 0);
+    expect(select.disabled).toBe(false);
+    expect(select.value).toBe('0');
+
+    select.value = '2';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getScore().tracks[0].notes[0].grace).toEqual({ pitch: 69 });
+    expect(scoreEl.querySelector('.ds-grace-digit')?.textContent).toBe('2');
+
+    select.value = '4';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getScore().tracks[0].notes[0].grace).toEqual({ pitch: 72 });
+    expect(scoreEl.querySelector('.ds-grace-digit')?.textContent).toBe('4');
+
+    select.value = '0';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getScore().tracks[0].notes[0].grace).toBeUndefined();
+
+    // G adds the last selected degree and toggles it off again.
+    press(scoreEl, 'g');
+    expect(editor.getScore().tracks[0].notes[0].grace).toEqual({ pitch: 72 });
+    press(scoreEl, 'g');
+    expect(editor.getScore().tracks[0].notes[0].grace).toBeUndefined();
+  });
+
+  it('imports score files and allows import/export to be toggled through the API', async () => {
+    const container = makeContainer();
+    const editor = create(container, { score: createEmptyScore(), lang: 'en' });
+    const { root } = mount(editor);
+    expect(editor.isImportEnabled()).toBe(true);
+    expect(editor.isExportEnabled()).toBe(true);
+    expect(root.querySelector('[data-action="import"]')).toBeTruthy();
+    expect(root.querySelector('[data-action="export"]')).toBeTruthy();
+
+    const jsonScore = createEmptyScore({
+      title: 'Imported JSON',
+      tracks: [{ name: 'M', notes: [createNote(64, 1)] }],
+    });
+    const jsonFile = new File([JSON.stringify(jsonScore)], 'score.json', { type: 'application/json' });
+    await expect(editor.importFile(jsonFile)).resolves.toBe(true);
+    expect(editor.getScore().title).toBe('Imported JSON');
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(64);
+
+    const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Melody</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><type>quarter</type></note></measure></part></score-partwise>`;
+    const xmlFile = new File([xml], 'score.musicxml', { type: 'application/xml' });
+    await expect(editor.importFile(xmlFile)).resolves.toBe(true);
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(64);
+
+    const badFile = new File(['{bad'], 'bad.json', { type: 'application/json' });
+    await expect(editor.importFile(badFile)).resolves.toBe(false);
+    expect(root.querySelector('[data-role="hints-meta"]')?.textContent).toContain('Import failed');
+
+    editor.setImportEnabled(false);
+    expect(editor.isImportEnabled()).toBe(false);
+    expect(root.querySelector('[data-action="import"]')).toBeNull();
+    await expect(editor.importFile(jsonFile)).resolves.toBe(false);
+    editor.setImportEnabled(true);
+    expect(root.querySelector('[data-action="import"]')).toBeTruthy();
+
+    editor.setExportEnabled(false);
+    expect(editor.isExportEnabled()).toBe(false);
+    expect(root.querySelector('[data-action="export"]')).toBeNull();
+    editor.setExportEnabled(true);
+    expect(root.querySelector('[data-action="export"]')).toBeTruthy();
+  });
+
   it('adds and removes grace notes with the toolbar button and G shortcut', () => {
     const container = makeContainer();
     const editor = create(container, {

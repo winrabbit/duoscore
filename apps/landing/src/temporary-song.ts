@@ -66,7 +66,7 @@ const systemB: DemoNoteInput[] = [
 export function createTempSongScore(): Score {
   return buildDemoScore(7, [...systemA, ...systemB, ...systemA, ...systemB], {
     title: '弥渡山歌',
-    composer: '笛小笛制',
+    composer: 'PHONK',
     tempo: 76,
     timeSignature: [2, 4],
   });

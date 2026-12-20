@@ -17,6 +17,8 @@ const editor = createEditor({
   rate: 1, // 播放速度
   autofocus: false, // 挂载后聚焦谱面
   followPlayback: true, // 播放时自动滚动，保持当前/正在播放音符可见
+  importEnabled: true, // 显示导入按钮并允许 importFile()
+  exportEnabled: true, // 显示导出菜单并允许浏览器下载
   watermark: { text: '内部草稿', enabled: true }, // 可选：字符串、配置对象或 null/false
   // watermark: '内部草稿', // 字符串简写
   // watermark: { text: '内部草稿', enabled: false, opacity: 0.12, fontSize: 32, angle: -28 },
@@ -60,6 +62,9 @@ const editor = createEditor({
 | `focusScore()`                                      | 让谱面获得键盘焦点                                                                                |
 | `getPlayer()`                                       | 获取底层 `ScorePlayer`                                                                            |
 | `setFollowPlayback(enabled)` / `isFollowPlayback()` | 开启/关闭自动滚动跟随当前播放音符（默认 `true`）                                                  |
+| `importFile(file)`                                  | 导入本地 `.json` / `.musicxml` / `.xml` / `.mid` / `.midi` 文件并加载，返回 `Promise<boolean>`    |
+| `setImportEnabled(enabled)` / `isImportEnabled()`   | 显示/隐藏导入按钮并启用/禁用 `importFile()`（默认 `true`）                                        |
+| `setExportEnabled(enabled)` / `isExportEnabled()`   | 显示/隐藏导出菜单并启用/禁用浏览器下载方法（默认 `true`）                                         |
 | `scrollToNote(noteIndex, behavior?)`                | 将指定音符滚动到可视区域（默认 `'smooth'`，可选 `'auto'`）                                        |
 | `setExternalPlayhead(state, options?)`              | 外部音源驱动高亮/滚动：`{ beat }`、`{ seconds }`、`{ noteIndex }`、`{ playing: false }` 或 `null` |
 | `attachAudioElement(media, options?)`               | 绑定 `<audio>` / `<video>`，按 `currentTime` 自动高亮并滚动；返回解绑函数                         |
@@ -149,7 +154,7 @@ editor.scrollToNote(4, 'smooth'); // 手动滚动到指定音符
 | `Backspace`                                    | 删除选区，否则删除光标前音符                                                                |
 | `Delete`                                       | 删除选区，否则删除光标处音符                                                                |
 | `T`                                            | 切换当前音符连音线                                                                          |
-| `G`                                            | 为当前音符添加/移除倚音（和弦音记号）；新建倚音默认使用当前调的音级 `1`                     |
+| `G`                                            | 为当前音符添加/移除倚音（和弦音记号）；新建倚音使用当前所选的倚音音级（默认 `1`）           |
 | `L`                                            | 聚焦歌词输入；`Enter` 提交并移至下一音符，`Escape` 返回谱面                                 |
 | `空格`                                         | 播放 / 暂停                                                                                 |
 | `Escape`                                       | 清除选区                                                                                    |
@@ -166,7 +171,7 @@ editor.scrollToNote(4, 'smooth'); // 手动滚动到指定音符
 - **复制 / 粘贴**：工具栏按钮或 `Ctrl/Cmd+C`、`Ctrl/Cmd+V` 复制选区或当前音符（含歌词、连音线与时值）并在光标处插入；`Delete`/`Backspace` 删除整个选区且可一步撤销；`getSelectedIndices()` 返回选中音符下标列表。
 - **双击音符**：选中所在整小节用于循环。
 - **点击谱面空白**：清除选区。
-- **工具栏**：第一行是**歌曲名称**与**作者**输入框，对应 `score.title` / `score.composer`，输入实时更新谱面标题与署名，连续输入合并为一步撤销，失焦时自动去首尾空格，只读模式下隐藏。下方依次为播放/暂停、停止、循环、速度（0.5×–2×）、调号（`1=C` 起）、拍号、速度 BPM、下一个音符时值、附点、休止、连音线、倚音（和弦音记号）、撤销/重做、复制/粘贴/删除、升降半音、歌词输入、视图切换、主题切换（auto 时）、语言切换（auto 时）。**倚音**按钮与 `G` 快捷键可为当前音符添加/移除倚音（默认音级 `1`），可撤销重做，并实时反映到简谱/五线谱与所有导出格式。
+- **工具栏**：第一行是**歌曲名称**与**作者**输入框，对应 `score.title` / `score.composer`，输入实时更新谱面标题与署名，连续输入合并为一步撤销，失焦时自动去首尾空格，只读模式下隐藏。下方依次为播放/暂停、停止、循环、速度（0.5×–2×）、调号（`1=C` 起）、拍号、速度 BPM、下一个音符时值、附点、休止、连音线、倚音（和弦音记号）及音级下拉（`无` / `1`–`7`）、撤销/重做、复制/粘贴/删除、升降半音、歌词输入、导入（JSON/MusicXML/MIDI）、视图切换、主题切换（auto 时）、语言切换（auto 时）。**倚音**按钮与 `G` 快捷键使用所选音级添加/移除当前音符的倚音；在音级下拉中选择 `2`、`3`、`4` 等可直接替换倚音音高，可撤销重做，并实时反映到简谱/五线谱与所有导出格式。`importEnabled: false` 隐藏导入按钮且 `importFile()` 返回 `false`；`exportEnabled: false` 隐藏导出菜单并禁用浏览器下载方法（原始序列化 API 仍可供宿主代码调用）；两者均可在运行时通过 `setImportEnabled()` / `setExportEnabled()` 切换。
 
 ### 歌词编辑
 

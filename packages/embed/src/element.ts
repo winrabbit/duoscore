@@ -31,7 +31,9 @@ export type DuoScoreElementAttribute =
   | 'width'
   | 'autofocus'
   | 'watermark'
-  | 'watermark-enabled';
+  | 'watermark-enabled'
+  | 'import-enabled'
+  | 'export-enabled';
 
 const ELEMENT_EVENTS = [
   'change',
@@ -56,7 +58,7 @@ type ElementEvent = (typeof ELEMENT_EVENTS)[number];
 /**
  * <duoscore-editor> Web Component.
  *
- * Attributes: view, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled.
+ * Attributes: view, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled, import-enabled, export-enabled.
  * Events (bubbling CustomEvent): change, selectionChange, play, pause, stop, end,
  * loop, playStateChange, loopChange, viewChange, themeChange, languageChange,
  * cursorChange, playhead, rateChange.
@@ -75,6 +77,8 @@ export class DuoScoreElement extends HTMLElement {
       'autofocus',
       'watermark',
       'watermark-enabled',
+      'import-enabled',
+      'export-enabled',
     ];
   }
 
@@ -129,6 +133,12 @@ export class DuoScoreElement extends HTMLElement {
       case 'watermark-enabled':
         this.editor.setWatermarkEnabled(newValue !== 'false');
         break;
+      case 'import-enabled':
+        this.editor.setImportEnabled(newValue !== 'false');
+        break;
+      case 'export-enabled':
+        this.editor.setExportEnabled(newValue !== 'false');
+        break;
       default:
         break;
     }
@@ -173,6 +183,26 @@ export class DuoScoreElement extends HTMLElement {
 
   isWatermarkEnabled(): boolean {
     return this.editor?.isWatermarkEnabled() ?? false;
+  }
+
+  setImportEnabled(enabled: boolean): void {
+    this.editor?.setImportEnabled(enabled);
+  }
+
+  isImportEnabled(): boolean {
+    return this.editor?.isImportEnabled() ?? false;
+  }
+
+  setExportEnabled(enabled: boolean): void {
+    this.editor?.setExportEnabled(enabled);
+  }
+
+  isExportEnabled(): boolean {
+    return this.editor?.isExportEnabled() ?? false;
+  }
+
+  importFile(file: File): Promise<boolean> {
+    return this.editor?.importFile(file) ?? Promise.resolve(false);
   }
 
   exportScore(format?: 'json'): string | null;
@@ -376,6 +406,8 @@ export class DuoScoreElement extends HTMLElement {
       rate: Number.isFinite(rateAttr) && rateAttr > 0 ? rateAttr : undefined,
       width: Number.isFinite(widthAttr) && widthAttr > 0 ? widthAttr : undefined,
       autofocus: this.hasAttribute('autofocus'),
+      importEnabled: this.getAttribute('import-enabled') !== 'false',
+      exportEnabled: this.getAttribute('export-enabled') !== 'false',
       watermark: watermarkText
         ? { text: watermarkText, enabled: this.getAttribute('watermark-enabled') !== 'false' }
         : undefined,

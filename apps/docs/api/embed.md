@@ -25,8 +25,10 @@ When loaded as an ES module, the package also exports `DuoScoreElement`, `define
 | `autofocus`         | boolean attribute                    | off                                 | Focus the score surface on mount                                                              |
 | `watermark`         | text                                 | —                                   | Optional watermark text; omit to disable                                                      |
 | `watermark-enabled` | `true` \| `false`                    | `true`                              | Independently show/hide the configured watermark                                              |
+| `import-enabled`    | `true` \| `false`                    | `true`                              | Show/hide the Import button and allow `importFile()`                                          |
+| `export-enabled`    | `true` \| `false`                    | `true`                              | Show/hide the Export menu and allow browser downloads                                         |
 
-Changing `view`, `lang`, `theme`, `readonly`, `rate`, `src`, `watermark` or `watermark-enabled` after connection updates the live editor.
+Changing `view`, `lang`, `theme`, `readonly`, `rate`, `src`, `watermark`, `watermark-enabled`, `import-enabled` or `export-enabled` after connection updates the live editor.
 
 ## Methods
 
@@ -47,6 +49,9 @@ el.setExternalPlayhead({ noteIndex: 4 }); // custom external clock highlight
 el.setExternalPlayhead({ playing: false }); // clear external highlight
 el.setFollowPlayback(true);              // auto-scroll to the playing note
 el.scrollToNote(4);                      // manually scroll a note into view
+el.setImportEnabled(false);              // hide Import toolbar button; importFile returns false
+el.setExportEnabled(false);              // hide Export menu; download methods are disabled
+el.importFile(file);                     // import .json / .musicxml / .xml / .mid / .midi
 el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf' (png/pdf return a Promise)
 el.exportJSON();             // string
 el.exportMusicXML();         // string

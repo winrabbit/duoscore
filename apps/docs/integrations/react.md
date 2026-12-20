@@ -47,6 +47,9 @@ That is about 20 lines and covers mounting, persistence and imperative control. 
 | `width`                                   | `number`                                 | Fallback layout width                                                     |
 | `rate`                                    | `number`                                 | Playback rate                                                             |
 | `autofocus`                               | `boolean`                                | Focus on mount                                                            |
+| `followPlayback`                          | `boolean`                                | Auto-scroll to the playing note (default `true`)                          |
+| `importEnabled` / `exportEnabled`         | `boolean`                                | Show/enable import / export controls                                      |
+| `watermark` / `watermarkEnabled`          | `WatermarkSetting` / `boolean`           | Optional watermark and its visibility                                     |
 | `catalogs`                                | `TranslationCatalog`                     | Extra language catalogues                                                 |
 | `className` / `style`                     | wrapper div props                        | Layout styling                                                            |
 | `onChange`                                | `(score: Score) => void`                 | Score edits                                                               |
@@ -58,7 +61,7 @@ That is about 20 lines and covers mounting, persistence and imperative control. 
 
 ### Imperative handle (`DuoScoreHandle`)
 
-`editor`, `getScore()`, `loadScore()`, `play(fromNoteIndex?)`, `pause()`, `stop()`, `setLoopRange(start, end)`, `clearLoop()`, `getLoop()`, `getSelection()`, `setSelection(sel)`, `clearSelection()`, `setView()`, `setLanguage()`, `setTheme()`, `setReadonly()`, `undo()`, `redo()`, `getLanguage()`, `getTheme()`.
+`editor`, `getScore()`, `loadScore()`, `importFile()`, `play(fromNoteIndex?)`, `pause()`, `stop()`, `setLoopRange(start, end)`, `clearLoop()`, `getLoop()`, `getSelection()`, `setSelection(sel)`, `clearSelection()`, `setView()`, `setLanguage()`, `setTheme()`, `setReadonly()`, `undo()`, `redo()`, `getLanguage()`, `getTheme()`, `exportSVG()`, `exportPNG()`, `exportPDF()`, `downloadSVG()`, `downloadPNG()`, `downloadPDF()`, `setWatermark()`, `setWatermarkEnabled()`, `setImportEnabled()`, `setExportEnabled()`, `setFollowPlayback()`, `scrollToNote()`, `setExternalPlayhead()`, `attachAudioElement()`, `detachAudioElement()`.
 
 ## Option 2 — direct `createEditor` in `useEffect`
 

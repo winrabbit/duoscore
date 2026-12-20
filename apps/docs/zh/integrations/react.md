@@ -45,6 +45,8 @@ export function ScorePanel() {
 | `readonly`                                                                                                                                | `boolean`                          | 同步 `setReadonly`                                     |
 | `shadow`                                                                                                                                  | `boolean`                          | Shadow DOM 挂载                                        |
 | `width` / `rate` / `autofocus`                                                                                                            | 基础配置                           | —                                                      |
+| `followPlayback` / `importEnabled` / `exportEnabled`                                                                                      | `boolean`                          | 自动滚动、导入/导出开关                                |
+| `watermark` / `watermarkEnabled`                                                                                                          | `WatermarkSetting` / `boolean`     | 可选水印与显示开关                                     |
 | `catalogs`                                                                                                                                | `TranslationCatalog`               | 额外语言包                                             |
 | `className` / `style`                                                                                                                     | 外层 div 样式                      | —                                                      |
 | `onChange` / `onSelectionChange` / `onPlayStateChange` / `onPlay` / `onPause` / `onStop` / `onEnd` / `onThemeChange` / `onLanguageChange` | 回调                               | 对应编辑器事件                                         |
@@ -52,7 +54,7 @@ export function ScorePanel() {
 
 ### ref 句柄（`DuoScoreHandle`）
 
-`editor`、`getScore()`、`loadScore()`、`play(fromNoteIndex?)`、`pause()`、`stop()`、`setLoopRange(start, end)`、`clearLoop()`、`getLoop()`、`getSelection()`、`setSelection(sel)`、`clearSelection()`、`setView()`、`setLanguage()`、`setTheme()`、`setReadonly()`、`undo()`、`redo()`、`getLanguage()`、`getTheme()`。
+`editor`、`getScore()`、`loadScore()`、`importFile()`、`play(fromNoteIndex?)`、`pause()`、`stop()`、`setLoopRange(start, end)`、`clearLoop()`、`getLoop()`、`getSelection()`、`setSelection(sel)`、`clearSelection()`、`setView()`、`setLanguage()`、`setTheme()`、`setReadonly()`、`undo()`、`redo()`、`getLanguage()`、`getTheme()`、`exportSVG()`、`exportPNG()`、`exportPDF()`、`downloadSVG()`、`downloadPNG()`、`downloadPDF()`、`setWatermark()`、`setWatermarkEnabled()`、`setImportEnabled()`、`setExportEnabled()`、`setFollowPlayback()`、`scrollToNote()`、`setExternalPlayhead()`、`attachAudioElement()`、`detachAudioElement()`。
 
 ## 方案二：在 `useEffect` 中直接调用 `createEditor`
 

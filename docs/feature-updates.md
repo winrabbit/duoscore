@@ -182,3 +182,10 @@ editor.downloadPDF();
 - **外部音源 API**：`setExternalPlayhead({ beat | seconds | noteIndex | playing: false } | null, { offsetSeconds?, tempo? })` 可直接由外部时钟/乐器驱动高亮与滚动；`attachAudioElement(media, { offsetSeconds?, tempo? })` 绑定 `<audio>` / `<video>`，监听 `play` / `pause` / `ended` / `seeked` 并用 `requestAnimationFrame` 按 `currentTime` 同步，返回清理函数；`detachAudioElement()` 可手动解绑。
 - **标注与事件**：对应音符添加 `.is-playing` 高亮并派发 `playhead` 事件；外部播放会暂停内部 `ScorePlayer`，内部播放/暂停/停止会同步暂停已绑定的外部媒体。
 - **封装同步**：`<duoscore-editor>` 与 `@duoscore/react` 同步暴露上述方法与 `followPlayback` prop；中英文 API 文档与 AI Agent 指南已更新。
+
+## 16. 倚音音级编辑、外部乐谱导入与导入导出开关
+
+- **倚音音级选择**：工具栏「倚音」按钮旁新增音级下拉（`data-action="grace-degree"`，选项 `无 / 1–7`）；选中音符后可直接设置为 2、3、4 等音级，`G` 快捷键使用当前所选音级切换倚音；支持撤销重做及所有渲染/导出。
+- **外部乐谱导入**：工具栏新增「导入」按钮与隐藏文件选择框（`data-action="import-file"`），支持 `.json`、`.musicxml` / `.xml`、`.mid` / `.midi`，按扩展名/内容识别格式并调用 JSON / MusicXML / MIDI 解析器加载；失败时在状态区显示错误。新增 `importFile(file): Promise<boolean>` API（Editor / Web Component / React）。
+- **导入导出 API 开关**：`createEditor` 支持 `importEnabled` / `exportEnabled`（默认 `true`），新增 `setImportEnabled()` / `isImportEnabled()` / `setExportEnabled()` / `isExportEnabled()`；关闭导入时隐藏导入按钮且 `importFile` 返回 `false`，关闭导出时隐藏导出菜单并禁用浏览器下载方法；Web Component 增加 `import-enabled` / `export-enabled` 属性与对应方法，React 增加同名 props 与 ref 方法。
+- **临时曲谱**：弥渡山歌作者由「笛小笛制」改为 `PHONK`。

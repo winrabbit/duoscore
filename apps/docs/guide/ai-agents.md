@@ -116,7 +116,7 @@ el.addEventListener('change', (event) => {
 
 Attributes: `view`, `lang`, `theme`, `readonly`, `src`, `rate`, `shadow`, `width`, `autofocus`.
 
-Methods: `loadScore`, `getScore`, `setTitle`, `setComposer`, `setWatermark`, `setWatermarkEnabled`, `getWatermark`, `isWatermarkEnabled`, `setExternalPlayhead`, `attachAudioElement`, `detachAudioElement`, `setFollowPlayback`, `scrollToNote`, `exportScore`, `exportJSON`, `exportMusicXML`, `exportMIDI`, `exportSVG`, `exportPNG`, `exportPDF`, `downloadScore`, `downloadSVG`, `downloadPNG`, `downloadPDF`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `getView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getPlayer`, `getEditor`, `reload`.
+Methods: `loadScore`, `getScore`, `importFile`, `setTitle`, `setComposer`, `setWatermark`, `setWatermarkEnabled`, `getWatermark`, `isWatermarkEnabled`, `setImportEnabled`, `isImportEnabled`, `setExportEnabled`, `isExportEnabled`, `setExternalPlayhead`, `attachAudioElement`, `detachAudioElement`, `setFollowPlayback`, `scrollToNote`, `exportScore`, `exportJSON`, `exportMusicXML`, `exportMIDI`, `exportSVG`, `exportPNG`, `exportPDF`, `downloadScore`, `downloadSVG`, `downloadPNG`, `downloadPDF`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `getView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getPlayer`, `getEditor`, `reload`.
 
 Events (bubbling `CustomEvent`s): `change`, `selectionChange`, `loopChange`, `playStateChange`, `play`, `pause`, `stop`, `end`, `loop`, `playhead`, `cursorChange`, `viewChange`, `themeChange`, `languageChange`, `rateChange`.
 
@@ -150,7 +150,7 @@ editor.destroy();
 When a browser agent needs to operate the real UI:
 
 - **Selectors**: mount root `.ds-root`, toolbar `.ds-toolbar`, score surface `.ds-score`.
-- **Toolbar actions**: `[data-action="play"]`, `stop`, `loop`, `rate`, `key`, `time`, `tempo`, `duration`, `dot`, `rest`, `tie`, `octave-down`, `octave-up`, `undo`, `redo`, `copy`, `paste`, `delete`, `transpose-down`, `transpose-up`, `title`, `composer`, `lyric`, `export`, `view-jianpu`, `view-staff`, `theme`, `lang`, `grace` (toggle grace note on active note).
+- **Toolbar actions**: `[data-action="play"]`, `stop`, `loop`, `rate`, `key`, `time`, `tempo`, `duration`, `dot`, `rest`, `tie`, `octave-down`, `octave-up`, `undo`, `redo`, `copy`, `paste`, `delete`, `transpose-down`, `transpose-up`, `title`, `composer`, `lyric`, `export`, `import`, `import-file` (hidden file input), `grace` (toggle grace note), `grace-degree` (select `None` / `1`–`7`), `view-jianpu`, `view-staff`, `theme`, `lang`.
 - **Notes**: `[data-note-index="N"] .ds-note-hit` for clicking or dragging; active notes carry `.is-active`; the playing note carries `.is-playing`.
 - **Keyboard** (focus `.ds-score`): `1`–`7` insert degree, `0` rest, `.` dot, `←`/`→` cursor, `↑`/`↓` octave, `-`/`=` duration, `T` tie, `G` toggle grace note, `L` lyric input, `Space` play/pause, `Backspace`/`Delete` delete, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` redo, `Ctrl/Cmd+C`/`V` copy/paste, `Ctrl/Cmd+A` select all, `Escape` clear selection.
 - **Read-only** (`readonly` attribute or `readonly: true`) hides editing controls and ignores editing keys while keeping playback, click-to-seek and drag-to-loop selection.

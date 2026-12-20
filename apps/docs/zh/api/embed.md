@@ -25,6 +25,8 @@
 | `autofocus`         | 布尔属性                      | 关                             | 挂载后聚焦谱面                                                                      |
 | `watermark`         | 文本                          | —                              | 可选水印文字，省略即关闭                                                            |
 | `watermark-enabled` | `true` \| `false`             | `true`                         | 独立开启/关闭已配置的水印                                                           |
+| `import-enabled`    | `true` \| `false`             | `true`                         | 显示/隐藏导入按钮，并启用/禁用 `importFile()`                                       |
+| `export-enabled`    | `true` \| `false`             | `true`                         | 显示/隐藏导出菜单，并启用/禁用浏览器下载                                            |
 
 ## 方法
 
@@ -45,6 +47,9 @@ el.setExternalPlayhead({ noteIndex: 4 }); // 自定义外部时钟高亮
 el.setExternalPlayhead({ playing: false }); // 清除外部高亮
 el.setFollowPlayback(true);              // 自动滚动到当前播放音符
 el.scrollToNote(4);                      // 手动滚动到指定音符
+el.setImportEnabled(false);              // 隐藏导入按钮；importFile 返回 false
+el.setExportEnabled(false);              // 隐藏导出菜单并禁用下载方法
+el.importFile(file);                     // 导入 .json / .musicxml / .xml / .mid / .midi
 el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf'（png/pdf 返回 Promise）
 el.exportJSON();             // string
 el.exportMusicXML();         // string
@@ -75,7 +80,7 @@ el.getPlayer();         // ScorePlayer | null
 el.getEditor();         // DuoScoreEditor | null
 ```
 
-在元素连接前调用 `loadScore` 会暂存并在挂载时使用。
+在元素连接前调用 `loadScore` 会暂存并在挂载时使用。`import-enabled` / `export-enabled` 与 `watermark` 等属性在连接后修改也会实时更新工具栏。
 
 ## 事件
 

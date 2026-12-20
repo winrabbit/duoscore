@@ -13,8 +13,12 @@
   "toolbar.dot": "Dot",
   "toolbar.tie": "Tie",
   "toolbar.grace": "Grace",
-  "toolbar.graceHint": "Add grace note (倚音 / 和弦音记号) — default 1",
+  "toolbar.graceHint": "Add grace note (倚音 / 和弦音记号) using the selected degree",
   "toolbar.graceRemoveHint": "Remove grace note (倚音 / 和弦音记号)",
+  "toolbar.graceDegree": "Grace note degree (倚音音级)",
+  "toolbar.graceNone": "None",
+  "toolbar.import": "Import",
+  "toolbar.importHint": "Import a score file (JSON, MusicXML, MIDI)",
   "toolbar.undo": "Undo",
   "toolbar.redo": "Redo",
   "toolbar.delete": "Delete",
@@ -67,5 +71,7 @@
   "switch.toDark": "Switch to dark theme",
   "switch.toLight": "Switch to light theme",
   "switch.language": "Switch language",
-  "error.invalidScore": "Invalid score data"
+  "error.invalidScore": "Invalid score data",
+  "import.success": "Imported {title}",
+  "import.error": "Import failed: {message}"
 }

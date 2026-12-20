@@ -49,6 +49,8 @@ import {
   exportPDF as scoreToPDF,
   exportPNG as scoreToPNG,
   exportSVG as scoreToSVG,
+  importMIDI,
+  importMusicXML,
   type PDFExportOptions,
   type PNGExportOptions,
   type SVGExportOptions,
@@ -104,6 +106,10 @@ export interface EditorConfig {
   autofocus?: boolean;
   /** Keep the playing/active note visible by scrolling when playback advances. Defaults to `true`. */
   followPlayback?: boolean;
+  /** Show/enable the score file import toolbar button and `importFile` action. Defaults to `true`. */
+  importEnabled?: boolean;
+  /** Show/enable the export toolbar menu and download methods. Defaults to `true`. */
+  exportEnabled?: boolean;
   /** Optional watermark text or configuration; pass `{ text, enabled: false }` to keep it ready but hidden. */
   watermark?: WatermarkSetting;
   catalogs?: TranslationCatalog;
@@ -180,6 +186,8 @@ const ICONS = {
   tie: '<svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 16c4-11 14-11 18 0"/></svg>',
   grace:
     '<svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><text x="3" y="11" font-size="10" font-weight="700" fill="currentColor" stroke="none">1</text><path d="M3 14h8M3 17h8"/><path d="M13 15c1 3 4 5 8 5"/></svg>',
+  import:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 20h16"/></svg>',
   sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>',
   globe:
@@ -279,6 +287,9 @@ export class DuoScoreEditor {
   private watermarkEnabled = false;
   private watermarkStyle: Omit<WatermarkOptions, 'text' | 'enabled'> = {};
   private followPlayback: boolean;
+  private importEnabled: boolean;
+  private exportEnabled: boolean;
+  private inputGraceDegree = 1;
   private externalPlayingIndex: number | null = null;
   private lastScrolledNoteIndex: number | null = null;
   private externalAudioCleanup: (() => void) | null = null;
@@ -305,6 +316,8 @@ export class DuoScoreEditor {
     this.translator = createTranslator(resolveLanguage(this.langSetting), config.catalogs);
     this.resolvedTheme = resolveTheme(this.themeSetting);
     this.followPlayback = config.followPlayback !== false;
+    this.importEnabled = config.importEnabled !== false;
+    this.exportEnabled = config.exportEnabled !== false;
     this.applyWatermarkSetting(config.watermark);
 
     // Mount into Shadow DOM or a scoped light DOM node.
@@ -499,6 +512,93 @@ export class DuoScoreEditor {
     return !!this.watermarkText && this.watermarkEnabled;
   }
 
+  /** Show/enable or hide/disable the score import button and `importFile` action. */
+  setImportEnabled(enabled: boolean): void {
+    this.importEnabled = !!enabled;
+    this.renderToolbar();
+  }
+
+  isImportEnabled(): boolean {
+    return this.importEnabled;
+  }
+
+  /** Show/enable or hide/disable the export menu and browser download methods. */
+  setExportEnabled(enabled: boolean): void {
+    this.exportEnabled = !!enabled;
+    this.renderToolbar();
+  }
+
+  isExportEnabled(): boolean {
+    return this.exportEnabled;
+  }
+
+  private readFileText(file: File): Promise<string> {
+    if (typeof file.text === 'function') return file.text();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ''));
+      reader.onerror = () => reject(reader.error ?? new Error('Failed to read file'));
+      reader.readAsText(file);
+    });
+  }
+
+  private readFileBytes(file: File): Promise<Uint8Array> {
+    if (typeof file.arrayBuffer === 'function') {
+      return file.arrayBuffer().then((buffer) => new Uint8Array(buffer));
+    }
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
+      reader.onerror = () => reject(reader.error ?? new Error('Failed to read file'));
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  /**
+   * Import a local score file (`.json`, `.musicxml` / `.xml`, `.mid` / `.midi`).
+   * Returns true when the score was loaded and false when import is disabled or parsing fails.
+   */
+  async importFile(file: File): Promise<boolean> {
+    if (!this.importEnabled) return false;
+    try {
+      const name = (file.name || '').toLowerCase();
+      const dot = name.lastIndexOf('.');
+      const ext = dot >= 0 ? name.slice(dot + 1) : '';
+      let score: Score;
+      if (ext === 'json') {
+        score = scoreFromJSON(await this.readFileText(file));
+      } else if (ext === 'musicxml' || ext === 'xml') {
+        score = importMusicXML(await this.readFileText(file));
+      } else if (ext === 'mid' || ext === 'midi') {
+        score = importMIDI(await this.readFileBytes(file));
+      } else {
+        const bytes = await this.readFileBytes(file);
+        const head = new TextDecoder().decode(bytes.subarray(0, 64)).trim();
+        if (head.startsWith('{') || head.startsWith('[')) {
+          score = scoreFromJSON(new TextDecoder().decode(bytes));
+        } else if (head.startsWith('<')) {
+          score = importMusicXML(new TextDecoder().decode(bytes));
+        } else if (head.startsWith('MThd')) {
+          score = importMIDI(bytes);
+        } else {
+          throw new Error('Unsupported score file format');
+        }
+      }
+      this.loadScore(score);
+      this.announce(this.translator.t('import.success', { title: score.title || '' }));
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const text = this.translator.t('import.error', { message });
+      this.announce(text);
+      if (this.hintsMetaEl) {
+        this.hintsMetaEl.textContent = text;
+        this.hintsMetaEl.setAttribute('data-active', 'true');
+      }
+      return false;
+    }
+  }
+
   /** Update the score title (song name). Empty/whitespace clears the title. */
   setTitle(title: string): void {
     if (this.readonlyMode) return;
@@ -560,6 +660,7 @@ export class DuoScoreEditor {
 
   /** Trigger a browser download for JSON, MusicXML, MIDI, SVG, PNG or PDF. Available in read-only mode too. */
   downloadScore(format: ScoreExportFormat = 'json', options: ScoreExportOptions = {}): Promise<void> | void {
+    if (!this.exportEnabled) return;
     if (format === 'pdf') return this.downloadPDF(options as PDFExportOptions);
     if (format === 'png') return this.downloadPNG(options as PNGExportOptions);
     if (format === 'svg') {
@@ -595,6 +696,7 @@ export class DuoScoreEditor {
 
   /** Render and download an SVG of the current score view. */
   downloadSVG(options: SVGExportOptions = {}): void {
+    if (!this.exportEnabled) return;
     const svg = this.exportSVG(options);
     this.saveBlob(
       new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
@@ -604,6 +706,7 @@ export class DuoScoreEditor {
 
   /** Render and download a PNG of the current score view. */
   async downloadPNG(options: PNGExportOptions = {}): Promise<void> {
+    if (!this.exportEnabled) return;
     const bytes = await this.exportPNG(options);
     const copy = new Uint8Array(bytes.byteLength);
     copy.set(bytes);
@@ -612,6 +715,7 @@ export class DuoScoreEditor {
 
   /** Render and download a PDF of the current score view. */
   async downloadPDF(options: PDFExportOptions = {}): Promise<void> {
+    if (!this.exportEnabled) return;
     const bytes = await this.exportPDF(options);
     const copy = new Uint8Array(bytes.byteLength);
     copy.set(bytes);
@@ -1100,6 +1204,15 @@ export class DuoScoreEditor {
         )}</span></button>`,
       );
       parts.push(
+        `<select class="ds-select ds-grace-degree" data-action="grace-degree" aria-label="${esc(
+          t('toolbar.graceDegree'),
+        )}" title="${esc(t('toolbar.graceDegree'))}"><option value="0">${esc(t('toolbar.graceNone'))}</option>${[
+          1, 2, 3, 4, 5, 6, 7,
+        ]
+          .map((degree) => `<option value="${degree}">${degree}</option>`)
+          .join('')}</select>`,
+      );
+      parts.push(
         `<button type="button" class="ds-btn" data-action="octave-down" title="${esc(
           t('toolbar.octaveDown'),
         )}" aria-label="${esc(t('toolbar.octaveDown'))}">${ICONS.octaveDown}<span class="ds-btn-label">${esc(
@@ -1146,13 +1259,28 @@ export class DuoScoreEditor {
         )}" aria-label="${esc(t('toolbar.lyrics'))}" autocomplete="off" spellcheck="false"/></label>`,
       );
       parts.push('</div>');
+      if (this.importEnabled) {
+        parts.push('<div class="ds-sep"></div><div class="ds-group">');
+        parts.push(
+          `<button type="button" class="ds-btn" data-action="import" title="${esc(
+            t('toolbar.importHint'),
+          )}" aria-label="${esc(t('toolbar.importHint'))}">${ICONS.import}<span class="ds-btn-label">${esc(
+            t('toolbar.import'),
+          )}</span></button>`,
+        );
+        parts.push(
+          '<input class="ds-file-input" type="file" data-action="import-file" accept=".json,.musicxml,.xml,.mid,.midi,application/json,application/vnd.recordare.musicxml+xml,audio/midi" tabindex="-1" aria-hidden="true"/>',
+        );
+        parts.push('</div>');
+      }
     }
 
     parts.push('<div class="ds-spacer"></div><div class="ds-group">');
-    parts.push(
-      `<select class="ds-select ds-export-select" data-action="export" aria-label="${esc(
-        t('toolbar.export'),
-      )}" title="${esc(t('toolbar.export'))}">
+    if (this.exportEnabled) {
+      parts.push(
+        `<select class="ds-select ds-export-select" data-action="export" aria-label="${esc(
+          t('toolbar.export'),
+        )}" title="${esc(t('toolbar.export'))}">
         <option value="">${esc(t('toolbar.exportPlaceholder'))}</option>
         <option value="json">${esc(t('toolbar.exportJson'))}</option>
         <option value="musicxml">${esc(t('toolbar.exportMusicXml'))}</option>
@@ -1161,7 +1289,8 @@ export class DuoScoreEditor {
         <option value="png">${esc(t('toolbar.exportPng'))}</option>
         <option value="pdf">${esc(t('toolbar.exportPdf'))}</option>
       </select>`,
-    );
+      );
+    }
     parts.push(
       `<div class="ds-segmented" role="group" aria-label="${esc(t('toolbar.view'))}">
         <button type="button" class="ds-seg-btn" data-action="view-staff" aria-pressed="${this.view === 'staff'}">${esc(
@@ -1293,6 +1422,13 @@ export class DuoScoreEditor {
         const graceLabel = activeNote?.grace ? t('toolbar.graceRemoveHint') : t('toolbar.graceHint');
         graceBtn.title = graceLabel;
         graceBtn.setAttribute('aria-label', graceLabel);
+      }
+      const graceDegreeSelect = q<HTMLSelectElement>('[data-action="grace-degree"]');
+      if (graceDegreeSelect) {
+        const activeGraceInfo = activeNote?.grace ? degreeFromPitch(activeNote.grace.pitch, this.score.key) : null;
+        if (activeGraceInfo) this.inputGraceDegree = activeGraceInfo.degree;
+        graceDegreeSelect.value = activeGraceInfo ? String(activeGraceInfo.degree) : '0';
+        graceDegreeSelect.disabled = !activeNote || activeNote.pitch === REST;
       }
 
       const octaveDisabled = !activeNote || activeNote.pitch === REST;
@@ -1634,8 +1770,24 @@ export class DuoScoreEditor {
       this.runCommand(new SetGraceCommand(0, index, null, 'Remove grace note'));
       return;
     }
-    const gracePitch = pitchFromDegree(1, 0, this.score.key);
+    const gracePitch = pitchFromDegree(this.inputGraceDegree, 0, this.score.key);
     this.runCommand(new SetGraceCommand(0, index, { pitch: gracePitch }, 'Add grace note'));
+  }
+
+  private setGraceDegree(degree: number): void {
+    if (this.readonlyMode || this.cursor <= 0) return;
+    const index = this.cursor - 1;
+    const note = this.notes()[index];
+    if (!note || note.pitch === REST) return;
+    if (!Number.isFinite(degree) || degree <= 0) {
+      if (note.grace) this.runCommand(new SetGraceCommand(0, index, null, 'Remove grace note'));
+      return;
+    }
+    const normalized = clamp(Math.round(degree), 1, 7);
+    this.inputGraceDegree = normalized;
+    const gracePitch = pitchFromDegree(normalized, 0, this.score.key);
+    if (note.grace?.pitch === gracePitch && note.grace.duration === undefined) return;
+    this.runCommand(new SetGraceCommand(0, index, { pitch: gracePitch }, 'Set grace note'));
   }
 
   private deleteBackward(): void {
@@ -1914,6 +2066,12 @@ export class DuoScoreEditor {
         this.toggleGrace();
         this.focusScore();
         break;
+      case 'import': {
+        if (!this.importEnabled) break;
+        const input = this.toolbarEl.querySelector('[data-action="import-file"]') as HTMLInputElement | null;
+        input?.click();
+        break;
+      }
       case 'octave-down':
         this.changeOctave(-1);
         this.focusScore();
@@ -2002,7 +2160,19 @@ export class DuoScoreEditor {
         this.setInputDuration(Number((el as HTMLSelectElement).value));
         this.focusScore();
         break;
+      case 'grace-degree':
+        this.setGraceDegree(Number((el as HTMLSelectElement).value));
+        this.focusScore();
+        break;
+      case 'import-file': {
+        const input = el as HTMLInputElement;
+        const file = input.files?.[0];
+        if (file) void this.importFile(file);
+        input.value = '';
+        break;
+      }
       case 'export': {
+        if (!this.exportEnabled) break;
         const select = el as HTMLSelectElement;
         const format = select.value;
         if (

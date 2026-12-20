@@ -32,6 +32,10 @@ export interface DuoScoreProps {
   autofocus?: boolean;
   /** Keep the playing/active note visible by scrolling when playback advances. */
   followPlayback?: boolean;
+  /** Show/enable score file import controls. */
+  importEnabled?: boolean;
+  /** Show/enable export controls and download methods. */
+  exportEnabled?: boolean;
   /** Optional watermark text/config; omit or pass null to remove it. */
   watermark?: WatermarkSetting;
   /** Independently enable/disable the configured watermark. */
@@ -68,6 +72,11 @@ export interface DuoScoreHandle {
   setWatermarkEnabled(enabled: boolean): void;
   getWatermark(): WatermarkOptions | null;
   isWatermarkEnabled(): boolean;
+  setImportEnabled(enabled: boolean): void;
+  isImportEnabled(): boolean;
+  setExportEnabled(enabled: boolean): void;
+  isExportEnabled(): boolean;
+  importFile(file: File): Promise<boolean>;
   setFollowPlayback(enabled: boolean): void;
   isFollowPlayback(): boolean;
   scrollToNote(noteIndex: number, behavior?: ScrollBehavior): void;
@@ -119,6 +128,8 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       rate: propsRef.current.rate,
       autofocus: propsRef.current.autofocus,
       followPlayback: propsRef.current.followPlayback,
+      importEnabled: propsRef.current.importEnabled,
+      exportEnabled: propsRef.current.exportEnabled,
       watermark: propsRef.current.watermark,
       catalogs: propsRef.current.catalogs,
       onChange: (score) => {
@@ -191,6 +202,16 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
     if (editor && props.followPlayback !== undefined) editor.setFollowPlayback(props.followPlayback);
   }, [props.followPlayback]);
 
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && props.importEnabled !== undefined) editor.setImportEnabled(props.importEnabled);
+  }, [props.importEnabled]);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && props.exportEnabled !== undefined) editor.setExportEnabled(props.exportEnabled);
+  }, [props.exportEnabled]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -212,6 +233,11 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       setWatermarkEnabled: (enabled) => editorRef.current?.setWatermarkEnabled(enabled),
       getWatermark: () => editorRef.current?.getWatermark() ?? null,
       isWatermarkEnabled: () => editorRef.current?.isWatermarkEnabled() ?? false,
+      setImportEnabled: (enabled) => editorRef.current?.setImportEnabled(enabled),
+      isImportEnabled: () => editorRef.current?.isImportEnabled() ?? false,
+      setExportEnabled: (enabled) => editorRef.current?.setExportEnabled(enabled),
+      isExportEnabled: () => editorRef.current?.isExportEnabled() ?? false,
+      importFile: (file) => editorRef.current?.importFile(file) ?? Promise.resolve(false),
       setFollowPlayback: (enabled) => editorRef.current?.setFollowPlayback(enabled),
       isFollowPlayback: () => editorRef.current?.isFollowPlayback() ?? false,
       scrollToNote: (noteIndex, behavior) => editorRef.current?.scrollToNote(noteIndex, behavior),
