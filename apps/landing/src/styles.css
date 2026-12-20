@@ -508,6 +508,14 @@ svg {
   background: var(--duoscore-accent, #c2410c);
 }
 
+.hero-meta li.hero-meta-warn {
+  border-color: color-mix(in srgb, var(--duoscore-accent, #c2410c) 55%, transparent);
+  background: var(--duoscore-accent-soft, #fbe2d5);
+  color: var(--duoscore-accent, #c2410c);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 /* Specimen card */
 
 .specimen {

@@ -1,6 +1,8 @@
 # DuoScore
 
-**一份乐谱，两种记谱。** 开源（MIT）TypeScript 乐谱编辑器：原生支持**简谱**与**五线谱**双视图，共享同一份数据模型，提供基于音频时钟的精准播放、框选段落循环跟练，以及一条脚本即可嵌入的 Web Component。
+**一份乐谱，两种记谱。** 源码可用（source-available）TypeScript 乐谱编辑器：原生支持**简谱**与**五线谱**双视图，共享同一份数据模型，提供基于音频时钟的精准播放、框选段落循环跟练，以及一条脚本即可嵌入的 Web Component。
+
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc) [![NO CLAUDE](https://img.shields.io/badge/NO-CLAUDE-b91c1c)](https://github.com/the-shop/mitnc)
 
 **在线试用：** [duoscore.codists.space](https://duoscore.codists.space) · **npm：** [`@duoscore/editor`](https://www.npmjs.com/package/@duoscore/editor) · **GitHub：** [winrabbit/duoscore](https://github.com/winrabbit/duoscore)
 
@@ -79,7 +81,7 @@ Vue、原生 JS、Web Component 与 iframe 接入示例见[文档](./apps/docs)�
 | [`@duoscore/embed`](./packages/embed)   | `<duoscore-editor>` Web Component、`attachIframeBridge`、IIFE 单文件 |
 | [`@duoscore/react`](./packages/react)   | React 绑定组件与 ref API                                             |
 
-所有包输出 ESM + CJS + `.d.ts`，支持 tree-shaking，全部 MIT 协议。
+所有包输出 ESM + CJS + `.d.ts`，支持 tree-shaking，全部采用 [MIT + NO CLAUDE（MITNC-1.0）协议](https://github.com/the-shop/mitnc) 源码可用发布。
 
 ## 仓库结构
 
@@ -132,6 +134,12 @@ pnpm deploy:npm    # 仅发布 npm 包（按依赖顺序）
 - **已完成**：core 模型与 Command/历史栈；印刷谱样式简谱渲染（增时线、连续选区）；样式一致的五线谱渲染；播放器预调度、循环、变速与帧同步光标；编辑器键盘输入、单音符高/低八度按钮、歌曲名称/作者编辑、歌词、Shift/Ctrl 多选与多音符复制粘贴、拖选/双击循环、撤销重做、移调、只读模式、JSON/MusicXML/MIDI/PDF 导出；中英 i18n 与明暗主题 token；落地页与本地持久化 Demo（可选多首示例曲目：欢乐颂 / 铃儿响叮当 / 小星星，含只读预览）；双语文档站；JSON + MusicXML + MIDI + PDF 导入导出；`@duoscore/embed` Web Component 与 IIFE 产物；`@duoscore/react`。
 - **暂未包含**：OMR、MIDI 实时录制、六线谱、和弦堆叠、多声部精细排版、账号与云存储；SoundFont 完整采样接入仍在路线图中（当前可注入自定义 `InstrumentSource`）。
 
-## 开源协议
+## 协议
 
-[MIT](./LICENSE) © 2026 DuoScore contributors
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc)
+
+DuoScore 采用 [MIT + NO CLAUDE License（MITNC-1.0）](https://github.com/the-shop/mitnc) 源码可用协议：除 Anthropic, PBC 及其关联方、代表其行事的人员、Claude / Claude Code，以及相关的爬虫、模型、产品和训练/评估管线（**NO CLAUDE**）外，其余用户享有 MIT 式宽松权限。该协议不属于 OSI 认可的开源协议。
+
+完整条款见 [LICENSE](./LICENSE)。
+
+© 2026 DuoScore contributors

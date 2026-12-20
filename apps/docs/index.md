@@ -4,7 +4,7 @@ layout: home
 hero:
   name: DuoScore
   text: One score. Two notations.
-  tagline: An open-source TypeScript score editor with native staff and jianpu views, audio-clock playback, drag-to-loop practice, and a one-script embeddable Web Component.
+  tagline: A source-available TypeScript score editor with native staff and jianpu views, audio-clock playback, drag-to-loop practice, and a one-script embeddable Web Component. Licensed MITNC-1.0 (NO CLAUDE).
   actions:
     - theme: brand
       text: Get started
@@ -29,4 +29,6 @@ features:
     details: English and Chinese out of the box with browser detection and localStorage memory; light/dark themes driven by CSS variables.
   - title: Embed anywhere
     details: Use @duoscore/editor from npm in React, Vue or vanilla JS, or load @duoscore/embed from a CDN and drop in a custom element.
+  - title: MITNC-1.0 · NO CLAUDE
+    details: Source-available under the MIT + NO CLAUDE License. MIT-style permissions for everyone except Anthropic, PBC, Claude/Claude Code, and related crawlers, models and training pipelines.
 ---

@@ -1,8 +1,8 @@
 {
   "name": "@duoscore/embed",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-build embeddable <duoscore-editor> Web Component with CDN single-file bundle",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",
   "repository": {
     "type": "git",

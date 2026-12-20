@@ -1,6 +1,6 @@
 # Contributing to DuoScore
 
-Thanks for taking the time to contribute! DuoScore aims to be a friendly, small, well-tested open-source project.
+Thanks for taking the time to contribute! DuoScore aims to be a friendly, small, well-tested source-available project. By contributing, you agree that your contributions are licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc).
 
 ## Development setup
 

@@ -1,8 +1,8 @@
 {
   "name": "@duoscore/io",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Import and export helpers for duoscore: JSON, MusicXML and more",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",
   "repository": {
     "type": "git",

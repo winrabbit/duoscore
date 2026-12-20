@@ -82,7 +82,8 @@ const zhSidebar = [
 
 export default defineConfig({
   title: 'DuoScore',
-  description: 'Open-source dual-notation (jianpu + staff) score editor for the web. TypeScript, MIT.',
+  description:
+    'Source-available dual-notation (jianpu + staff) score editor for the web. TypeScript, MITNC-1.0 (NO CLAUDE).',
   base: '/docs/',
   cleanUrls: true,
   lastUpdated: true,
@@ -110,7 +111,7 @@ export default defineConfig({
       label: 'English',
       lang: 'en-US',
       title: 'DuoScore',
-      description: 'Open-source dual-notation score editor for the web.',
+      description: 'Source-available dual-notation score editor for the web.',
       themeConfig: {
         logo: '/logo.svg',
         nav: [
@@ -132,7 +133,7 @@ export default defineConfig({
         socialLinks: [{ icon: 'github', link: GITHUB_URL }],
         footer: {
           message:
-            'Released under the MIT License. · <a href="https://duoscore.codists.space" target="_blank" rel="noreferrer">duoscore.codists.space</a> · <a href="https://www.npmjs.com/package/@duoscore/editor" target="_blank" rel="noreferrer">npm · @duoscore/editor</a>',
+            'Released under the <a href="https://github.com/the-shop/mitnc" target="_blank" rel="noreferrer">MITNC-1.0 License (NO CLAUDE)</a>. · <a href="https://duoscore.codists.space" target="_blank" rel="noreferrer">duoscore.codists.space</a> · <a href="https://www.npmjs.com/package/@duoscore/editor" target="_blank" rel="noreferrer">npm · @duoscore/editor</a>',
           copyright: '© 2026 DuoScore contributors',
         },
       },
@@ -141,7 +142,7 @@ export default defineConfig({
       label: '简体中文',
       lang: 'zh-CN',
       title: 'DuoScore 文档',
-      description: '开源双谱（简谱 + 五线谱）乐谱编辑器，TypeScript 实现，MIT 协议。',
+      description: '源码可用双谱（简谱 + 五线谱）乐谱编辑器，TypeScript 实现，MITNC-1.0（NO CLAUDE）协议。',
       themeConfig: {
         logo: '/logo.svg',
         nav: [
@@ -163,7 +164,7 @@ export default defineConfig({
         socialLinks: [{ icon: 'github', link: GITHUB_URL }],
         footer: {
           message:
-            '基于 MIT 协议开源。 · <a href="https://duoscore.codists.space" target="_blank" rel="noreferrer">duoscore.codists.space</a> · <a href="https://www.npmjs.com/package/@duoscore/editor" target="_blank" rel="noreferrer">npm · @duoscore/editor</a>',
+            '基于 <a href="https://github.com/the-shop/mitnc" target="_blank" rel="noreferrer">MITNC-1.0（NO CLAUDE）协议</a>发布。 · <a href="https://duoscore.codists.space" target="_blank" rel="noreferrer">duoscore.codists.space</a> · <a href="https://www.npmjs.com/package/@duoscore/editor" target="_blank" rel="noreferrer">npm · @duoscore/editor</a>',
           copyright: '© 2026 DuoScore 贡献者',
         },
       },

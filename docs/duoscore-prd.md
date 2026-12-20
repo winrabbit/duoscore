@@ -1,4 +1,4 @@
-# PRD：duoscore —— 开源双谱记谱编辑器（TypeScript）
+# PRD：duoscore —— 源码可用双谱记谱编辑器（TypeScript）
 
 | 项目 | 内容 |
 | --- | --- |
@@ -6,8 +6,8 @@
 | 日期 | 2026-12-20 |
 | 状态 | 已定稿，待开发启动 |
 | 项目名 | **duoscore**（npm 已验证可用） |
-| 目标形态 | npm 开源库（多包）+ 落地页（含 Demo）+ 文档站 |
-| 许可证 | MIT |
+| 目标形态 | npm 源码可用库（多包）+ 落地页（含 Demo）+ 文档站 |
+| 许可证 | MITNC-1.0（MIT + NO CLAUDE） |
 
 ---
 
@@ -15,13 +15,13 @@
 
 ### 1.1 背景
 
-现有记谱软件存在明显断层：MuseScore、Dorico、Sibelius 等专业五线谱软件不支持或仅通过陈旧插件间接支持简谱；EOP 简谱大师、JP-Word 等国产简谱软件闭源、格式私有、无法嵌入 Web 应用。开源界缺少一个**同时支持五线谱与简谱、可编程集成、可在线编辑与播放**的编辑器。
+现有记谱软件存在明显断层：MuseScore、Dorico、Sibelius 等专业五线谱软件不支持或仅通过陈旧插件间接支持简谱；EOP 简谱大师、JP-Word 等国产简谱软件闭源、格式私有、无法嵌入 Web 应用。公开源码的生态中缺少一个**同时支持五线谱与简谱、可编程集成、可在线编辑与播放**的编辑器。
 
 ### 1.2 项目目标
 
 1. 开发 **duoscore**：一个 TypeScript 实现的乐谱编辑器库，原生支持五线谱与简谱两种视图，共享同一份数据模型。
 2. 支持**在线编辑、播放、段落框选循环播放**。
-3. 以 **MIT 许可证开源**，拆分为多个 npm 包发布，可被任意 Web 应用嵌入（不限框架、支持零构建嵌入）。
+3. 以 **MITNC-1.0（MIT + NO CLAUDE）源码可用协议**发布，拆分为多个 npm 包，可被任意 Web 应用嵌入（不限框架、支持零构建嵌入）。
 4. 提供**落地页（内嵌可交互 Demo）**与**文档站**，作为产品门面与集成入口。
 
 ### 1.3 非目标（Out of Scope）
@@ -271,7 +271,7 @@ el.addEventListener('selectionChange', e => { /* e.detail.selection */ });
 
 ---
 
-## 5. 开源与发布规划
+## 5. 发布与许可规划
 
 ### 5.1 发布形态
 
@@ -279,13 +279,13 @@ el.addEventListener('selectionChange', e => { /* e.detail.selection */ });
 - 语义化版本；首发时先发布 0.0.1 占位 npm 包名，再按里程碑迭代；
 - `@duoscore/embed` 同步发布到 npm 并接入 jsDelivr/unpkg CDN，保证 §4.6 的 `<script>` 一行接入可用。
 
-### 5.2 开源治理
+### 5.2 许可与治理
 
 | 项 | 决策 |
 | --- | --- |
-| 许可证 | MIT（VexFlow 为 MIT，全链路无 copyleft，允许商业闭源使用） |
+| 许可证 | MITNC-1.0（MIT + NO CLAUDE；除 Anthropic/Claude 及其关联方外享有 MIT 式宽松权限，允许商业闭源使用；非 OSI 开源） |
 | 仓库 | GitHub：`duoscore/duoscore`（注册前手动确认组织名可用）；main 分支保护 + PR 评审 + CI（测试/类型检查/构建） |
-| 文档 | 英文 README（开源社区必需）+ 中文文档（简谱用户主要在国内）；交互式 Playground（StackBlitz 模板） |
+| 文档 | 英文 README（社区协作必需）+ 中文文档（简谱用户主要在国内）；交互式 Playground（StackBlitz 模板） |
 | 贡献 | CONTRIBUTING.md：Bun 开发环境、Conventional Commits、PR 流程；语言包与主题贡献单独指引（降低社区参与门槛） |
 | 行为准则 | Contributor Covenant |
 | 演示入口 | 落地页＝Cloudflare Pages，README 置顶链接 |
@@ -332,7 +332,7 @@ el.addEventListener('selectionChange', e => { /* e.detail.selection */ });
 | Shadow DOM 嵌入与宿主页面事件/字体冲突 | 中 | 提供 `shadow: false` 回退模式（自动唯一 class 前缀）；字体使用系统栈 + 可注入 |
 | i18n/主题代码渗入业务逻辑导致后续语言、主题难扩展 | 中 | T-05 的语言包结构与 CSS 变量机制在 v0.1 就位的强约束；Code Review checklist 强制 |
 | CDN 嵌入产物体积过大影响第三方页面 | 中 | embed 产物按视图代码分包懒加载（首屏仅简谱渲染器）；目标 gzip < 150KB |
-| 开源后维护压力大 | 低 | 严格 scope（见非目标）；issue 模板引导；core API 尽早稳定 |
+| 源码公开后维护压力大 | 低 | 严格 scope（见非目标）；issue 模板引导；core API 尽早稳定 |
 
 ---
 

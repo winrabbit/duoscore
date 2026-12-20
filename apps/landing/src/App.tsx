@@ -482,6 +482,7 @@ export function App() {
               </div>
               <ul className="hero-meta" aria-label="Highlights">
                 <li>{t('site.hero.meta.license')}</li>
+                <li className="hero-meta-warn">{t('site.hero.meta.noClaude')}</li>
                 <li>{t('site.hero.meta.deps')}</li>
                 <li>{t('site.hero.meta.cdn')}</li>
               </ul>
@@ -489,8 +490,8 @@ export function App() {
 
             <aside className="specimen" aria-label={t('site.specimen.title')}>
               <div className="specimen-stamp" aria-hidden="true">
-                <span>MIT</span>
-                <small>OPEN</small>
+                <span>NO</span>
+                <small>CLAUDE</small>
               </div>
               <div className="specimen-head">
                 <span className="specimen-kicker">{t('site.specimen.kicker')}</span>
@@ -693,7 +694,7 @@ export function App() {
         </div>
         <div className="container footer-bottom">
           <span>{t('site.footer.built')}</span>
-          <span>© 2026 DuoScore · MIT</span>
+          <span>© 2026 DuoScore · MITNC-1.0</span>
         </div>
       </footer>
     </>

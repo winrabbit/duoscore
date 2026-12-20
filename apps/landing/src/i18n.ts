@@ -13,14 +13,15 @@ export const siteEn: Record<string, string> = {
   'site.nav.switchTheme': 'Toggle color theme',
   'site.nav.switchLang': '切换为中文',
 
-  'site.hero.eyebrow': 'Open-source notation editor · MIT',
+  'site.hero.eyebrow': 'Source-available notation editor · MITNC-1.0 · NO CLAUDE',
   'site.hero.title.line1': 'One score.',
   'site.hero.title.line2': 'Two notations.',
   'site.hero.lead':
     'DuoScore is a TypeScript score editor with native staff and jianpu views over one shared model — keyboard-first editing, sample-accurate playback, and drag-to-loop practice. Embed it in any web app, in any framework, or with a single script tag.',
   'site.hero.cta.demo': 'Try the live demo',
   'site.hero.cta.docs': 'Read the docs',
-  'site.hero.meta.license': 'MIT licensed',
+  'site.hero.meta.license': 'MITNC-1.0 license',
+  'site.hero.meta.noClaude': 'NO CLAUDE · Anthropic excluded',
   'site.hero.meta.deps': 'No framework dependencies',
   'site.hero.meta.cdn': 'One-script embed',
 
@@ -74,9 +75,9 @@ export const siteEn: Record<string, string> = {
   'site.feature.i18n.title': 'Bilingual & themed by default',
   'site.feature.i18n.body':
     'English and Chinese ship in the box, detected from the browser and remembered per visitor. Light and dark themes follow the system and use CSS variables you can rebrand.',
-  'site.feature.mit.title': 'MIT all the way down',
+  'site.feature.mit.title': 'MITNC-1.0 · NO CLAUDE',
   'site.feature.mit.body':
-    'Core, renderer, player, editor and embed bundle are MIT-licensed with no copyleft. Use them in commercial and closed-source products.',
+    'MIT-style permissions for everyone except Anthropic, PBC and Claude / Claude Code, with no copyleft. Use DuoScore in commercial and closed-source products — NO CLAUDE.',
 
   'site.start.eyebrow': '03 — Quick start',
   'site.start.title': 'From zero to a score in two lines.',
@@ -100,13 +101,14 @@ export const siteEn: Record<string, string> = {
 
   'site.footer.ctaEyebrow': 'Get started',
   'site.footer.ctaTitle': 'Put a score on any page.',
-  'site.footer.ctaText': 'Drop in the editor with npm or a single script tag — MIT licensed, no framework required.',
-  'site.footer.tagline': 'One score. Two notations. Open source.',
+  'site.footer.ctaText':
+    'Drop in the editor with npm or a single script tag — MITNC-1.0 (NO CLAUDE), no framework required.',
+  'site.footer.tagline': 'One score. Two notations. Source-available.',
   'site.footer.live': 'duoscore.codists.space',
   'site.footer.docs': 'Documentation',
   'site.footer.github': 'GitHub',
   'site.footer.npm': 'npm · @duoscore/editor',
-  'site.footer.license': 'MIT License',
+  'site.footer.license': 'MITNC-1.0 · NO CLAUDE',
   'site.footer.built': 'Built with TypeScript, SVG and the Web Audio API.',
 };
 
@@ -121,14 +123,15 @@ export const siteZh: Record<string, string> = {
   'site.nav.switchTheme': '切换深浅主题',
   'site.nav.switchLang': 'Switch to English',
 
-  'site.hero.eyebrow': '开源记谱编辑器 · MIT',
+  'site.hero.eyebrow': '源码可用记谱编辑器 · MITNC-1.0 · NO CLAUDE',
   'site.hero.title.line1': '一份乐谱。',
   'site.hero.title.line2': '两种记谱。',
   'site.hero.lead':
     'DuoScore 是一个 TypeScript 乐谱编辑器：五线谱与简谱共享同一份数据模型，支持键盘优先的简谱输入、基于音频时钟的精准播放，以及拖选段落循环练习。可嵌入任意 Web 应用——无论你用框架，还是只写一个 script 标签。',
   'site.hero.cta.demo': '在线体验',
   'site.hero.cta.docs': '阅读文档',
-  'site.hero.meta.license': 'MIT 开源协议',
+  'site.hero.meta.license': 'MITNC-1.0 协议',
+  'site.hero.meta.noClaude': 'NO CLAUDE · 禁止 Claude 使用',
   'site.hero.meta.deps': '核心零框架依赖',
   'site.hero.meta.cdn': '一行脚本嵌入',
 
@@ -178,9 +181,9 @@ export const siteZh: Record<string, string> = {
   'site.feature.i18n.title': '默认中英双语与明暗主题',
   'site.feature.i18n.body':
     '内置中英文案，自动检测浏览器语言并记住用户选择；明暗主题跟随系统，全部通过 CSS 变量驱动，可覆盖品牌色。',
-  'site.feature.mit.title': '全链路 MIT 开源',
+  'site.feature.mit.title': 'MITNC-1.0 · NO CLAUDE',
   'site.feature.mit.body':
-    '核心、渲染、播放器、编辑器与嵌入产物均为 MIT 协议，无 copyleft 负担，可放心用于商业与闭源产品。',
+    '采用 MIT + NO CLAUDE 协议：除 Anthropic / Claude 及其关联方、爬虫与训练管线外，其余用户享有 MIT 式宽松权限，无 copyleft，可用于商业与闭源产品。',
 
   'site.start.eyebrow': '03 — 快速开始',
   'site.start.title': '两行代码，把乐谱放进网页。',
@@ -204,13 +207,13 @@ export const siteZh: Record<string, string> = {
 
   'site.footer.ctaEyebrow': '开始使用',
   'site.footer.ctaTitle': '把乐谱放进任意网页。',
-  'site.footer.ctaText': '通过 npm 或一条脚本标签即可嵌入——MIT 协议，无框架依赖。',
-  'site.footer.tagline': '一份乐谱，两种记谱，开源。',
+  'site.footer.ctaText': '通过 npm 或一条脚本标签即可嵌入——MITNC-1.0（NO CLAUDE）协议，无框架依赖。',
+  'site.footer.tagline': '一份乐谱，两种记谱，源码可用。',
   'site.footer.live': '在线试用 · duoscore.codists.space',
   'site.footer.docs': '文档',
   'site.footer.github': 'GitHub',
   'site.footer.npm': 'npm · @duoscore/editor',
-  'site.footer.license': 'MIT 协议',
+  'site.footer.license': 'MITNC-1.0 · NO CLAUDE',
   'site.footer.built': '使用 TypeScript、SVG 与 Web Audio API 构建。',
 };
 

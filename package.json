@@ -2,8 +2,8 @@
   "name": "duoscore-monorepo",
   "private": true,
   "version": "0.1.0",
-  "description": "Open-source dual-notation (staff + jianpu) music score editor",
-  "license": "MIT",
+  "description": "Dual-notation (staff + jianpu) music score editor — MITNC-1.0 (NO CLAUDE)",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",
   "repository": {
     "type": "git",

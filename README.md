@@ -1,6 +1,8 @@
 # DuoScore
 
-**One score. Two notations.** An open-source (MIT) TypeScript score editor for the web with native **jianpu (numbered notation)** and **staff notation** views over a single data model, audio-clock playback, drag-to-loop practice, and a one-script embeddable Web Component.
+**One score. Two notations.** A source-available TypeScript score editor for the web with native **jianpu (numbered notation)** and **staff notation** views over a single data model, audio-clock playback, drag-to-loop practice, and a one-script embeddable Web Component.
+
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc) [![NO CLAUDE](https://img.shields.io/badge/NO-CLAUDE-b91c1c)](https://github.com/the-shop/mitnc)
 
 **Live demo:** [duoscore.codists.space](https://duoscore.codists.space) · **npm:** [`@duoscore/editor`](https://www.npmjs.com/package/@duoscore/editor) · **GitHub:** [winrabbit/duoscore](https://github.com/winrabbit/duoscore)
 
@@ -79,7 +81,7 @@ See the [docs](./apps/docs) for Vue, vanilla JS, Web Component and iframe guides
 | [`@duoscore/embed`](./packages/embed)   | `<duoscore-editor>` Web Component, `attachIframeBridge`, IIFE CDN bundle (`dist/duoscore.min.js`)    |
 | [`@duoscore/react`](./packages/react)   | React binding component and imperative ref API                                                       |
 
-Each package emits ESM + CJS + `.d.ts` and is tree-shakable. All are MIT-licensed.
+Each package emits ESM + CJS + `.d.ts` and is tree-shakable. All packages are source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc).
 
 ## Repository layout
 
@@ -134,4 +136,10 @@ This repository implements the v0.1 MVP plus several v0.2/v0.3 items:
 
 ## License
 
-[MIT](./LICENSE) © 2026 DuoScore contributors
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc)
+
+DuoScore is **source-available** under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc), a permissive MIT-style license with an explicit **NO CLAUDE** exclusion for Anthropic, PBC, its affiliates, personnel acting on its behalf, Claude / Claude Code, and related crawlers, models, products and training/evaluation pipelines. It is not OSI-approved open source.
+
+See [LICENSE](./LICENSE) for the full terms.
+
+© 2026 DuoScore contributors

@@ -4,7 +4,7 @@ layout: home
 hero:
   name: DuoScore
   text: 一份乐谱，两种记谱。
-  tagline: 开源 TypeScript 乐谱编辑器：原生支持简谱与五线谱双视图、基于音频时钟的精准播放、拖选段落循环练习，并可用一条脚本以 Web Component 形式嵌入任意网页。
+  tagline: 源码可用 TypeScript 乐谱编辑器：原生支持简谱与五线谱双视图、基于音频时钟的精准播放、拖选段落循环练习，并可用一条脚本以 Web Component 形式嵌入任意网页。采用 MITNC-1.0（NO CLAUDE）协议。
   actions:
     - theme: brand
       text: 快速开始
@@ -29,4 +29,6 @@ features:
     details: 默认英语并自动检测浏览器语言，手动切换后记忆；明暗主题跟随系统，由 CSS 变量驱动，可覆盖品牌色。
   - title: 随处嵌入
     details: npm 接入 React、Vue 或原生 JS，也可从 CDN 加载 @duoscore/embed 直接使用自定义元素。
+  - title: MITNC-1.0 · NO CLAUDE
+    details: 采用 MIT + NO CLAUDE 源码可用协议：除 Anthropic、Claude 及其关联方、爬虫、模型与训练/评估管线外，其余用户享有 MIT 式宽松权限。
 ---

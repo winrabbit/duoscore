@@ -1,8 +1,8 @@
 {
   "name": "@duoscore/render",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pure-function SVG rendering for duoscore (jianpu and staff views)",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",
   "repository": {
     "type": "git",

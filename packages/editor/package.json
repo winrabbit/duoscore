@@ -1,8 +1,8 @@
 {
   "name": "@duoscore/editor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-agnostic interactive score editor for duoscore with keyboard input, selection loop, i18n and theming",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",
   "repository": {
     "type": "git",
