@@ -116,7 +116,7 @@ el.addEventListener('change', (event) => {
 
 Attributes: `view`, `lang`, `theme`, `readonly`, `src`, `rate`, `shadow`, `width`, `autofocus`.
 
-Methods: `loadScore`, `getScore`, `setTitle`, `setComposer`, `setWatermark`, `setWatermarkEnabled`, `getWatermark`, `isWatermarkEnabled`, `exportScore`, `exportJSON`, `exportMusicXML`, `exportMIDI`, `exportSVG`, `exportPNG`, `exportPDF`, `downloadScore`, `downloadSVG`, `downloadPNG`, `downloadPDF`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `getView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getPlayer`, `getEditor`, `reload`.
+Methods: `loadScore`, `getScore`, `setTitle`, `setComposer`, `setWatermark`, `setWatermarkEnabled`, `getWatermark`, `isWatermarkEnabled`, `setExternalPlayhead`, `attachAudioElement`, `detachAudioElement`, `setFollowPlayback`, `scrollToNote`, `exportScore`, `exportJSON`, `exportMusicXML`, `exportMIDI`, `exportSVG`, `exportPNG`, `exportPDF`, `downloadScore`, `downloadSVG`, `downloadPNG`, `downloadPDF`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `getView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getPlayer`, `getEditor`, `reload`.
 
 Events (bubbling `CustomEvent`s): `change`, `selectionChange`, `loopChange`, `playStateChange`, `play`, `pause`, `stop`, `end`, `loop`, `playhead`, `cursorChange`, `viewChange`, `themeChange`, `languageChange`, `rateChange`.
 

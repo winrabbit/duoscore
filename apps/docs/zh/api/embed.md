@@ -40,6 +40,11 @@ el.setWatermarkEnabled(false);           // 关闭水印但保留配置
 el.setWatermarkEnabled(true);            // 再次开启
 el.getWatermark();                       // { text, enabled, ... } | null
 el.isWatermarkEnabled();                 // boolean
+el.attachAudioElement(audioElement, { offsetSeconds: 0, tempo: 96 }); // 跟随外部音频
+el.setExternalPlayhead({ noteIndex: 4 }); // 自定义外部时钟高亮
+el.setExternalPlayhead({ playing: false }); // 清除外部高亮
+el.setFollowPlayback(true);              // 自动滚动到当前播放音符
+el.scrollToNote(4);                      // 手动滚动到指定音符
 el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf'（png/pdf 返回 Promise）
 el.exportJSON();             // string
 el.exportMusicXML();         // string

@@ -4,7 +4,7 @@ DuoScore is a monorepo of small TypeScript packages that together provide a dual
 
 Try it online at [duoscore.codists.space](https://duoscore.codists.space), or browse the packages on [npm](https://www.npmjs.com/package/@duoscore/editor).
 
-Optional watermark: pass `watermark` in the editor config / `<duoscore-editor watermark="...">`, or call `editor.setWatermark(...)` and `editor.setWatermarkEnabled(false/true)` to toggle it. Grace notes (倚音 / 和弦音记号) can be added in the editor with the **Grace / 倚音** toolbar button or the `G` shortcut on the active note (default scale degree `1`), or through `note.grace = { pitch }`.
+Optional watermark: pass `watermark` in the editor config / `<duoscore-editor watermark="...">`, or call `editor.setWatermark(...)` and `editor.setWatermarkEnabled(false/true)` to toggle it. Grace notes (倚音 / 和弦音记号) can be added in the editor with the **Grace / 倚音** toolbar button or the `G` shortcut on the active note (default scale degree `1`), or through `note.grace = { pitch }`. When driving playback from an external audio element or instrument clock, call `editor.attachAudioElement(audio)` or `editor.setExternalPlayhead({ beat })`; the score highlights the current note and auto-scrolls to it (`followPlayback` is enabled by default).
 
 ## Install
 

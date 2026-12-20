@@ -116,7 +116,7 @@ el.addEventListener('change', (event) => {
 
 属性：`view`、`lang`、`theme`、`readonly`、`src`、`rate`、`shadow`、`width`、`autofocus`。
 
-方法：`loadScore`、`getScore`、`setTitle`、`setComposer`、`setWatermark`、`setWatermarkEnabled`、`getWatermark`、`isWatermarkEnabled`、`exportScore`、`exportJSON`、`exportMusicXML`、`exportMIDI`、`exportSVG`、`exportPNG`、`exportPDF`、`downloadScore`、`downloadSVG`、`downloadPNG`、`downloadPDF`、`play`、`pause`、`stop`、`togglePlay`、`setLoopRange`、`clearLoop`、`getLoop`、`setSelection`、`getSelection`、`clearSelection`、`setView`、`getView`、`setLanguage`、`setTheme`、`setReadonly`、`setRate`、`undo`、`redo`、`getPlayer`、`getEditor`、`reload`。
+方法：`loadScore`、`getScore`、`setTitle`、`setComposer`、`setWatermark`、`setWatermarkEnabled`、`getWatermark`、`isWatermarkEnabled`、`setExternalPlayhead`、`attachAudioElement`、`detachAudioElement`、`setFollowPlayback`、`scrollToNote`、`exportScore`、`exportJSON`、`exportMusicXML`、`exportMIDI`、`exportSVG`、`exportPNG`、`exportPDF`、`downloadScore`、`downloadSVG`、`downloadPNG`、`downloadPDF`、`play`、`pause`、`stop`、`togglePlay`、`setLoopRange`、`clearLoop`、`getLoop`、`setSelection`、`getSelection`、`clearSelection`、`setView`、`getView`、`setLanguage`、`setTheme`、`setReadonly`、`setRate`、`undo`、`redo`、`getPlayer`、`getEditor`、`reload`。
 
 事件（冒泡 `CustomEvent`）：`change`、`selectionChange`、`loopChange`、`playStateChange`、`play`、`pause`、`stop`、`end`、`loop`、`playhead`、`cursorChange`、`viewChange`、`themeChange`、`languageChange`、`rateChange`。
 

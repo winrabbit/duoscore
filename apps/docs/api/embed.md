@@ -42,6 +42,11 @@ el.setWatermarkEnabled(false);           // hide without removing the watermark 
 el.setWatermarkEnabled(true);            // show again
 el.getWatermark();                       // { text, enabled, ... } | null
 el.isWatermarkEnabled();                 // boolean
+el.attachAudioElement(audioElement, { offsetSeconds: 0, tempo: 96 }); // follow external audio
+el.setExternalPlayhead({ noteIndex: 4 }); // custom external clock highlight
+el.setExternalPlayhead({ playing: false }); // clear external highlight
+el.setFollowPlayback(true);              // auto-scroll to the playing note
+el.scrollToNote(4);                      // manually scroll a note into view
 el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf' (png/pdf return a Promise)
 el.exportJSON();             // string
 el.exportMusicXML();         // string

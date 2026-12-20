@@ -53,7 +53,7 @@ import {
   type PNGExportOptions,
   type SVGExportOptions,
 } from '@duoscore/io';
-import { ScorePlayer, type LoopRange } from '@duoscore/player';
+import { ScorePlayer, noteIndexAtTimelineBeat, type LoopRange } from '@duoscore/player';
 import { renderScore, type WatermarkOptions, type WatermarkSetting } from '@duoscore/render';
 import {
   createTranslator,
@@ -102,6 +102,8 @@ export interface EditorConfig {
   width?: number;
   rate?: number;
   autofocus?: boolean;
+  /** Keep the playing/active note visible by scrolling when playback advances. Defaults to `true`. */
+  followPlayback?: boolean;
   /** Optional watermark text or configuration; pass `{ text, enabled: false }` to keep it ready but hidden. */
   watermark?: WatermarkSetting;
   catalogs?: TranslationCatalog;
@@ -110,6 +112,24 @@ export interface EditorConfig {
   onPlayStateChange?: (playing: boolean) => void;
   onThemeChange?: (theme: ResolvedTheme) => void;
   onLanguageChange?: (lang: KnownLanguage) => void;
+}
+
+export interface ExternalPlayheadState {
+  /** Score position in quarter-note beats. */
+  beat?: number;
+  /** External audio position in seconds; converted with score tempo/options. */
+  seconds?: number;
+  /** Explicit note index, or null to clear the highlight. */
+  noteIndex?: number | null;
+  /** Set false to clear the external highlight when external playback pauses/stops. */
+  playing?: boolean;
+}
+
+export interface ExternalSyncOptions {
+  /** Seconds into the external audio where score beat 0 starts. Defaults to 0. */
+  offsetSeconds?: number;
+  /** External tempo in BPM if it differs from score.tempo. Defaults to score.tempo. */
+  tempo?: number;
 }
 
 export interface EditorEvents {
@@ -258,6 +278,11 @@ export class DuoScoreEditor {
   private watermarkText: string | null = null;
   private watermarkEnabled = false;
   private watermarkStyle: Omit<WatermarkOptions, 'text' | 'enabled'> = {};
+  private followPlayback: boolean;
+  private externalPlayingIndex: number | null = null;
+  private lastScrolledNoteIndex: number | null = null;
+  private externalAudioCleanup: (() => void) | null = null;
+  private externalAudioMedia: HTMLMediaElement | null = null;
 
   private isPlaying = false;
   private playingIndex: number | null = null;
@@ -279,6 +304,7 @@ export class DuoScoreEditor {
     this.score = config.score !== undefined ? scoreFromJSON(config.score) : createEmptyScore();
     this.translator = createTranslator(resolveLanguage(this.langSetting), config.catalogs);
     this.resolvedTheme = resolveTheme(this.themeSetting);
+    this.followPlayback = config.followPlayback !== false;
     this.applyWatermarkSetting(config.watermark);
 
     // Mount into Shadow DOM or a scoped light DOM node.
@@ -607,27 +633,35 @@ export class DuoScoreEditor {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  private pauseExternalMedia(): void {
+    const media = this.externalAudioMedia;
+    if (media && !media.paused) media.pause();
+  }
+
   play(fromNoteIndex?: number): void {
+    this.pauseExternalMedia();
     if (fromNoteIndex !== undefined) this.player.play(fromNoteIndex);
     else this.player.play();
   }
 
   pause(): void {
     this.player.pause();
+    this.pauseExternalMedia();
   }
 
   stop(): void {
     this.player.stop();
+    this.pauseExternalMedia();
   }
 
   togglePlay(): void {
-    if (this.player.isPlaying()) this.player.pause();
-    else this.player.play();
+    if (this.player.isPlaying()) this.pause();
+    else this.play();
   }
 
   playFromNote(index: number): void {
     this.player.seekToNote(index);
-    this.player.play();
+    this.play();
   }
 
   setLoopRange(start: number, end: number): void {
@@ -717,6 +751,157 @@ export class DuoScoreEditor {
     return this.player;
   }
 
+  /** Enable/disable automatic scrolling to keep the playing note visible. */
+  setFollowPlayback(enabled: boolean): void {
+    this.followPlayback = !!enabled;
+    if (this.followPlayback) {
+      const active = this.activePlayingIndex();
+      if (active !== null) this.scrollToNote(active);
+    }
+  }
+
+  isFollowPlayback(): boolean {
+    return this.followPlayback;
+  }
+
+  /** Scroll a note into view inside its scroll container/page. */
+  scrollToNote(noteIndex: number, behavior: ScrollBehavior = 'smooth'): void {
+    if (!Number.isFinite(noteIndex)) return;
+    const el = this.scoreEl?.querySelector(`[data-note-index="${Math.trunc(noteIndex)}"]`) as HTMLElement | null;
+    if (!el) return;
+    if (typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior, block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  /**
+   * Sync the score highlight/scroll position with an external audio or instrument source.
+   * Pass `{ beat }`, `{ seconds }` (using score tempo or `options.tempo`), `{ noteIndex }`,
+   * or `{ playing: false }` / `null` to clear the highlight.
+   */
+  setExternalPlayhead(state: ExternalPlayheadState | null, options: ExternalSyncOptions = {}): void {
+    if (!state || state.playing === false || state.noteIndex === null) {
+      this.clearExternalPlayhead();
+      return;
+    }
+
+    let nextIndex: number | null | undefined;
+    if (state.noteIndex !== undefined) {
+      nextIndex = state.noteIndex;
+    } else {
+      let beat: number | undefined;
+      if (state.beat !== undefined) beat = state.beat;
+      else if (state.seconds !== undefined && Number.isFinite(state.seconds)) {
+        const tempo = options.tempo ?? this.score.tempo;
+        beat = ((state.seconds - (options.offsetSeconds ?? 0)) * tempo) / 60;
+      }
+      if (beat === undefined) return;
+      if (!Number.isFinite(beat) || beat < 0) nextIndex = null;
+      else nextIndex = noteIndexAtTimelineBeat(this.player.getTimeline(), beat);
+    }
+    if (nextIndex === undefined) return;
+
+    const notes = this.notes();
+    if (nextIndex === null || notes.length === 0) {
+      this.clearExternalPlayhead();
+      return;
+    }
+    nextIndex = clamp(Math.trunc(nextIndex), 0, notes.length - 1);
+
+    if (this.player.isPlaying()) this.player.pause();
+    const changed = this.externalPlayingIndex !== nextIndex;
+    this.externalPlayingIndex = nextIndex;
+    if (changed) {
+      this.updatePlayingHighlight();
+      this.emit('playhead', nextIndex);
+    }
+  }
+
+  /**
+   * Follow an external `<audio>` / `<video>` element: highlight notes from `media.currentTime`
+   * using score tempo (or `options.tempo`) and optional `offsetSeconds`.
+   * Returns a cleanup function that detaches the listeners and clears the external highlight.
+   */
+  attachAudioElement(media: HTMLMediaElement, options: ExternalSyncOptions = {}): () => void {
+    this.externalAudioCleanup?.();
+    let disposed = false;
+    let frame: number | null = null;
+    let timeout: ReturnType<typeof setTimeout> | null = null;
+
+    const cancelFrame = (): void => {
+      if (frame !== null) {
+        if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+        frame = null;
+      }
+      if (timeout !== null) {
+        clearTimeout(timeout);
+        timeout = null;
+      }
+    };
+
+    const sync = (): void => {
+      if (disposed) return;
+      if (media.paused || media.ended) {
+        this.setExternalPlayhead({ playing: false });
+        return;
+      }
+      this.setExternalPlayhead({ seconds: media.currentTime, playing: true }, options);
+    };
+
+    const tick = (): void => {
+      if (disposed) return;
+      sync();
+      if (media.paused || media.ended) return;
+      if (typeof requestAnimationFrame === 'function') {
+        frame = requestAnimationFrame(tick);
+      } else {
+        timeout = setTimeout(tick, 30);
+      }
+    };
+
+    const onPlay = (): void => {
+      if (this.player.isPlaying()) this.player.pause();
+      cancelFrame();
+      tick();
+    };
+    const onPause = (): void => {
+      cancelFrame();
+      sync();
+    };
+    const onSeeked = (): void => {
+      if (!media.paused && !media.ended) sync();
+    };
+
+    const cleanup = (): void => {
+      if (disposed) return;
+      disposed = true;
+      cancelFrame();
+      media.removeEventListener('play', onPlay);
+      media.removeEventListener('pause', onPause);
+      media.removeEventListener('ended', onPause);
+      media.removeEventListener('seeked', onSeeked);
+      if (this.externalAudioMedia === media) this.externalAudioMedia = null;
+      if (this.externalAudioCleanup === cleanup) {
+        this.externalAudioCleanup = null;
+        this.clearExternalPlayhead();
+      }
+    };
+
+    this.externalAudioCleanup = cleanup;
+    this.externalAudioMedia = media;
+    media.addEventListener('play', onPlay);
+    media.addEventListener('pause', onPause);
+    media.addEventListener('ended', onPause);
+    media.addEventListener('seeked', onSeeked);
+    if (!media.paused && !media.ended) tick();
+    return cleanup;
+  }
+
+  /** Detach the currently attached external audio element, if any. */
+  detachAudioElement(): void {
+    this.externalAudioCleanup?.();
+  }
+
   on<K extends EditorEventName>(event: K, handler: EditorEvents[K]): () => void {
     let set = this.listeners.get(event);
     if (!set) {
@@ -734,6 +919,8 @@ export class DuoScoreEditor {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.externalAudioCleanup?.();
+    this.externalAudioCleanup = null;
     this.abort.abort();
     this.themeUnwatch?.();
     this.themeUnwatch = null;
@@ -1199,12 +1386,33 @@ export class DuoScoreEditor {
     this.updatePlayingHighlight();
   }
 
+  private activePlayingIndex(): number | null {
+    if (this.externalPlayingIndex !== null) return this.externalPlayingIndex;
+    return this.isPlaying && this.playingIndex !== null && this.playingIndex >= 0 ? this.playingIndex : null;
+  }
+
+  private clearExternalPlayhead(): void {
+    const had = this.externalPlayingIndex !== null;
+    this.externalPlayingIndex = null;
+    if (had) {
+      this.updatePlayingHighlight();
+      this.emit('playhead', null);
+    }
+  }
+
   private updatePlayingHighlight(): void {
     if (!this.scoreEl) return;
     this.scoreEl.querySelectorAll('.ds-note-group.is-playing').forEach((el) => el.classList.remove('is-playing'));
-    if (this.isPlaying && this.playingIndex !== null && this.playingIndex >= 0) {
-      const el = this.scoreEl.querySelector(`[data-note-index="${this.playingIndex}"]`);
+    const activeIndex = this.activePlayingIndex();
+    if (activeIndex !== null) {
+      const el = this.scoreEl.querySelector(`[data-note-index="${activeIndex}"]`);
       if (el) el.classList.add('is-playing');
+      if (this.lastScrolledNoteIndex !== activeIndex) {
+        this.lastScrolledNoteIndex = activeIndex;
+        if (this.followPlayback) this.scrollToNote(activeIndex);
+      }
+    } else {
+      this.lastScrolledNoteIndex = null;
     }
   }
 

@@ -94,6 +94,8 @@ Attributes: `view`, `lang`, `theme`, `readonly`, `src`, `rate`, `shadow`, `width
 
 Watermark API: pass `watermark: 'Draft'` or `{ text: 'Draft', enabled: false, opacity?, fontSize?, angle?, color? }` to `createEditor`, or call `editor.setWatermark(...)` and `editor.setWatermarkEnabled(true | false)` (Web Component: `watermark` + `watermark-enabled` attributes or the same methods). Watermarks render behind the score and flow into SVG/PNG/PDF exports.
 
+External playback sync: call `editor.attachAudioElement(audioElement, { offsetSeconds?, tempo? })` to follow an external `<audio>`/`<video>` by `currentTime`, or push positions from any external instrument clock via `editor.setExternalPlayhead({ beat | seconds | noteIndex } | { playing: false })`. The matching note receives `.is-playing` and the `playhead` event; `followPlayback` (default true) auto-scrolls it into view. Use `setFollowPlayback(false)` / `scrollToNote(index)` to control scrolling.
+
 Events are bubbling `CustomEvent`s: `change` (`detail.score`), `selectionChange` (`detail.selection`), `loopChange` (`detail.loop`), `playStateChange` (`detail.playing`), `play` / `pause` / `stop` / `end` / `loop`, `playhead` (`detail.noteIndex`), `cursorChange`, `viewChange`, `themeChange`, `languageChange`, `rateChange`.
 
 ### Option B — `createEditor` from `@duoscore/editor`

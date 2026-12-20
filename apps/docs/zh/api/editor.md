@@ -16,6 +16,7 @@ const editor = createEditor({
   width: 900, // 尚未测量布局时的回退宽度
   rate: 1, // 播放速度
   autofocus: false, // 挂载后聚焦谱面
+  followPlayback: true, // 播放时自动滚动，保持当前/正在播放音符可见
   watermark: { text: '内部草稿', enabled: true }, // 可选：字符串、配置对象或 null/false
   // watermark: '内部草稿', // 字符串简写
   // watermark: { text: '内部草稿', enabled: false, opacity: 0.12, fontSize: 32, angle: -28 },
@@ -48,16 +49,21 @@ const editor = createEditor({
 
 ### 配置
 
-| 方法                                      | 说明                                                                                       |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `setLanguage(setting)` / `getLanguage()`  | 显式语言强制生效并隐藏语言按钮；`'auto'` 走记忆/浏览器检测                                 |
-| `setTheme(setting)` / `getTheme()`        | 显式主题强制生效；`'auto'` 走记忆/系统主题                                                 |
-| `setWatermark(watermark)`                 | 设置/清除水印：字符串、`{ text, enabled?, opacity?, fontSize?, angle?, color? }` 或 `null` |
-| `setWatermarkEnabled(enabled)`            | 显示/隐藏已配置的水印，不丢失水印文本与样式                                                |
-| `getWatermark()` / `isWatermarkEnabled()` | 读取当前水印配置（含 `enabled` 状态）以及当前是否可见                                      |
-| `setRate(rate)` / `getRate()`             | 播放速度与下拉框同步                                                                       |
-| `focusScore()`                            | 让谱面获得键盘焦点                                                                         |
-| `getPlayer()`                             | 获取底层 `ScorePlayer`                                                                     |
+| 方法                                                | 说明                                                                                              |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `setLanguage(setting)` / `getLanguage()`            | 显式语言强制生效并隐藏语言按钮；`'auto'` 走记忆/浏览器检测                                        |
+| `setTheme(setting)` / `getTheme()`                  | 显式主题强制生效；`'auto'` 走记忆/系统主题                                                        |
+| `setWatermark(watermark)`                           | 设置/清除水印：字符串、`{ text, enabled?, opacity?, fontSize?, angle?, color? }` 或 `null`        |
+| `setWatermarkEnabled(enabled)`                      | 显示/隐藏已配置的水印，不丢失水印文本与样式                                                       |
+| `getWatermark()` / `isWatermarkEnabled()`           | 读取当前水印配置（含 `enabled` 状态）以及当前是否可见                                             |
+| `setRate(rate)` / `getRate()`                       | 播放速度与下拉框同步                                                                              |
+| `focusScore()`                                      | 让谱面获得键盘焦点                                                                                |
+| `getPlayer()`                                       | 获取底层 `ScorePlayer`                                                                            |
+| `setFollowPlayback(enabled)` / `isFollowPlayback()` | 开启/关闭自动滚动跟随当前播放音符（默认 `true`）                                                  |
+| `scrollToNote(noteIndex, behavior?)`                | 将指定音符滚动到可视区域（默认 `'smooth'`，可选 `'auto'`）                                        |
+| `setExternalPlayhead(state, options?)`              | 外部音源驱动高亮/滚动：`{ beat }`、`{ seconds }`、`{ noteIndex }`、`{ playing: false }` 或 `null` |
+| `attachAudioElement(media, options?)`               | 绑定 `<audio>` / `<video>`，按 `currentTime` 自动高亮并滚动；返回解绑函数                         |
+| `detachAudioElement()`                              | 解绑当前外部媒体元素                                                                              |
 
 ### 播放控制
 
@@ -100,6 +106,33 @@ editor.on('rateChange', (rate) => {});
 ```
 
 配置项中的回调（`onChange` 等）与 `on(...)` 监听会同时触发。
+
+## 外部音频 / 乐音源同步
+
+当外部乐器音源或伴奏音频独立播放时，可通过 `attachAudioElement` 或 `setExternalPlayhead` 驱动乐谱自动标注与滚动：
+
+```ts
+const audio = document.querySelector('audio')!;
+const detach = editor.attachAudioElement(audio, {
+  offsetSeconds: 1.5, // 可选：音频中对应乐谱第 0 拍的秒数
+  tempo: 96, // 可选：外部速度（BPM），默认使用 score.tempo
+});
+
+detach(); // 解绑并清除高亮
+
+// 或由自定义时钟 / 外部音源主动推送位置：
+editor.setExternalPlayhead({ beat: 12.5 });
+editor.setExternalPlayhead({ seconds: 8.4 });
+editor.setExternalPlayhead({ noteIndex: 4 });
+editor.setExternalPlayhead({ playing: false }); // 暂停/结束 → 清除高亮
+
+editor.setFollowPlayback(false); // 关闭自动滚动
+editor.scrollToNote(4, 'smooth'); // 手动滚动到指定音符
+```
+
+- 对应音符会加上 `.is-playing` 高亮并派发 `playhead` 事件；`followPlayback`（默认 `true`）仅在音符变化时以 `block: 'nearest'` 滚动到可视区域。
+- 外部音频开始播放会暂停内部 `ScorePlayer`；点击编辑器播放/切换播放会暂停已绑定的外部媒体。
+- `attachAudioElement` 监听 `play` / `pause` / `ended` / `seeked`，播放期间用 `requestAnimationFrame` 持续同步；卸载时请调用返回的清理函数或 `detachAudioElement()`。
 
 ## 编辑行为
 

@@ -175,3 +175,10 @@ editor.downloadPDF();
 - **可开关水印**：`@duoscore/render` 的 `RenderOptions.watermark` 支持字符串或 `{ text, enabled?, opacity?, fontSize?, angle?, color? }`，`enabled: false` 或空字符串时不渲染；水印以斜向平铺方式绘制在背景之上、谱面之下。
 - **API**：`@duoscore/editor` 配置支持 `watermark`，新增 `setWatermark()` / `setWatermarkEnabled()` / `getWatermark()` / `isWatermarkEnabled()`；`<duoscore-editor>` 支持 `watermark` 与 `watermark-enabled` 属性及同名方法；`@duoscore/react` 支持 `watermark` / `watermarkEnabled` props 与 ref 方法。
 - **导出同步**：SVG / PNG / PDF 的导出选项均支持 `watermark`，编辑器当前水印会自动带入导出；落地页支持 `?watermark=文本` 与 `watermarkEnabled=false` 便于测试。
+
+## 15. 外部音频 / 乐器音源同步与自动滚动
+
+- **自动滚动跟随**：编辑器新增 `followPlayback` 配置（默认 `true`）与 `setFollowPlayback()` / `isFollowPlayback()` / `scrollToNote(noteIndex, behavior?)`；播放或外部同步时在音符变化处以 `block: 'nearest'` 自动滚动到当前音符。
+- **外部音源 API**：`setExternalPlayhead({ beat | seconds | noteIndex | playing: false } | null, { offsetSeconds?, tempo? })` 可直接由外部时钟/乐器驱动高亮与滚动；`attachAudioElement(media, { offsetSeconds?, tempo? })` 绑定 `<audio>` / `<video>`，监听 `play` / `pause` / `ended` / `seeked` 并用 `requestAnimationFrame` 按 `currentTime` 同步，返回清理函数；`detachAudioElement()` 可手动解绑。
+- **标注与事件**：对应音符添加 `.is-playing` 高亮并派发 `playhead` 事件；外部播放会暂停内部 `ScorePlayer`，内部播放/暂停/停止会同步暂停已绑定的外部媒体。
+- **封装同步**：`<duoscore-editor>` 与 `@duoscore/react` 同步暴露上述方法与 `followPlayback` prop；中英文 API 文档与 AI Agent 指南已更新。

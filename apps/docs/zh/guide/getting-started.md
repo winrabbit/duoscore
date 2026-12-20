@@ -4,7 +4,7 @@ DuoScore 由一组小型 TypeScript 包组成，提供简谱 + 五线谱双谱�
 
 在线试用：[duoscore.codists.space](https://duoscore.codists.space)；npm 包：[npm · @duoscore/editor](https://www.npmjs.com/package/@duoscore/editor)。
 
-可选水印：在编辑器配置中传入 `watermark`（或 `<duoscore-editor watermark="...">`），或调用 `editor.setWatermark(...)` / `editor.setWatermarkEnabled(false/true)` 开关水印。倚音（和弦音记号）可在编辑器中选中音符后点击**倚音 / Grace**按钮或按 `G` 快捷键添加/移除（默认当前调音级 `1`），也可通过 `note.grace = { pitch }` 写入数据。
+可选水印：在编辑器配置中传入 `watermark`（或 `<duoscore-editor watermark="...">`），或调用 `editor.setWatermark(...)` / `editor.setWatermarkEnabled(false/true)` 开关水印。倚音（和弦音记号）可在编辑器中选中音符后点击**倚音 / Grace**按钮或按 `G` 快捷键添加/移除（默认当前调音级 `1`），也可通过 `note.grace = { pitch }` 写入数据。外部音频或乐器时钟播放时，可调用 `editor.attachAudioElement(audio)` 或 `editor.setExternalPlayhead({ beat })`，乐谱会自动高亮当前音符并滚动跟随（`followPlayback` 默认开启）。
 
 ## 安装
 

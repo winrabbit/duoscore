@@ -5,6 +5,8 @@ import {
   type DuoScoreEditor,
   type EditorConfig,
   type EditorEvents,
+  type ExternalPlayheadState,
+  type ExternalSyncOptions,
   type KnownLanguage,
   type LanguageSetting,
   type PDFExportOptions,
@@ -28,6 +30,8 @@ export interface DuoScoreProps {
   width?: number;
   rate?: number;
   autofocus?: boolean;
+  /** Keep the playing/active note visible by scrolling when playback advances. */
+  followPlayback?: boolean;
   /** Optional watermark text/config; omit or pass null to remove it. */
   watermark?: WatermarkSetting;
   /** Independently enable/disable the configured watermark. */
@@ -64,6 +68,12 @@ export interface DuoScoreHandle {
   setWatermarkEnabled(enabled: boolean): void;
   getWatermark(): WatermarkOptions | null;
   isWatermarkEnabled(): boolean;
+  setFollowPlayback(enabled: boolean): void;
+  isFollowPlayback(): boolean;
+  scrollToNote(noteIndex: number, behavior?: ScrollBehavior): void;
+  setExternalPlayhead(state: ExternalPlayheadState | null, options?: ExternalSyncOptions): void;
+  attachAudioElement(media: HTMLMediaElement, options?: ExternalSyncOptions): () => void;
+  detachAudioElement(): void;
   loadScore(score: Score | string | unknown): void;
   play(fromNoteIndex?: number): void;
   pause(): void;
@@ -108,6 +118,7 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       width: propsRef.current.width,
       rate: propsRef.current.rate,
       autofocus: propsRef.current.autofocus,
+      followPlayback: propsRef.current.followPlayback,
       watermark: propsRef.current.watermark,
       catalogs: propsRef.current.catalogs,
       onChange: (score) => {
@@ -175,6 +186,11 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
     if (editor) editor.setWatermarkEnabled(props.watermarkEnabled ?? true);
   }, [props.watermarkEnabled]);
 
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && props.followPlayback !== undefined) editor.setFollowPlayback(props.followPlayback);
+  }, [props.followPlayback]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -196,6 +212,13 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       setWatermarkEnabled: (enabled) => editorRef.current?.setWatermarkEnabled(enabled),
       getWatermark: () => editorRef.current?.getWatermark() ?? null,
       isWatermarkEnabled: () => editorRef.current?.isWatermarkEnabled() ?? false,
+      setFollowPlayback: (enabled) => editorRef.current?.setFollowPlayback(enabled),
+      isFollowPlayback: () => editorRef.current?.isFollowPlayback() ?? false,
+      scrollToNote: (noteIndex, behavior) => editorRef.current?.scrollToNote(noteIndex, behavior),
+      setExternalPlayhead: (state, options) => editorRef.current?.setExternalPlayhead(state, options),
+      attachAudioElement: (media, options) =>
+        editorRef.current?.attachAudioElement(media, options) ?? (() => undefined),
+      detachAudioElement: () => editorRef.current?.detachAudioElement(),
       loadScore: (score) => editorRef.current?.loadScore(score),
       play: (fromNoteIndex) => editorRef.current?.play(fromNoteIndex),
       pause: () => editorRef.current?.pause(),

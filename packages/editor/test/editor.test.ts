@@ -57,6 +57,63 @@ describe('DuoScoreEditor', () => {
     return div;
   }
 
+  it('follows an external playhead and audio element with highlight and scroll', () => {
+    const proto = Element.prototype as unknown as { scrollIntoView?: (options?: ScrollIntoViewOptions) => void };
+    const originalScroll = proto.scrollIntoView;
+    const scrollSpy = vi.fn();
+    proto.scrollIntoView = scrollSpy;
+    try {
+      const container = makeContainer();
+      const editor = create(container, {
+        score: createEmptyScore({
+          tempo: 120,
+          tracks: [{ name: 'M', notes: [createNote(60, 1), createNote(62, 1), createNote(64, 1), createNote(65, 1)] }],
+        }),
+        view: 'jianpu',
+      });
+      const { scoreEl } = mount(editor);
+      const playheads: Array<number | null> = [];
+      editor.on('playhead', (index) => playheads.push(index));
+      expect(editor.isFollowPlayback()).toBe(true);
+
+      editor.setExternalPlayhead({ beat: 0 });
+      expect(scoreEl.querySelector('[data-note-index="0"]')?.classList.contains('is-playing')).toBe(true);
+      expect(scrollSpy).toHaveBeenCalled();
+      editor.setExternalPlayhead({ beat: 2.5 });
+      expect(scoreEl.querySelector('[data-note-index="0"]')?.classList.contains('is-playing')).toBe(false);
+      expect(scoreEl.querySelector('[data-note-index="2"]')?.classList.contains('is-playing')).toBe(true);
+      editor.setExternalPlayhead({ noteIndex: 3 });
+      expect(scoreEl.querySelector('[data-note-index="3"]')?.classList.contains('is-playing')).toBe(true);
+      editor.setExternalPlayhead({ seconds: 1 }); // 120 BPM => beat 2 => note 2
+      expect(scoreEl.querySelector('[data-note-index="2"]')?.classList.contains('is-playing')).toBe(true);
+      editor.setExternalPlayhead({ playing: false });
+      expect(scoreEl.querySelectorAll('.ds-note-group.is-playing')).toHaveLength(0);
+      expect(playheads.at(-1)).toBeNull();
+
+      editor.setFollowPlayback(false);
+      scrollSpy.mockClear();
+      editor.setExternalPlayhead({ noteIndex: 0 });
+      expect(scrollSpy).not.toHaveBeenCalled();
+      expect(editor.isFollowPlayback()).toBe(false);
+
+      const media = document.createElement('audio');
+      let paused = false;
+      Object.defineProperty(media, 'paused', { get: () => paused, configurable: true });
+      Object.defineProperty(media, 'ended', { get: () => false, configurable: true });
+      Object.defineProperty(media, 'currentTime', { value: 1, writable: true, configurable: true });
+      const cleanup = editor.attachAudioElement(media, { tempo: 120 });
+      expect(scoreEl.querySelector('[data-note-index="2"]')?.classList.contains('is-playing')).toBe(true);
+      paused = true;
+      media.dispatchEvent(new Event('pause'));
+      expect(scoreEl.querySelectorAll('.ds-note-group.is-playing')).toHaveLength(0);
+      cleanup();
+      expect(typeof editor.detachAudioElement).toBe('function');
+    } finally {
+      if (originalScroll) proto.scrollIntoView = originalScroll;
+      else delete proto.scrollIntoView;
+    }
+  });
+
   it('adds and removes grace notes with the toolbar button and G shortcut', () => {
     const container = makeContainer();
     const editor = create(container, {

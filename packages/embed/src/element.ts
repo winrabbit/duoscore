@@ -4,6 +4,8 @@ import {
   DuoScoreEditor,
   resolveView,
   type EditorConfig,
+  type ExternalPlayheadState,
+  type ExternalSyncOptions,
   type KnownLanguage,
   type LanguageSetting,
   type PDFExportOptions,
@@ -314,6 +316,30 @@ export class DuoScoreElement extends HTMLElement {
 
   getPlayer(): ScorePlayer | null {
     return this.editor?.getPlayer() ?? null;
+  }
+
+  setFollowPlayback(enabled: boolean): void {
+    this.editor?.setFollowPlayback(enabled);
+  }
+
+  isFollowPlayback(): boolean {
+    return this.editor?.isFollowPlayback() ?? false;
+  }
+
+  scrollToNote(noteIndex: number, behavior: ScrollBehavior = 'smooth'): void {
+    this.editor?.scrollToNote(noteIndex, behavior);
+  }
+
+  setExternalPlayhead(state: ExternalPlayheadState | null, options: ExternalSyncOptions = {}): void {
+    this.editor?.setExternalPlayhead(state, options);
+  }
+
+  attachAudioElement(media: HTMLMediaElement, options: ExternalSyncOptions = {}): () => void {
+    return this.editor?.attachAudioElement(media, options) ?? (() => undefined);
+  }
+
+  detachAudioElement(): void {
+    this.editor?.detachAudioElement();
   }
 
   getEditor(): DuoScoreEditor | null {

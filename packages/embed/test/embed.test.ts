@@ -70,6 +70,9 @@ describe('<duoscore-editor>', () => {
     expect(el.exportScore('svg')).toContain('<svg');
     expect(typeof el.exportPNG).toBe('function');
     expect(typeof el.downloadPNG).toBe('function');
+    expect(typeof el.setExternalPlayhead).toBe('function');
+    expect(typeof el.attachAudioElement).toBe('function');
+    expect(typeof el.setFollowPlayback).toBe('function');
   });
 
   it('supports watermark attributes and API toggle', () => {

@@ -20,6 +20,7 @@ const editor = createEditor({
   width: 900, // fallback width before layout measurement
   rate: 1, // playback rate
   autofocus: false, // focus the score surface on mount
+  followPlayback: true, // auto-scroll the score to keep the active/playing note visible
   watermark: { text: 'Internal Draft', enabled: true }, // optional; string, object, or null/false
   // watermark: 'Internal Draft', // shorthand string form
   // watermark: { text: 'Internal Draft', enabled: false, opacity: 0.12, fontSize: 32, angle: -28 },
@@ -54,16 +55,21 @@ const editor = createEditor({
 
 ### Configuration
 
-| Method                                    | Description                                                                                           |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `setLanguage(setting)` / `getLanguage()`  | Explicit language forces it and hides the toolbar switch; `'auto'` resolves stored/browser language   |
-| `setTheme(setting)` / `getTheme()`        | Explicit theme forces it; `'auto'` resolves stored/system theme                                       |
-| `setRate(rate)` / `getRate()`             | Player rate + toolbar select                                                                          |
-| `setWatermark(watermark)`                 | Set/clear the watermark: string, `{ text, enabled?, opacity?, fontSize?, angle?, color? }`, or `null` |
-| `setWatermarkEnabled(enabled)`            | Show/hide the configured watermark without losing its text/style                                      |
-| `getWatermark()` / `isWatermarkEnabled()` | Read the configured watermark (with `enabled` flag) and whether it is currently visible               |
-| `focusScore()`                            | Move keyboard focus to the score surface                                                              |
-| `getPlayer()`                             | Underlying `ScorePlayer` (advanced use)                                                               |
+| Method                                              | Description                                                                                                                |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `setLanguage(setting)` / `getLanguage()`            | Explicit language forces it and hides the toolbar switch; `'auto'` resolves stored/browser language                        |
+| `setTheme(setting)` / `getTheme()`                  | Explicit theme forces it; `'auto'` resolves stored/system theme                                                            |
+| `setRate(rate)` / `getRate()`                       | Player rate + toolbar select                                                                                               |
+| `setWatermark(watermark)`                           | Set/clear the watermark: string, `{ text, enabled?, opacity?, fontSize?, angle?, color? }`, or `null`                      |
+| `setWatermarkEnabled(enabled)`                      | Show/hide the configured watermark without losing its text/style                                                           |
+| `getWatermark()` / `isWatermarkEnabled()`           | Read the configured watermark (with `enabled` flag) and whether it is currently visible                                    |
+| `focusScore()`                                      | Move keyboard focus to the score surface                                                                                   |
+| `getPlayer()`                                       | Underlying `ScorePlayer` (advanced use)                                                                                    |
+| `setFollowPlayback(enabled)` / `isFollowPlayback()` | Enable/disable auto-scrolling to the active/playing note (default `true`)                                                  |
+| `scrollToNote(noteIndex, behavior?)`                | Scroll a note into view (`'smooth'` default or `'auto'`)                                                                   |
+| `setExternalPlayhead(state, options?)`              | Drive highlight/scroll from an external source: `{ beat }`, `{ seconds }`, `{ noteIndex }`, `{ playing: false }` or `null` |
+| `attachAudioElement(media, options?)`               | Bind an `<audio>` / `<video>` element; auto-highlight and scroll from `currentTime`; returns cleanup                       |
+| `detachAudioElement()`                              | Detach the currently bound external media element                                                                          |
 
 The watermark is rendered behind the score (above the background) in both views and is carried into SVG/PNG/PDF exports and live preview. Passing `watermark: { text: 'Draft', enabled: false }` stores the watermark hidden; call `setWatermarkEnabled(true)` to reveal it. The toolbar export menu is unaffected and remains available in read-only mode.
 
@@ -116,6 +122,35 @@ editor.on('rateChange', (rate) => {});
 ```
 
 The callback options in `createEditor` (`onChange`, `onSelectionChange`, `onPlayStateChange`, `onThemeChange`, `onLanguageChange`) fire in addition to `on(...)` listeners.
+
+## External audio / instrument sync
+
+When an external instrument source or backing audio plays independently of the built-in player, drive the score highlight and auto-scroll with `attachAudioElement` or `setExternalPlayhead`:
+
+```ts
+const audio = document.querySelector('audio')!;
+const detach = editor.attachAudioElement(audio, {
+  offsetSeconds: 1.5, // optional: audio time where score beat 0 begins
+  tempo: 96, // optional: external tempo in BPM (defaults to score.tempo)
+});
+
+// Later: stop following and clear the highlight.
+detach();
+
+// Or push positions from a custom clock / external instrument:
+editor.setExternalPlayhead({ beat: 12.5 });
+editor.setExternalPlayhead({ seconds: 8.4 });
+editor.setExternalPlayhead({ noteIndex: 4 });
+editor.setExternalPlayhead({ playing: false }); // pause/stop -> clear highlight
+
+// Auto-scroll follows playback by default; can be toggled or triggered manually.
+editor.setFollowPlayback(false);
+editor.scrollToNote(4, 'smooth');
+```
+
+- The mapped note receives the `.is-playing` highlight and emits the `playhead` event; `followPlayback` (default `true`) scrolls it into view with `block: 'nearest'` only when the note changes.
+- Starting external playback pauses the internal `ScorePlayer`; starting the internal player/`togglePlay` pauses an attached external media element.
+- `attachAudioElement` listens to `play`/`pause`/`ended`/`seeked` and polls via `requestAnimationFrame` while playing; call the returned function (or `detachAudioElement()`) when unmounting.
 
 ## Editing behaviour
 
