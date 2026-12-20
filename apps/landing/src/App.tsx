@@ -241,10 +241,81 @@ function CopyButton({ text, label, copiedLabel }: { text: string; label: string;
   };
 
   return (
-    <button type="button" className="copy-btn" onClick={copy}>
+    <button type="button" className={copied ? 'copy-btn is-copied' : 'copy-btn'} onClick={copy}>
       {copied ? copiedLabel : label}
     </button>
   );
+}
+
+function renderHighlightedLine(line: string) {
+  const tokens = line.split(
+    /(\/\/.*$|'[^']*'|"[^"]*"|`[^`]*`|\b(?:import|from|const|let|var|export|return|async|await|new|function|if|else)\b)/g,
+  );
+  return tokens
+    .filter((token) => token !== '')
+    .map((token, index) => {
+      let className = 'code-token';
+      if (token.startsWith('//')) className = 'code-token code-comment';
+      else if (/^['"`]/.test(token)) className = 'code-token code-string';
+      else if (/^(import|from|const|let|var|export|return|async|await|new|function|if|else)$/.test(token)) {
+        className = 'code-token code-keyword';
+      }
+      return (
+        <span key={index} className={className}>
+          {token}
+        </span>
+      );
+    });
+}
+
+function CodeBlock({ code }: { code: string }) {
+  return (
+    <pre className="code-block">
+      <code>
+        {code.split('\n').map((line, index) => (
+          <span className="code-line" key={index}>
+            <span className="code-line-num" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <span className="code-line-content">{renderHighlightedLine(line)}</span>
+          </span>
+        ))}
+      </code>
+    </pre>
+  );
+}
+
+/** Reveal sections as they scroll into view; falls back to visible for reduced motion / old browsers. */
+function useReveal(): void {
+  useEffect(() => {
+    const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+    if (elements.length === 0) return;
+    const reduced =
+      typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      elements.forEach((element) => element.classList.add('is-revealed'));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+    );
+    elements.forEach((element) => observer.observe(element));
+    // Safety net so content is never left hidden if the observer is throttled.
+    const fallbackTimer = window.setTimeout(() => {
+      elements.forEach((element) => element.classList.add('is-revealed'));
+    }, 1800);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallbackTimer);
+    };
+  }, []);
 }
 
 export function App() {
@@ -271,6 +342,8 @@ export function App() {
       editorRef.current?.setTheme('auto');
     });
   }, []);
+
+  useReveal();
 
   const toggleLanguage = () => {
     const next: SiteLang = lang === 'en' ? 'zh' : 'en';
@@ -327,7 +400,7 @@ export function App() {
         <div className="container header-inner">
           <a className="brand" href="#top" aria-label="DuoScore">
             <span className="brand-mark" aria-hidden="true">
-              双
+              𝄞
             </span>
             <span className="brand-name">DuoScore</span>
             <span className="brand-version">v0.1</span>
@@ -374,6 +447,9 @@ export function App() {
       <main id="top">
         <section className="hero">
           <div className="hero-grain" aria-hidden="true" />
+          <span className="hero-clef" aria-hidden="true">
+            𝄞
+          </span>
           <div className="hero-ornament" aria-hidden="true">
             <span>3</span>
             <span>3</span>
@@ -441,7 +517,7 @@ export function App() {
 
         <section className="section demo-section" id="demo">
           <div className="container">
-            <div className="section-head">
+            <div className="section-head" data-reveal>
               <p className="eyebrow">
                 <span className="eyebrow-line" aria-hidden="true" />
                 {t('site.demo.eyebrow')}
@@ -465,7 +541,7 @@ export function App() {
 
         <section className="section features-section" id="features">
           <div className="container">
-            <div className="section-head">
+            <div className="section-head" data-reveal>
               <p className="eyebrow">
                 <span className="eyebrow-line" aria-hidden="true" />
                 {t('site.features.eyebrow')}
@@ -475,7 +551,12 @@ export function App() {
             </div>
             <div className="feature-grid">
               {FEATURE_CARDS.map((card, index) => (
-                <article key={card.id} className={`feature-card ${card.span}`}>
+                <article
+                  key={card.id}
+                  className={`feature-card ${card.span}`}
+                  data-reveal
+                  style={{ animationDelay: `${(index % 4) * 60}ms` }}
+                >
                   <div className="feature-card-top">
                     <span className="feature-icon">
                       <FeatureIcon id={card.id} />
@@ -492,7 +573,7 @@ export function App() {
 
         <section className="section start-section" id="start">
           <div className="container">
-            <div className="section-head">
+            <div className="section-head" data-reveal>
               <p className="eyebrow">
                 <span className="eyebrow-line" aria-hidden="true" />
                 {t('site.start.eyebrow')}
@@ -500,30 +581,34 @@ export function App() {
               <h2 className="section-title">{t('site.start.title')}</h2>
             </div>
             <div className="code-grid">
-              <div className="code-panel">
+              <div className="code-panel" data-reveal>
                 <div className="code-panel-head">
                   <span className="code-panel-label">
-                    <span className="code-dot" aria-hidden="true" />
+                    <span className="code-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
                     {t('site.start.npm')}
                   </span>
                   <CopyButton text={NPM_SNIPPET} label={t('site.start.copy')} copiedLabel={t('site.start.copied')} />
                 </div>
-                <pre className="code-block">
-                  <code>{NPM_SNIPPET}</code>
-                </pre>
+                <CodeBlock code={NPM_SNIPPET} />
                 <p className="code-note">{t('site.start.npmNote')}</p>
               </div>
-              <div className="code-panel">
+              <div className="code-panel" data-reveal style={{ animationDelay: '80ms' }}>
                 <div className="code-panel-head">
                   <span className="code-panel-label">
-                    <span className="code-dot" aria-hidden="true" />
+                    <span className="code-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
                     {t('site.start.script')}
                   </span>
                   <CopyButton text={SCRIPT_SNIPPET} label={t('site.start.copy')} copiedLabel={t('site.start.copied')} />
                 </div>
-                <pre className="code-block">
-                  <code>{SCRIPT_SNIPPET}</code>
-                </pre>
+                <CodeBlock code={SCRIPT_SNIPPET} />
                 <p className="code-note">{t('site.start.scriptNote')}</p>
               </div>
             </div>
@@ -532,7 +617,7 @@ export function App() {
 
         <section className="section packages-section" id="packages">
           <div className="container">
-            <div className="section-head">
+            <div className="section-head" data-reveal>
               <p className="eyebrow">
                 <span className="eyebrow-line" aria-hidden="true" />
                 {t('site.arch.eyebrow')}
@@ -542,7 +627,12 @@ export function App() {
             </div>
             <ol className="package-list">
               {PACKAGE_KEYS.map((pkg, index) => (
-                <li key={pkg.name} className="package-row">
+                <li
+                  key={pkg.name}
+                  className="package-row"
+                  data-reveal
+                  style={{ animationDelay: `${Math.min(index, 5) * 40}ms` }}
+                >
                   <span className="package-index">0{index + 1}</span>
                   <code className="package-name">{pkg.name}</code>
                   <span className="package-desc">{t(`site.pkg.${pkg.key}`)}</span>
@@ -555,10 +645,31 @@ export function App() {
       </main>
 
       <footer className="site-footer">
+        <div className="container">
+          <div className="footer-cta" data-reveal>
+            <div className="footer-cta-copy">
+              <span className="eyebrow">
+                <span className="eyebrow-line" aria-hidden="true" />
+                {t('site.footer.ctaEyebrow')}
+              </span>
+              <h2 className="footer-cta-title">{t('site.footer.ctaTitle')}</h2>
+              <p className="footer-cta-text">{t('site.footer.ctaText')}</p>
+            </div>
+            <div className="footer-cta-actions">
+              <a className="btn btn-primary" href="#demo">
+                {t('site.hero.cta.demo')}
+                <ArrowIcon />
+              </a>
+              <a className="btn btn-ghost" href={DOCS_URL}>
+                {t('site.footer.docs')}
+              </a>
+            </div>
+          </div>
+        </div>
         <div className="container footer-main">
           <div className="footer-brand">
             <span className="brand-mark" aria-hidden="true">
-              双
+              𝄞
             </span>
             <p className="footer-tagline">{t('site.footer.tagline')}</p>
           </div>

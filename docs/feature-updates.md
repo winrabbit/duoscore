@@ -130,6 +130,8 @@ editor.downloadPDF();
 - 新增核心 API：`createJingleBellsScore()`、`createTwinkleTwinkleScore()`、`DEMO_SONG_IDS`、`DEMO_SCORES`、`getDemoScore(id)`、`createDemoScoreById(id)`。
 - Demo 栏新增“示例曲目”下拉，可切换多首示例曲；当前选择与编辑内容保存到 `localStorage`（`duoscore.landing.demo.v1`、`duoscore.landing.demo.song`），刷新后保留；“恢复示例”重新加载当前选中的示例曲。
 - 修复记谱区域偶发蓝色焦点边框：移除 `.ds-score` 的 focus outline，并显式设置 `.ds-score:focus` / `:focus-visible` 的 `outline: none; box-shadow: none;`；其他按钮/输入控件的键盘焦点提示保留。
+- 品牌标识由“双”字改为高音谱号 `𝄞` 设计：橙色渐变圆角方块 + 音乐字体谱号，落地页头部/页脚、favicon 与文档站 logo 同步更新。
+- 落地页视觉优化：首屏增加谱号水印与标题笔触高亮，特性卡片/代码块/包列表升级层次与悬停反馈，Demo 操作栏重组为状态区 + 导出分组，页脚新增 CTA 区块，并加入滚动渐显动效与移动端适配。
 
 ## 10. 包与 API 变更速查
 

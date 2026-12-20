@@ -92,7 +92,7 @@ export default defineConfig({
       'link',
       {
         rel: 'icon',
-        href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2410c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fffaf5'%3E%E5%8F%8C%3C/text%3E%3C/svg%3E",
+        href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2410c'/%3E%3Ctext x='32' y='48' font-family='Apple Symbols,Segoe UI Symbol,Noto Music,serif' font-size='42' text-anchor='middle' fill='%23fffaf5'%3E%F0%9D%84%9E%3C/text%3E%3C/svg%3E",
       },
     ],
     ['meta', { name: 'theme-color', content: '#fffdf8' }],
@@ -112,6 +112,7 @@ export default defineConfig({
       title: 'DuoScore',
       description: 'Open-source dual-notation score editor for the web.',
       themeConfig: {
+        logo: '/logo.svg',
         nav: [
           { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
           { text: 'API', link: '/api/editor', activeMatch: '/api/' },
@@ -141,6 +142,7 @@ export default defineConfig({
       title: 'DuoScore 文档',
       description: '开源双谱（简谱 + 五线谱）乐谱编辑器，TypeScript 实现，MIT 协议。',
       themeConfig: {
+        logo: '/logo.svg',
         nav: [
           { text: '指南', link: '/zh/guide/getting-started', activeMatch: '/zh/guide/' },
           { text: 'API', link: '/zh/api/editor', activeMatch: '/zh/api/' },

@@ -195,11 +195,12 @@ export function DemoEditor(props: DemoEditorProps) {
   return (
     <div className="demo-shell">
       <div className="demo-bar">
-        <span className={`demo-status${saved ? ' is-saved' : ''}`}>
-          <span className="demo-status-dot" aria-hidden="true" />
-          {saved ? t('site.demo.saved') : t('site.demo.notSaved')}
-        </span>
-        <div className="demo-actions">
+        <div className="demo-bar-info">
+          <span className={`demo-status${saved ? ' is-saved' : ''}`}>
+            <span className="demo-status-dot" aria-hidden="true" />
+            {saved ? t('site.demo.saved') : t('site.demo.notSaved')}
+          </span>
+          <span className="demo-bar-sep" aria-hidden="true" />
           <select
             className="chip-select"
             data-demo-song
@@ -217,31 +218,44 @@ export function DemoEditor(props: DemoEditorProps) {
           </select>
           <button
             type="button"
-            className="chip-btn"
+            className="chip-btn chip-btn-toggle"
             aria-pressed={readonly}
             onClick={toggleReadonly}
             title={t('site.demo.readonly')}
           >
+            <span className="toggle-indicator" aria-hidden="true" />
             {t('site.demo.readonly')}
           </button>
-          <button type="button" className="chip-btn" onClick={resetSample} disabled={readonly}>
+        </div>
+        <div className="demo-actions">
+          <button type="button" className="chip-btn chip-btn-quiet" onClick={resetSample} disabled={readonly}>
             {t('site.demo.reset')}
           </button>
-          <button type="button" className="chip-btn" onClick={clearScore} disabled={readonly}>
+          <button type="button" className="chip-btn chip-btn-quiet" onClick={clearScore} disabled={readonly}>
             {t('site.demo.clear')}
           </button>
-          <button type="button" className="chip-btn chip-btn-strong" onClick={() => void exportScore('json')}>
-            {labelFor('json', 'site.demo.export')}
-          </button>
-          <button type="button" className="chip-btn" onClick={() => void exportScore('musicxml')}>
-            {labelFor('musicxml', 'site.demo.exportMusicXml')}
-          </button>
-          <button type="button" className="chip-btn" onClick={() => void exportScore('midi')}>
-            {labelFor('midi', 'site.demo.exportMidi')}
-          </button>
-          <button type="button" className="chip-btn" onClick={() => void exportScore('pdf')} disabled={exportingPdf}>
-            {exportingPdf ? t('site.demo.exported') : labelFor('pdf', 'site.demo.exportPdf')}
-          </button>
+          <div className="demo-export-group" role="group" aria-label={t('site.demo.exportLabel')}>
+            <span className="demo-export-label" aria-hidden="true">
+              {t('site.demo.exportLabel')}
+            </span>
+            <button type="button" className="export-btn export-btn-primary" onClick={() => void exportScore('json')}>
+              {labelFor('json', 'site.demo.export')}
+            </button>
+            <button type="button" className="export-btn" onClick={() => void exportScore('musicxml')}>
+              {labelFor('musicxml', 'site.demo.exportMusicXml')}
+            </button>
+            <button type="button" className="export-btn" onClick={() => void exportScore('midi')}>
+              {labelFor('midi', 'site.demo.exportMidi')}
+            </button>
+            <button
+              type="button"
+              className="export-btn"
+              onClick={() => void exportScore('pdf')}
+              disabled={exportingPdf}
+            >
+              {exportingPdf ? t('site.demo.exported') : labelFor('pdf', 'site.demo.exportPdf')}
+            </button>
+          </div>
         </div>
       </div>
       <div ref={containerRef} className="demo-editor" />
