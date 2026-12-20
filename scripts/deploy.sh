@@ -80,9 +80,9 @@ npm_version_published() {
 }
 
 npm_publish() {
-  local name="$1" dir="$2"
-  shift 2
-  (cd "packages/$dir" && pnpm publish --access public --registry="$NPM_REGISTRY" "$@")
+  local dir="$1"
+  shift
+  (cd "packages/$dir" && pnpm publish "$@")
 }
 
 deploy_npm() {
@@ -113,7 +113,7 @@ deploy_npm() {
     echo
   fi
 
-  local args=(--access public --registry="$NPM_REGISTRY")
+  local args=(--access public --registry="$NPM_REGISTRY" --no-git-checks)
   if [[ -n "$otp" ]]; then
     args+=(--otp="$otp")
   fi
@@ -121,12 +121,12 @@ deploy_npm() {
   for dir in "${pending[@]}"; do
     name="$(node -p "require('./packages/$dir/package.json').name")"
     version="$(node -p "require('./packages/$dir/package.json').version")"
-    if ! npm_publish "$name" "$dir" "${args[@]}"; then
+    if ! npm_publish "$dir" "${args[@]}"; then
       if [[ -t 0 ]]; then
         read -r -s -p "Publish failed for $name@$version. Enter a fresh npm OTP to retry (or leave empty to stop): " otp
         echo
         if [[ -n "$otp" ]]; then
-          npm_publish "$name" "$dir" --access public --registry="$NPM_REGISTRY" --otp="$otp"
+          npm_publish "$dir" --access public --registry="$NPM_REGISTRY" --no-git-checks --otp="$otp"
           continue
         fi
       fi
