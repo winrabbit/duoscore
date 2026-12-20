@@ -1,22 +1,23 @@
 # DuoScore
 
-**One score. Two notations.** A source-available TypeScript score editor for the web with native **jianpu (numbered notation)** and **staff notation** views over a single data model, audio-clock playback, drag-to-loop practice, and a one-script embeddable Web Component.
+**One score. Two notations.** A source-available TypeScript score editor for the web with native **jianpu (numbered notation)** and **staff notation** views over a single data model — keyboard-first editing with grace notes and sharp accidentals, audio-clock playback with external audio sync, drag-to-loop practice, six-format import/export, watermarks, read-only mode, and a one-script embeddable Web Component.
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc) [![NO CLAUDE](https://img.shields.io/badge/NO-CLAUDE-b91c1c)](https://github.com/the-shop/mitnc)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc) [![NO CLAUDE](https://img.shields.io/badge/NO-CLAUDE-b91c1c)](https://github.com/the-shop/mitnc) [![npm](https://img.shields.io/npm/v/@duoscore/editor?label=npm)](https://www.npmjs.com/package/@duoscore/editor)
 
 **Live demo:** [duoscore.codists.space](https://duoscore.codists.space) · **npm:** [`@duoscore/editor`](https://www.npmjs.com/package/@duoscore/editor) · **GitHub:** [winrabbit/duoscore](https://github.com/winrabbit/duoscore)
 
-[![DuoScore editor screenshot](./docs/assets/editor-demo.png)](https://duoscore.codists.space)
+[![DuoScore editor screenshot — Midu Mountain Song in jianpu view with grace notes and toolbar controls](./docs/assets/editor-demo.png)](https://duoscore.codists.space)
 
 [简体中文](./README.zh-CN.md) · [Documentation](./apps/docs) · [Live demo source](./apps/landing) · [npm org](https://www.npmjs.com/org/duoscore)
 
 ## Why DuoScore?
 
-- **Single data model** — staff and jianpu are two pure SVG views of the same `Score`. Transposition, cursor movement and section looping are implemented once and stay in sync across views.
-- **Zero-drift playback** — note events are scheduled against `AudioContext.currentTime` with a 200 ms lookahead; the highlight cursor reads the same clock.
-- **Loop practice** — drag across notes (or double-click a measure) to loop a phrase, with tied notes included whole and 0.5×–2× speed.
-- **Keyboard-first jianpu entry** — digits 1–7, rests, dots, ties, octaves, durations, per-note lyrics and undo/redo.
-- **Embed anywhere** — copy the `dist` CDN bundle (all runtime code in one minified file), use the `<duoscore-editor>` custom element, install `@duoscore/editor` from npm with React/Vue/vanilla JS, or bridge via iframe `postMessage`.
+- **Single data model** — staff and jianpu are two pure SVG views of the same `Score`, sharing a printed-style header, title/author, continuous selection bands and remembered view preference. Transposition, cursor movement and section looping stay in sync across views.
+- **Zero-drift playback & external sync** — note events are scheduled against `AudioContext.currentTime` with a 200 ms lookahead; the highlight cursor reads the same clock. Bind an `<audio>` / `<video>` element with `attachAudioElement()` or drive playback from any instrument clock with `setExternalPlayhead()`, with automatic scroll-follow.
+- **Loop practice** — drag across notes (or double-click a measure) to loop a phrase, with tied notes included whole, non-contiguous multi-select support and 0.5×–2× speed.
+- **Keyboard-first jianpu entry** — digits 1–7, rests, dots, ties, octaves, durations, grace notes with a 1–7 degree selector, `#` sharp accidentals (♯), inline title/author editing, per-note lyrics, Shift/Ctrl multi-select copy/paste and full undo/redo.
+- **Import & export six formats** — import JSON, MusicXML and MIDI from the toolbar or `importFile()`; export JSON, MusicXML, MIDI, SVG, PNG and PDF (with optional watermark) from the editor, Web Component or React ref.
+- **Embed anywhere, API-controlled** — copy the `dist` CDN bundle (all runtime code in one minified file), use `<duoscore-editor>` with Shadow DOM isolation, install from npm with React/Vue/vanilla JS, or bridge via iframe `postMessage`. Toggle import/export, theme/language, watermark and read-only mode through configuration attributes or runtime methods; disabling theme/language follows the OS color scheme or browser language.
 - **Bilingual + themed by default** — English and Chinese with browser detection and `localStorage` memory; light/dark themes driven by CSS custom properties that hosts can override.
 
 ## Quick start
@@ -34,22 +35,29 @@ import { createDemoScore } from '@duoscore/core';
 const editor = createEditor({
   container: document.querySelector('#score')!,
   score: createDemoScore(),
-  view: 'jianpu', // or 'staff'
+  view: 'auto', // 'staff' | 'jianpu' | 'auto' (remembered)
   lang: 'auto', // auto | en | zh
   theme: 'auto', // auto | light | dark
+  importEnabled: true,
+  exportEnabled: true,
+  themeEnabled: true, // false: always follow the system color scheme
+  languageEnabled: true, // false: always follow the browser/system language
 });
 
 editor.on('change', (score) => localStorage.setItem('score', JSON.stringify(score)));
 editor.setLoopRange(8, 16);
+editor.attachAudioElement(audioEl); // optional: follow an external audio clock
 editor.play();
 ```
+
+Toolbar import/export and automation APIs: `await editor.importFile(file)` accepts `.json` / `.musicxml` / `.xml` / `.mid` / `.midi`; `editor.downloadScore('svg' | 'png' | 'pdf' | 'musicxml' | 'midi' | 'json')` triggers browser downloads with the current watermark; runtime toggles include `setImportEnabled()`, `setExportEnabled()`, `setThemeEnabled()`, `setLanguageEnabled()`, `setReadonly()`, `setWatermarkEnabled()` and `setFollowPlayback()`.
 
 ### One script tag (CDN / Web Component)
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@duoscore/embed@latest/dist/duoscore.min.js"></script>
 
-<duoscore-editor view="jianpu" lang="auto" theme="auto" readonly="false" src="/scores/demo.json"> </duoscore-editor>
+<duoscore-editor view="auto" lang="auto" theme="auto" readonly="false" src="/scores/demo.json"> </duoscore-editor>
 ```
 
 ```js
@@ -60,13 +68,24 @@ el.addEventListener('change', (e) => save(e.detail.score));
 el.addEventListener('selectionChange', (e) => console.log(e.detail.selection));
 ```
 
+Element attributes include `view`, `lang`, `theme`, `readonly`, `import-enabled`, `export-enabled`, `theme-enabled`, `language-enabled`, `watermark` and `watermark-enabled`; methods mirror the editor API (`importFile`, `exportSVG`, `exportPNG`, `exportPDF`, `setWatermark`, `setExternalPlayhead`, `attachAudioElement`, …).
+
 ### React
 
 ```tsx
 import { DuoScore } from '@duoscore/react';
 import { createDemoScore } from '@duoscore/core';
 
-<DuoScore score={createDemoScore()} view="jianpu" lang="auto" theme="auto" />;
+<DuoScore
+  score={createDemoScore()}
+  view="auto"
+  lang="auto"
+  theme="auto"
+  importEnabled
+  exportEnabled
+  themeEnabled
+  languageEnabled
+/>;
 ```
 
 See the [docs](./apps/docs) for Vue, vanilla JS, Web Component and iframe guides.
@@ -75,28 +94,28 @@ See the [docs](./apps/docs) for Vue, vanilla JS, Web Component and iframe guides
 
 Coding agents can use DuoScore headlessly or drive the real browser editor. The canonical instruction sheet is [`AGENTS.md`](./AGENTS.md); full guide: [AI agents](./apps/docs/guide/ai-agents.md) ([中文](./apps/docs/zh/guide/ai-agents.md)).
 
-- **Headless data & SVG**: use `@duoscore/core` (`createEmptyScore`, `createNote`, `validateScore`, `transposeScore`), `@duoscore/render` (`render`) and `@duoscore/io` (`exportJSON`, `exportMusicXML`, `exportMIDI`). No browser needed.
-- **Interactive editor**: mount `createEditor` or `<duoscore-editor>`; edit via `loadScore` / `setTitle` / `setLoopRange` / `setView` and read state via `getScore()` or the `change` event. `Score` JSON is the source of truth — never parse rendered SVG or edit `.ds-*` DOM to change notes.
-- **Deterministic automation**: pass explicit `view` / `lang` / `theme`, wait for `.ds-root`, and use stable selectors `.ds-toolbar`, `.ds-score`, `[data-action="..."]`, `[data-note-index]`. Playwright CSS locators pierce the open Shadow DOM.
-- **Units**: `pitch` is MIDI (`60 = C4`, `REST = -1`), `duration` is quarter-note units (`1 = quarter`), `key` is semitones from C (`0 = 1=C`); barlines are derived.
+- **Headless data & SVG**: use `@duoscore/core` (`createEmptyScore`, `createNote`, `validateScore`, `transposeScore`), `@duoscore/render` (`render`) and `@duoscore/io` (`exportJSON`, `exportMusicXML`, `exportMIDI`, `exportSVG`; PNG/PDF need a browser Canvas). No browser needed for data, SVG, MusicXML and MIDI.
+- **Interactive editor**: mount `createEditor` or `<duoscore-editor>`; edit via `loadScore` / `setTitle` / `importFile` / `setLoopRange` / `setView` and read state via `getScore()` or the `change` event. `Score` JSON is the source of truth — never parse rendered SVG or edit `.ds-*` DOM to change notes.
+- **Deterministic automation**: pass explicit `view` / `lang` / `theme`, wait for `.ds-root`, and use stable selectors `.ds-toolbar`, `.ds-score`, `[data-action="..."]`, `[data-note-index]`. Playwright CSS locators pierce the open Shadow DOM. Toolbar hooks include `sharp`, `grace`, `grace-degree`, `import`, `import-file`, `export`, `watermark`, etc.
+- **Units & features**: `pitch` is MIDI (`60 = C4`, `REST = -1`), `duration` is quarter-note units (`1 = quarter`), `key` is semitones from C (`0 = 1=C`); barlines are derived. Optional `note.grace = { pitch }` adds a grace note; accidentals are derived from pitch vs. key (`#4` = degree 4 raised one semitone). Toggle features through `setImportEnabled`, `setExportEnabled`, `setThemeEnabled`, `setLanguageEnabled`, `setReadonly`, `setWatermark` and `setFollowPlayback`.
 
 Paste this into an agent before it integrates DuoScore:
 
 ```text
-Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/MusicXML/MIDI/PDF, and @duoscore/editor or <duoscore-editor> for the UI. Treat Score JSON as the source of truth; do not scrape or edit rendered SVG/DOM. Prefer loadScore/getScore/export* APIs over synthetic clicks, set view/lang/theme explicitly, and verify state with getScore() or the change event.
+Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/MusicXML/MIDI/SVG/PNG/PDF, and @duoscore/editor or <duoscore-editor> for the UI. Treat Score JSON as the source of truth; do not scrape or edit rendered SVG/DOM. Prefer loadScore/getScore/importFile/export* APIs over synthetic clicks, set view/lang/theme explicitly, and verify state with getScore() or the change event.
 ```
 
 ## Packages
 
-| Package                                 | Description                                                                                          |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [`@duoscore/core`](./packages/core)     | Data model, commands, undo/redo history, durations, pitch/key mapping, JSON validation, demo scores  |
-| [`@duoscore/render`](./packages/render) | Pure-function SVG renderers for staff and jianpu views, theme tokens                                 |
-| [`@duoscore/player`](./packages/player) | AudioContext lookahead scheduler, loop/rate control, default Web Audio synth, injectable instruments |
-| [`@duoscore/editor`](./packages/editor) | Framework-agnostic editor controller, toolbar, selection, i18n catalogues and theme helpers          |
-| [`@duoscore/io`](./packages/io)         | JSON, MusicXML, MIDI, SVG, PNG and PDF import/export                                                 |
-| [`@duoscore/embed`](./packages/embed)   | `<duoscore-editor>` Web Component, `attachIframeBridge`, IIFE CDN bundle (`dist/duoscore.min.js`)    |
-| [`@duoscore/react`](./packages/react)   | React binding component and imperative ref API                                                       |
+| Package                                 | Description                                                                                                                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [`@duoscore/core`](./packages/core)     | Data model, commands, undo/redo history, durations, pitch/key mapping, selection, JSON validation, demo scores                    |
+| [`@duoscore/render`](./packages/render) | Pure-function SVG renderers for staff and jianpu, printed headers, grace notes, selection bands, watermarks and theme tokens      |
+| [`@duoscore/player`](./packages/player) | AudioContext lookahead scheduler, loop/rate control, default Web Audio synth, injectable instruments                              |
+| [`@duoscore/editor`](./packages/editor) | Framework-agnostic editor controller, toolbar, import/export, watermark, read-only, external sync, i18n/theme toggles and helpers |
+| [`@duoscore/io`](./packages/io)         | JSON, MusicXML, MIDI, SVG, PNG and PDF import/export                                                                              |
+| [`@duoscore/embed`](./packages/embed)   | `<duoscore-editor>` Web Component, `attachIframeBridge`, IIFE CDN bundle (`dist/duoscore.min.js`)                                 |
+| [`@duoscore/react`](./packages/react)   | React binding component and imperative ref API                                                                                    |
 
 Each package emits ESM + CJS + `.d.ts` and is tree-shakable. All packages are source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc).
 
@@ -118,7 +137,7 @@ Requirements: Node 20+ (developed on Node 26), pnpm 12 (via `packageManager`), B
 
 ```bash
 pnpm install
-pnpm test          # Vitest unit tests (94 tests across core/render/player/editor/io/embed/react)
+pnpm test          # Vitest unit tests (core/render/player/editor/io/embed/react)
 pnpm typecheck     # all packages and apps
 pnpm lint          # ESLint
 pnpm build         # packages (tsup) then apps (Vite / VitePress)
@@ -146,10 +165,10 @@ Live site: https://duoscore.codists.space · npm: https://www.npmjs.com/package/
 
 ## Status
 
-This repository implements the v0.1 MVP plus several v0.2/v0.3 items:
+Current release: **`0.2.1`**.
 
-- **Done** — core model & commands/history; printed-style jianpu renderer with extension dashes; staff renderer with matching header and selection bands; player with lookahead scheduling, loop, frame-synced cursor and rate control; editor keyboard entry, per-note octave buttons, title/author editing, lyrics, Shift/Ctrl multi-select and multi-note copy/paste, selection drag/double-click, undo/redo, transposition, read-only mode, JSON/MusicXML/MIDI/PDF export; i18n (en/zh) and light/dark tokens; landing page with persisted live demo (selectable sample songs incl. Ode to Joy, Jingle Bells, Twinkle) and read-only preview; bilingual docs site; JSON + MusicXML + MIDI + PDF io; `@duoscore/embed` Web Component & IIFE bundle; `@duoscore/react`.
-- **Not included** — OMR, live MIDI recording, tablature, chord stacks, multi-voice engraving, account/cloud storage. Full SoundFont integration remains a roadmap item (inject a custom `InstrumentSource` in the meantime).
+- **Done** — dual staff/jianpu views over one `Score` with printed-style headers, extension dashes and continuous selection bands; core commands/history, transposition, selection and demo songs (Ode to Joy, Jingle Bells, Twinkle, Midu Mountain Song); keyboard-first editing (title/author, lyrics, octave buttons, multi-select copy/paste, grace notes with 1–7 degree selector, `#` sharp accidentals); AudioContext playback with loop/rate/frame-synced cursor plus external audio/instrument sync and auto-scroll; read-only mode; import JSON/MusicXML/MIDI; export JSON/MusicXML/MIDI/SVG/PNG/PDF; optional watermark; API toggles for import/export, theme/language (follow system when disabled), read-only, watermark and follow-playback; en/zh i18n and light/dark themes; landing page with persisted live demo and bilingual docs; `@duoscore/embed` Web Component & IIFE bundle; `@duoscore/react`.
+- **Not included** — OMR or image/PDF score import, live MIDI recording, tablature, chord stacks, multi-voice engraving, account/cloud storage. Full SoundFont integration remains a roadmap item (inject a custom `InstrumentSource` in the meantime).
 
 ## License
 
