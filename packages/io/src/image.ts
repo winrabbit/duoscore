@@ -1,5 +1,5 @@
 import type { Score, ViewMode } from '@duoscore/core';
-import { DARK_TOKENS, LIGHT_TOKENS, renderWithLayout } from '@duoscore/render';
+import { DARK_TOKENS, LIGHT_TOKENS, renderWithLayout, type WatermarkSetting } from '@duoscore/render';
 
 export interface SVGExportOptions {
   /** Notation view to render. Defaults to `'staff'`. */
@@ -11,6 +11,8 @@ export interface SVGExportOptions {
   showTitle?: boolean;
   showLyrics?: boolean;
   padding?: number;
+  /** Optional watermark text or configuration (`{ text, enabled, opacity, fontSize, angle, color }`). */
+  watermark?: WatermarkSetting;
 }
 
 export interface PNGExportOptions extends SVGExportOptions {
@@ -47,6 +49,7 @@ function prepareSvg(score: Score, options: SVGExportOptions): PreparedSvg {
     showTitle: options.showTitle,
     showLyrics: options.showLyrics,
     padding: options.padding,
+    watermark: options.watermark,
   });
   const tokens = options.theme === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
   const inlineVars = Object.entries(tokens)

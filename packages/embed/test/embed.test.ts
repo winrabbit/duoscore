@@ -72,6 +72,33 @@ describe('<duoscore-editor>', () => {
     expect(typeof el.downloadPNG).toBe('function');
   });
 
+  it('supports watermark attributes and API toggle', () => {
+    const el = makeElement({ watermark: 'Internal Draft' });
+    expect(el.shadowRoot?.querySelector('.ds-watermark')).toBeTruthy();
+    expect(el.isWatermarkEnabled()).toBe(true);
+    expect(el.getWatermark()).toMatchObject({ text: 'Internal Draft', enabled: true });
+
+    el.setWatermarkEnabled(false);
+    expect(el.shadowRoot?.querySelector('.ds-watermark')).toBeNull();
+    expect(el.isWatermarkEnabled()).toBe(false);
+
+    el.setAttribute('watermark-enabled', 'true');
+    expect(el.shadowRoot?.querySelector('.ds-watermark')).toBeTruthy();
+
+    el.setAttribute('watermark-enabled', 'false');
+    expect(el.shadowRoot?.querySelector('.ds-watermark')).toBeNull();
+
+    el.setWatermark({ text: 'Confidential', enabled: true });
+    expect(el.shadowRoot?.querySelector('.ds-watermark')).toBeTruthy();
+    el.removeAttribute('watermark');
+    expect(el.shadowRoot?.querySelector('.ds-watermark')).toBeNull();
+
+    const disabledAttr = makeElement({ watermark: 'Hidden', 'watermark-enabled': 'false' });
+    expect(disabledAttr.shadowRoot?.querySelector('.ds-watermark')).toBeNull();
+    disabledAttr.setWatermarkEnabled(true);
+    expect(disabledAttr.shadowRoot?.querySelector('.ds-watermark')).toBeTruthy();
+  });
+
   it('reflects attributes including readonly and theme', () => {
     const el = makeElement({ readonly: 'true', theme: 'dark', lang: 'zh', view: 'staff' });
     const root = el.shadowRoot?.querySelector('.ds-root') as HTMLElement;

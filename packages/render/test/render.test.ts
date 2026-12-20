@@ -162,6 +162,23 @@ describe('jianpu rendering', () => {
     expect(staff).not.toContain('NaN');
   });
 
+  it('renders an optional watermark and respects enabled=false', () => {
+    const score = createDemoScore();
+    const withString = render(score, 'jianpu', { watermark: 'Internal Draft' });
+    expect(withString).toContain('class="ds-watermark"');
+    expect(withString).toContain('Internal Draft');
+    const withOptions = render(score, 'staff', {
+      watermark: { text: 'A & B', opacity: 0.2, fontSize: 40, angle: -20, color: '#ff0000' },
+    });
+    expect(withOptions).toContain('A &amp; B');
+    expect(withOptions).toContain('opacity="0.2"');
+    expect(withOptions).toContain('rotate(-20)');
+    const hidden = render(score, 'jianpu', { watermark: { text: 'Hidden', enabled: false } });
+    expect(hidden).not.toContain('ds-watermark');
+    const empty = render(score, 'jianpu', { watermark: '   ' });
+    expect(empty).not.toContain('ds-watermark');
+  });
+
   it('renders an empty score gracefully', () => {
     const score = createEmptyScore();
     const svg = render(score, 'jianpu');

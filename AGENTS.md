@@ -90,7 +90,9 @@ el.addEventListener('change', (event) => {
 });
 ```
 
-Attributes: `view`, `lang`, `theme`, `readonly`, `src`, `rate`, `shadow`, `width`, `autofocus`. Methods include `loadScore`, `getScore`, `setTitle`, `setComposer`, `exportScore` / `exportJSON` / `exportMusicXML` / `exportMIDI` / `exportSVG` / `exportPNG` / `exportPDF`, `downloadScore` / `downloadSVG` / `downloadPNG` / `downloadPDF`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getEditor`, `reload`.
+Attributes: `view`, `lang`, `theme`, `readonly`, `src`, `rate`, `shadow`, `width`, `autofocus`, `watermark`, `watermark-enabled`. Methods include `loadScore`, `getScore`, `setTitle`, `setComposer`, `setWatermark` / `setWatermarkEnabled` / `getWatermark` / `isWatermarkEnabled`, `exportScore` / `exportJSON` / `exportMusicXML` / `exportMIDI` / `exportSVG` / `exportPNG` / `exportPDF`, `downloadScore` / `downloadSVG` / `downloadPNG` / `downloadPDF`, `play`, `pause`, `stop`, `togglePlay`, `setLoopRange`, `clearLoop`, `getLoop`, `setSelection`, `getSelection`, `clearSelection`, `setView`, `setLanguage`, `setTheme`, `setReadonly`, `setRate`, `undo`, `redo`, `getEditor`, `reload`.
+
+Watermark API: pass `watermark: 'Draft'` or `{ text: 'Draft', enabled: false, opacity?, fontSize?, angle?, color? }` to `createEditor`, or call `editor.setWatermark(...)` and `editor.setWatermarkEnabled(true | false)` (Web Component: `watermark` + `watermark-enabled` attributes or the same methods). Watermarks render behind the score and flow into SVG/PNG/PDF exports.
 
 Events are bubbling `CustomEvent`s: `change` (`detail.score`), `selectionChange` (`detail.selection`), `loopChange` (`detail.loop`), `playStateChange` (`detail.playing`), `play` / `pause` / `stop` / `end` / `loop`, `playhead` (`detail.noteIndex`), `cursorChange`, `viewChange`, `themeChange`, `languageChange`, `rateChange`.
 

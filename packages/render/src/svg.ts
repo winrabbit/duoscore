@@ -1,6 +1,6 @@
 import type { Score } from '@duoscore/core';
 import { degreeLabel, keyName } from '@duoscore/core';
-import type { RenderOptions } from './types';
+import type { RenderOptions, ResolvedWatermark, WatermarkSetting } from './types';
 
 export const DEFAULT_WIDTH = 900;
 export const DEFAULT_PADDING = 28;
@@ -177,4 +177,56 @@ ${extraCss}
 
 export function formatKeyLabel(key: number): string {
   return `1=${keyName(key)}`;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function hashWatermark(input: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+/** Resolve a watermark setting to concrete render parameters (or null when hidden/empty). */
+export function resolveWatermark(setting: WatermarkSetting | undefined): ResolvedWatermark | null {
+  if (!setting) return null;
+  if (typeof setting === 'string') {
+    const text = setting.trim();
+    if (!text) return null;
+    return { text, opacity: 0.12, fontSize: 32, angle: -28, color: 'var(--_ds-fg-soft)' };
+  }
+  if (setting.enabled === false) return null;
+  const text = (setting.text ?? '').trim();
+  if (!text) return null;
+  return {
+    text,
+    opacity: clamp(setting.opacity ?? 0.12, 0, 1),
+    fontSize: clamp(setting.fontSize ?? 32, 8, 400),
+    angle: Number.isFinite(setting.angle) ? (setting.angle as number) : -28,
+    color: setting.color?.trim() || 'var(--_ds-fg-soft)',
+  };
+}
+
+/** Render a tiled diagonal watermark layer that sits above the background and behind the score. */
+export function renderWatermark(setting: WatermarkSetting | undefined, width: number, height: number): string {
+  const watermark = resolveWatermark(setting);
+  if (!watermark) return '';
+  const textWidth = estimateTextWidth(watermark.text, watermark.fontSize);
+  const tileWidth = Math.max(260, textWidth + 140);
+  const tileHeight = Math.max(150, watermark.fontSize * 4.5);
+  const id = `ds-watermark-${hashWatermark(`${watermark.text}|${watermark.fontSize}|${watermark.angle}`)}`;
+  const x = tileWidth / 2;
+  const y = tileHeight / 2 + watermark.fontSize * 0.35;
+  return `<defs><pattern id="${id}" width="${tileWidth.toFixed(1)}" height="${tileHeight.toFixed(
+    1,
+  )}" patternUnits="userSpaceOnUse" patternTransform="rotate(${watermark.angle})"><text class="ds-watermark-text" x="${x.toFixed(
+    1,
+  )}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${watermark.fontSize}" font-weight="700" font-family="${FONT_STACK}" fill="${escapeXml(
+    watermark.color,
+  )}">${escapeXml(watermark.text)}</text></pattern></defs><rect class="ds-watermark" x="0" y="0" width="${width}" height="${height}" fill="url(#${id})" opacity="${watermark.opacity}" pointer-events="none" aria-hidden="true"/>`;
 }

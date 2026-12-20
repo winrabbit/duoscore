@@ -8,10 +8,14 @@ import {
   type KnownLanguage,
   type LanguageSetting,
   type PDFExportOptions,
+  type PNGExportOptions,
   type ResolvedTheme,
   type ScoreExportFormat,
+  type SVGExportOptions,
   type ThemeSetting,
   type ViewSetting,
+  type WatermarkOptions,
+  type WatermarkSetting,
 } from '@duoscore/editor';
 
 export interface DuoScoreProps {
@@ -24,6 +28,10 @@ export interface DuoScoreProps {
   width?: number;
   rate?: number;
   autofocus?: boolean;
+  /** Optional watermark text/config; omit or pass null to remove it. */
+  watermark?: WatermarkSetting;
+  /** Independently enable/disable the configured watermark. */
+  watermarkEnabled?: boolean;
   className?: string;
   style?: CSSProperties;
   catalogs?: EditorConfig['catalogs'];
@@ -45,9 +53,17 @@ export interface DuoScoreHandle {
   setTitle(title: string): void;
   setComposer(composer: string): void;
   exportScore(format?: ScoreExportFormat): string | Uint8Array | Promise<Uint8Array> | null;
+  exportSVG(options?: SVGExportOptions): string | null;
+  exportPNG(options?: PNGExportOptions): Promise<Uint8Array> | null;
   exportPDF(options?: PDFExportOptions): Promise<Uint8Array> | null;
   downloadScore(format?: ScoreExportFormat, options?: PDFExportOptions): Promise<void> | void;
+  downloadSVG(options?: SVGExportOptions): void;
+  downloadPNG(options?: PNGExportOptions): Promise<void> | void;
   downloadPDF(options?: PDFExportOptions): Promise<void> | void;
+  setWatermark(watermark: WatermarkSetting | undefined): void;
+  setWatermarkEnabled(enabled: boolean): void;
+  getWatermark(): WatermarkOptions | null;
+  isWatermarkEnabled(): boolean;
   loadScore(score: Score | string | unknown): void;
   play(fromNoteIndex?: number): void;
   pause(): void;
@@ -92,6 +108,7 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       width: propsRef.current.width,
       rate: propsRef.current.rate,
       autofocus: propsRef.current.autofocus,
+      watermark: propsRef.current.watermark,
       catalogs: propsRef.current.catalogs,
       onChange: (score) => {
         lastEmittedScore.current = score;
@@ -148,6 +165,16 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
     if (editor && props.rate !== undefined) editor.setRate(props.rate);
   }, [props.rate]);
 
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor) editor.setWatermark(props.watermark);
+  }, [props.watermark]);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor) editor.setWatermarkEnabled(props.watermarkEnabled ?? true);
+  }, [props.watermarkEnabled]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -158,9 +185,17 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       setTitle: (title) => editorRef.current?.setTitle(title),
       setComposer: (composer) => editorRef.current?.setComposer(composer),
       exportScore: (format) => editorRef.current?.exportScore(format ?? 'json') ?? null,
+      exportSVG: (options) => editorRef.current?.exportSVG(options) ?? null,
+      exportPNG: (options) => editorRef.current?.exportPNG(options) ?? null,
       exportPDF: (options) => editorRef.current?.exportPDF(options) ?? null,
       downloadScore: (format, options) => editorRef.current?.downloadScore(format ?? 'json', options),
+      downloadSVG: (options) => editorRef.current?.downloadSVG(options),
+      downloadPNG: (options) => editorRef.current?.downloadPNG(options),
       downloadPDF: (options) => editorRef.current?.downloadPDF(options),
+      setWatermark: (watermark) => editorRef.current?.setWatermark(watermark),
+      setWatermarkEnabled: (enabled) => editorRef.current?.setWatermarkEnabled(enabled),
+      getWatermark: () => editorRef.current?.getWatermark() ?? null,
+      isWatermarkEnabled: () => editorRef.current?.isWatermarkEnabled() ?? false,
       loadScore: (score) => editorRef.current?.loadScore(score),
       play: (fromNoteIndex) => editorRef.current?.play(fromNoteIndex),
       pause: () => editorRef.current?.pause(),

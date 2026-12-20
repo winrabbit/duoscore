@@ -1,5 +1,5 @@
 import type { Score, ViewMode } from '@duoscore/core';
-import { DARK_TOKENS, LIGHT_TOKENS, renderWithLayout } from '@duoscore/render';
+import { DARK_TOKENS, LIGHT_TOKENS, renderWithLayout, type WatermarkSetting } from '@duoscore/render';
 
 export const PDF_PAGE_SIZES = {
   a4: { width: 595.28, height: 841.89 },
@@ -35,6 +35,8 @@ export interface PDFExportOptions {
   margin?: number;
   /** JPEG quality between 0.5 and 1. Defaults to 0.95. */
   quality?: number;
+  /** Optional watermark text or configuration baked into the rendered pages. */
+  watermark?: WatermarkSetting;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -189,7 +191,13 @@ export async function exportPDF(score: Score, options: PDFExportOptions = {}): P
   }
 
   const view = options.view ?? 'staff';
-  const layout = renderWithLayout(score, { view, width: options.width ?? 1000, showTitle: true, showLyrics: true });
+  const layout = renderWithLayout(score, {
+    view,
+    width: options.width ?? 1000,
+    showTitle: true,
+    showLyrics: true,
+    watermark: options.watermark,
+  });
   const tokens = options.theme === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
   const inlineVars = Object.entries(tokens)
     .map(([key, value]) => `${key}:${value}`)

@@ -221,9 +221,13 @@ describe('SVG & PNG io', () => {
     expect(svg).toContain('ds-grace-digit');
     expect(svg).toContain('SVG Test');
     expect(svg).toContain('--duoscore-bg:#fffdf8');
-    const dark = exportSVG(score, { view: 'staff', theme: 'dark' });
+    const dark = exportSVG(score, { view: 'staff', theme: 'dark', watermark: 'Confidential' });
     expect(dark).toContain('ds-view-staff');
     expect(dark).toContain('--duoscore-bg:#171411');
+    expect(dark).toContain('ds-watermark');
+    expect(dark).toContain('Confidential');
+    const hiddenWatermark = exportSVG(score, { watermark: { text: 'Hidden', enabled: false } });
+    expect(hiddenWatermark).not.toContain('ds-watermark');
     const blob = exportSVGBlob(score, { view: 'jianpu' });
     expect(blob.type).toContain('image/svg+xml');
     expect(io.exportSVG).toBe(exportSVG);

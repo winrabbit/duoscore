@@ -350,6 +350,15 @@ test.describe('landing page', () => {
     expect(pdfBytes.subarray(pdfBytes.length - 6).toString('latin1')).toContain('%%EOF');
   });
 
+  test('supports API-provided watermark via URL test hook and can disable it', async ({ page }) => {
+    await page.goto('/?song=midu-mountain-song&watermark=Internal%20Draft');
+    await expect(page.locator('.demo-editor .ds-watermark')).toBeVisible();
+    await expect(page.locator('.demo-editor .ds-watermark-text')).toHaveText('Internal Draft');
+
+    await page.goto('/?song=midu-mountain-song&watermark=Internal%20Draft&watermarkEnabled=false');
+    await expect(page.locator('.demo-editor .ds-watermark')).toHaveCount(0);
+  });
+
   test('drags a loop range, plays with synchronized cursor and changes speed', async ({ page }) => {
     await page.goto('/');
     const note0 = page.locator('.demo-editor [data-note-index="0"] .ds-note-hit');

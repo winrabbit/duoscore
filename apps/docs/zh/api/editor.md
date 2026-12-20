@@ -16,6 +16,9 @@ const editor = createEditor({
   width: 900, // 尚未测量布局时的回退宽度
   rate: 1, // 播放速度
   autofocus: false, // 挂载后聚焦谱面
+  watermark: { text: '内部草稿', enabled: true }, // 可选：字符串、配置对象或 null/false
+  // watermark: '内部草稿', // 字符串简写
+  // watermark: { text: '内部草稿', enabled: false, opacity: 0.12, fontSize: 32, angle: -28 },
   catalogs: undefined, // 额外语言包 { lang: { key: text } }
   onChange: (score) => {},
   onSelectionChange: (selection) => {},
@@ -45,13 +48,16 @@ const editor = createEditor({
 
 ### 配置
 
-| 方法                                     | 说明                                                       |
-| ---------------------------------------- | ---------------------------------------------------------- |
-| `setLanguage(setting)` / `getLanguage()` | 显式语言强制生效并隐藏语言按钮；`'auto'` 走记忆/浏览器检测 |
-| `setTheme(setting)` / `getTheme()`       | 显式主题强制生效；`'auto'` 走记忆/系统主题                 |
-| `setRate(rate)` / `getRate()`            | 播放速度与下拉框同步                                       |
-| `focusScore()`                           | 让谱面获得键盘焦点                                         |
-| `getPlayer()`                            | 获取底层 `ScorePlayer`                                     |
+| 方法                                      | 说明                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `setLanguage(setting)` / `getLanguage()`  | 显式语言强制生效并隐藏语言按钮；`'auto'` 走记忆/浏览器检测                                 |
+| `setTheme(setting)` / `getTheme()`        | 显式主题强制生效；`'auto'` 走记忆/系统主题                                                 |
+| `setWatermark(watermark)`                 | 设置/清除水印：字符串、`{ text, enabled?, opacity?, fontSize?, angle?, color? }` 或 `null` |
+| `setWatermarkEnabled(enabled)`            | 显示/隐藏已配置的水印，不丢失水印文本与样式                                                |
+| `getWatermark()` / `isWatermarkEnabled()` | 读取当前水印配置（含 `enabled` 状态）以及当前是否可见                                      |
+| `setRate(rate)` / `getRate()`             | 播放速度与下拉框同步                                                                       |
+| `focusScore()`                            | 让谱面获得键盘焦点                                                                         |
+| `getPlayer()`                             | 获取底层 `ScorePlayer`                                                                     |
 
 ### 播放控制
 

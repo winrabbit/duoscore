@@ -18,6 +18,7 @@ import {
   estimateTextWidth,
   renderHeader,
   renderStyle,
+  renderWatermark,
   svgOpenTag,
 } from './svg';
 
@@ -316,6 +317,8 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
   const parts: string[] = [];
   parts.push(renderStyle());
   parts.push(`<rect class="ds-bg" x="0" y="0" width="${width}" height="${height}" fill="var(--_ds-bg)"/>`);
+  const watermark = renderWatermark(options.watermark, width, height);
+  if (watermark) parts.push(watermark);
   if (header.svg) parts.push(header.svg);
 
   // Selection bands per system: one continuous band per run of consecutive selected notes.

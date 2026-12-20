@@ -168,3 +168,9 @@ editor.downloadPDF();
 - **倚音支持**：`Score.Note` 新增可选 `grace?: { pitch: number; duration?: number }`，用于表示主音前的小装饰音（图中红框的高音小 `1` 接低音 `6`）。简谱渲染为左上小字号数字 + 双下划线 + 指向主音的弧线；五线谱渲染为带斜线的小倚音；支持 JSON 校验/深拷贝/移调、MusicXML `<grace/>` 导入导出、MIDI 与播放调度。
 - **SVG / PNG 导出**：`@duoscore/io` 新增 `exportSVG` / `exportSVGBlob`（无头可用）与 `exportPNG` / `exportPNGBlob`（浏览器 Canvas，支持 `scale`、主题与视图选择）；`io` 聚合对象、`@duoscore/editor` 导出下拉与 `exportScore` / `downloadScore`、`@duoscore/embed` 元素方法及落地页 Demo 按钮全部同步加入 SVG / PNG。
 - **临时曲谱更新**：弥渡山歌四处句尾低音 `6` 前补录小倚音 `1`；npm 包版本升至 `0.2.0`。
+
+## 14. 水印功能
+
+- **可开关水印**：`@duoscore/render` 的 `RenderOptions.watermark` 支持字符串或 `{ text, enabled?, opacity?, fontSize?, angle?, color? }`，`enabled: false` 或空字符串时不渲染；水印以斜向平铺方式绘制在背景之上、谱面之下。
+- **API**：`@duoscore/editor` 配置支持 `watermark`，新增 `setWatermark()` / `setWatermarkEnabled()` / `getWatermark()` / `isWatermarkEnabled()`；`<duoscore-editor>` 支持 `watermark` 与 `watermark-enabled` 属性及同名方法；`@duoscore/react` 支持 `watermark` / `watermarkEnabled` props 与 ref 方法。
+- **导出同步**：SVG / PNG / PDF 的导出选项均支持 `watermark`，编辑器当前水印会自动带入导出；落地页支持 `?watermark=文本` 与 `watermarkEnabled=false` 便于测试。

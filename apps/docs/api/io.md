@@ -97,8 +97,8 @@ Accepts an `ArrayBuffer`, `Uint8Array` or plain byte array and parses format 0/1
 Standalone vector export using `@duoscore/render` with theme tokens baked into the root `<svg>`:
 
 - Works headlessly (Node, SSR, browser) with no DOM dependency.
-- Options: `view` (`'staff'` default or `'jianpu'`), `theme` (`'light'` default or `'dark'`), `width` (default 1000), `showTitle`, `showLyrics`, `padding`.
-- Includes grace notes, lyrics, title and metadata rendered by the shared renderer.
+- Options: `view` (`'staff'` default or `'jianpu'`), `theme` (`'light'` default or `'dark'`), `width` (default 1000), `showTitle`, `showLyrics`, `padding`, `watermark`.
+- Includes grace notes, lyrics, title, watermark and metadata rendered by the shared renderer. `watermark` accepts a string or `{ text, enabled?, opacity?, fontSize?, angle?, color? }`; set `enabled: false` to hide it.
 
 ```ts
 const svg = exportSVG(score, { view: 'jianpu', theme: 'light' });
@@ -123,7 +123,7 @@ Browser-side PDF export (requires Canvas):
 - Renders the score SVG via `@duoscore/render` using the chosen `view` (`'staff'` default, or `'jianpu'`), injects the theme tokens (`'light'` default or `'dark'`) and rasterizes it at high resolution onto a canvas.
 - Slices the image into A4 (or Letter) pages respecting margins; long scores continue across multiple PDF pages.
 - Encodes each page as JPEG and assembles a PDF 1.4 document containing JPEG image XObjects.
-- Options: `view`, `theme`, `width` (default 1000), `scale` (default 2), `pageSize` (`'a4' | 'letter'`), `orientation` (`'portrait' | 'landscape'`), `margin` (points, default 36), `quality` (default 0.95).
+- Options: `view`, `theme`, `width` (default 1000), `scale` (default 2), `pageSize` (`'a4' | 'letter'`), `orientation` (`'portrait' | 'landscape'`), `margin` (points, default 36), `quality` (default 0.95), `watermark`.
 
 ```ts
 const bytes = await exportPDF(score, { view: 'staff', orientation: 'portrait' });

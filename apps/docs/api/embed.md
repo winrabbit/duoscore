@@ -12,19 +12,21 @@ When loaded as an ES module, the package also exports `DuoScoreElement`, `define
 
 ## Attributes
 
-| Attribute   | Values                               | Default                             | Notes                                                                                         |
-| ----------- | ------------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------- |
-| `view`      | `auto` \| `jianpu` \| `staff`        | `auto` (saved choice, else `staff`) | Reflected live; toolbar switches persist to `localStorage`                                    |
-| `lang`      | `auto` \| `en` \| `zh`               | `auto`                              | `auto` lets the visitor switch from the toolbar and remembers via localStorage                |
-| `theme`     | `auto` \| `light` \| `dark`          | `auto`                              | Explicit values force the theme and hide the toggle                                           |
-| `readonly`  | `true` / `false` / boolean attribute | `false`                             | `readonly=""` or `readonly="true"` enables; `readonly="false"` disables                       |
-| `src`       | URL                                  | —                                   | Fetches JSON and calls `loadScore`; emits `load` or `loaderror`, sets `data-error` on failure |
-| `rate`      | number                               | `1`                                 | Playback rate                                                                                 |
-| `width`     | number                               | measured                            | Fallback layout width before the container is measured                                        |
-| `shadow`    | `true` \| `false`                    | `true`                              | Read once on connect. `shadow="false"` renders scoped `.ds-*` light DOM instead of Shadow DOM |
-| `autofocus` | boolean attribute                    | off                                 | Focus the score surface on mount                                                              |
+| Attribute           | Values                               | Default                             | Notes                                                                                         |
+| ------------------- | ------------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `view`              | `auto` \| `jianpu` \| `staff`        | `auto` (saved choice, else `staff`) | Reflected live; toolbar switches persist to `localStorage`                                    |
+| `lang`              | `auto` \| `en` \| `zh`               | `auto`                              | `auto` lets the visitor switch from the toolbar and remembers via localStorage                |
+| `theme`             | `auto` \| `light` \| `dark`          | `auto`                              | Explicit values force the theme and hide the toggle                                           |
+| `readonly`          | `true` / `false` / boolean attribute | `false`                             | `readonly=""` or `readonly="true"` enables; `readonly="false"` disables                       |
+| `src`               | URL                                  | —                                   | Fetches JSON and calls `loadScore`; emits `load` or `loaderror`, sets `data-error` on failure |
+| `rate`              | number                               | `1`                                 | Playback rate                                                                                 |
+| `width`             | number                               | measured                            | Fallback layout width before the container is measured                                        |
+| `shadow`            | `true` \| `false`                    | `true`                              | Read once on connect. `shadow="false"` renders scoped `.ds-*` light DOM instead of Shadow DOM |
+| `autofocus`         | boolean attribute                    | off                                 | Focus the score surface on mount                                                              |
+| `watermark`         | text                                 | —                                   | Optional watermark text; omit to disable                                                      |
+| `watermark-enabled` | `true` \| `false`                    | `true`                              | Independently show/hide the configured watermark                                              |
 
-Changing `view`, `lang`, `theme`, `readonly`, `rate` or `src` after connection updates the live editor.
+Changing `view`, `lang`, `theme`, `readonly`, `rate`, `src`, `watermark` or `watermark-enabled` after connection updates the live editor.
 
 ## Methods
 
@@ -35,6 +37,11 @@ el.loadScore(scoreOrJson);   // object or JSON string
 el.getScore();               // Score | null
 el.setTitle('Song name');
 el.setComposer('Composer / arranger');
+el.setWatermark('Internal Draft');       // string | { text, enabled, opacity, fontSize, angle, color } | null
+el.setWatermarkEnabled(false);           // hide without removing the watermark config
+el.setWatermarkEnabled(true);            // show again
+el.getWatermark();                       // { text, enabled, ... } | null
+el.isWatermarkEnabled();                 // boolean
 el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf' (png/pdf return a Promise)
 el.exportJSON();             // string
 el.exportMusicXML();         // string

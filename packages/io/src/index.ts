@@ -19,3 +19,4 @@ export {
 } from './image';
 export { scoreFromJSON, scoreToJSON, ScoreFormatError, validateScore, isScore } from '@duoscore/core';
 export type { Score, Note, Track } from '@duoscore/core';
+export type { WatermarkOptions, WatermarkSetting } from '@duoscore/render';

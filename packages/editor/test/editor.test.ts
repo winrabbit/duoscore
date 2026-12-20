@@ -57,6 +57,38 @@ describe('DuoScoreEditor', () => {
     return div;
   }
 
+  it('supports enabling and disabling an API-provided watermark', () => {
+    const container = makeContainer();
+    const editor = create(container, {
+      score: createDemoScore(),
+      watermark: { text: 'Internal Draft', opacity: 0.15 },
+    });
+    const { scoreEl } = mount(editor);
+    expect(scoreEl.querySelector('.ds-watermark')).toBeTruthy();
+    expect(editor.isWatermarkEnabled()).toBe(true);
+    expect(editor.getWatermark()).toMatchObject({ text: 'Internal Draft', enabled: true });
+
+    editor.setWatermarkEnabled(false);
+    expect(scoreEl.querySelector('.ds-watermark')).toBeNull();
+    expect(editor.isWatermarkEnabled()).toBe(false);
+    expect(editor.getWatermark()).toMatchObject({ text: 'Internal Draft', enabled: false });
+    expect(editor.exportSVG()).not.toContain('ds-watermark');
+
+    editor.setWatermarkEnabled(true);
+    expect(scoreEl.querySelector('.ds-watermark')).toBeTruthy();
+    expect(editor.exportSVG()).toContain('Internal Draft');
+
+    editor.setWatermark({ text: 'Confidential', enabled: false });
+    expect(scoreEl.querySelector('.ds-watermark')).toBeNull();
+    editor.setWatermarkEnabled(true);
+    expect(scoreEl.querySelector('.ds-watermark')).toBeTruthy();
+    expect(editor.exportSVG()).toContain('Confidential');
+
+    editor.setWatermark(null);
+    expect(scoreEl.querySelector('.ds-watermark')).toBeNull();
+    expect(editor.getWatermark()).toBeNull();
+  });
+
   it('mounts toolbar and jianpu score', () => {
     const container = makeContainer();
     const editor = create(container, { score: createDemoScore() });

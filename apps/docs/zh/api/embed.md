@@ -12,17 +12,19 @@
 
 ## 属性
 
-| 属性        | 取值                          | 默认                           | 说明                                                                                |
-| ----------- | ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------------- |
-| `view`      | `auto` \| `jianpu` \| `staff` | `auto`（已存偏好，否则五线谱） | 动态生效；工具栏切换会持久化到 `localStorage`                                       |
-| `lang`      | `auto` \| `en` \| `zh`        | `auto`                         | `auto` 允许工具栏切换并记忆                                                         |
-| `theme`     | `auto` \| `light` \| `dark`   | `auto`                         | 显式值强制生效并隐藏切换按钮                                                        |
-| `readonly`  | `true`/`false`/布尔属性       | `false`                        | `readonly=""` 或 `readonly="true"` 开启，`readonly="false"` 关闭                    |
-| `src`       | URL                           | —                              | 拉取 JSON 并 `loadScore`；成功派发 `load`，失败设置 `data-error` 并派发 `loaderror` |
-| `rate`      | number                        | `1`                            | 播放倍率                                                                            |
-| `width`     | number                        | 自动测量                       | 回退排版宽度                                                                        |
-| `shadow`    | `true` \| `false`             | `true`                         | 连接时读取一次；`false` 使用带 `.ds-` 前缀的 light DOM                              |
-| `autofocus` | 布尔属性                      | 关                             | 挂载后聚焦谱面                                                                      |
+| 属性                | 取值                          | 默认                           | 说明                                                                                |
+| ------------------- | ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------------- |
+| `view`              | `auto` \| `jianpu` \| `staff` | `auto`（已存偏好，否则五线谱） | 动态生效；工具栏切换会持久化到 `localStorage`                                       |
+| `lang`              | `auto` \| `en` \| `zh`        | `auto`                         | `auto` 允许工具栏切换并记忆                                                         |
+| `theme`             | `auto` \| `light` \| `dark`   | `auto`                         | 显式值强制生效并隐藏切换按钮                                                        |
+| `readonly`          | `true`/`false`/布尔属性       | `false`                        | `readonly=""` 或 `readonly="true"` 开启，`readonly="false"` 关闭                    |
+| `src`               | URL                           | —                              | 拉取 JSON 并 `loadScore`；成功派发 `load`，失败设置 `data-error` 并派发 `loaderror` |
+| `rate`              | number                        | `1`                            | 播放倍率                                                                            |
+| `width`             | number                        | 自动测量                       | 回退排版宽度                                                                        |
+| `shadow`            | `true` \| `false`             | `true`                         | 连接时读取一次；`false` 使用带 `.ds-` 前缀的 light DOM                              |
+| `autofocus`         | 布尔属性                      | 关                             | 挂载后聚焦谱面                                                                      |
+| `watermark`         | 文本                          | —                              | 可选水印文字，省略即关闭                                                            |
+| `watermark-enabled` | `true` \| `false`             | `true`                         | 独立开启/关闭已配置的水印                                                           |
 
 ## 方法
 
@@ -33,6 +35,11 @@ el.loadScore(scoreOrJson);
 el.getScore();
 el.setTitle('歌曲名称');
 el.setComposer('作者 / 作曲');
+el.setWatermark('内部草稿');              // string | { text, enabled, opacity, fontSize, angle, color } | null
+el.setWatermarkEnabled(false);           // 关闭水印但保留配置
+el.setWatermarkEnabled(true);            // 再次开启
+el.getWatermark();                       // { text, enabled, ... } | null
+el.isWatermarkEnabled();                 // boolean
 el.exportScore('json');      // 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf'（png/pdf 返回 Promise）
 el.exportJSON();             // string
 el.exportMusicXML();         // string

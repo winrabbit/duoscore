@@ -89,8 +89,8 @@ const blob = new Blob([bytes], { type: 'audio/midi' });
 通过 `@duoscore/render` 输出独立 SVG，并把主题变量内联到根 `<svg>`：
 
 - 无头可用（Node、SSR、浏览器），不依赖 DOM；
-- 选项：`view`（默认 `'staff'`，可选 `'jianpu'`）、`theme`（默认 `'light'`，可选 `'dark'`）、`width`（默认 1000）、`showTitle`、`showLyrics`、`padding`；
-- 包含共享渲染器输出的倚音、歌词、标题与元数据。
+- 选项：`view`（默认 `'staff'`，可选 `'jianpu'`）、`theme`（默认 `'light'`，可选 `'dark'`）、`width`（默认 1000）、`showTitle`、`showLyrics`、`padding`、`watermark`；
+- 包含共享渲染器输出的倚音、歌词、标题、水印与元数据。`watermark` 可为字符串或 `{ text, enabled?, opacity?, fontSize?, angle?, color? }`，设置 `enabled: false` 可关闭显示。
 
 ```ts
 const svg = exportSVG(score, { view: 'jianpu', theme: 'light' });
@@ -115,7 +115,7 @@ const blob = await exportPNGBlob(score, { view: 'staff', scale: 3 });
 - 使用 `@duoscore/render` 按指定视图渲染 SVG（默认 `'staff'` 五线谱，也可 `'jianpu'`），注入主题变量（默认 `'light'`，可 `'dark'`），再高分辨率栅格化到 canvas；
 - 按 A4/Letter 页面与边距切分为多页，长谱自动分页；
 - 每页编码为 JPEG 并组装成 PDF 1.4（JPEG Image XObject）。
-- 选项：`view`、`theme`、`width`（默认 1000）、`scale`（默认 2）、`pageSize`（`'a4' | 'letter'`）、`orientation`（`'portrait' | 'landscape'`）、`margin`（点，默认 36）、`quality`（默认 0.95）。
+- 选项：`view`、`theme`、`width`（默认 1000）、`scale`（默认 2）、`pageSize`（`'a4' | 'letter'`）、`orientation`（`'portrait' | 'landscape'`）、`margin`（点，默认 36）、`quality`（默认 0.95）、`watermark`。
 
 ```ts
 const bytes = await exportPDF(score, { view: 'staff', orientation: 'portrait' });

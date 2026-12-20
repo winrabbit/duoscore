@@ -51,6 +51,33 @@ describe('DuoScore React binding', () => {
     expect(handle.current?.getScore()?.tracks[0].notes).toHaveLength(2);
   });
 
+  it('supports watermark props and toggling through the handle', async () => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    const handle = createRef<DuoScoreHandle>();
+    await act(async () => {
+      root.render(
+        <DuoScore
+          ref={handle}
+          score={createEmptyScore({ tracks: [{ name: 'M', notes: [createNote(60, 1)] }] })}
+          watermark="Internal Draft"
+        />,
+      );
+    });
+    expect(container.querySelector('.ds-watermark')).toBeTruthy();
+    expect(handle.current?.isWatermarkEnabled()).toBe(true);
+    await act(async () => {
+      handle.current?.setWatermarkEnabled(false);
+    });
+    expect(container.querySelector('.ds-watermark')).toBeNull();
+    await act(async () => {
+      handle.current?.setWatermark({ text: 'Confidential', enabled: true });
+    });
+    expect(container.querySelector('.ds-watermark')).toBeTruthy();
+    expect(handle.current?.getWatermark()).toMatchObject({ text: 'Confidential', enabled: true });
+  });
+
   it('syncs view and loop API', async () => {
     container = document.createElement('div');
     document.body.appendChild(container);

@@ -3,7 +3,15 @@ import { layoutJianpu, renderJianpu } from './jianpu';
 import { layoutStaff, renderStaff } from './staff';
 import type { RenderLayout, RenderOptions, RenderedScore } from './types';
 
-export type { NoteBox, RenderLayout, RenderOptions, RenderedScore } from './types';
+export type {
+  NoteBox,
+  RenderLayout,
+  RenderOptions,
+  RenderedScore,
+  ResolvedWatermark,
+  WatermarkOptions,
+  WatermarkSetting,
+} from './types';
 export { layoutJianpu, renderJianpu } from './jianpu';
 export { layoutStaff, renderStaff } from './staff';
 export {
@@ -21,6 +29,8 @@ export {
   estimateTextWidth,
   renderHeader,
   renderStyle,
+  renderWatermark,
+  resolveWatermark,
   svgOpenTag,
 } from './svg';
 

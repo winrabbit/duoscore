@@ -4,6 +4,8 @@ DuoScore is a monorepo of small TypeScript packages that together provide a dual
 
 Try it online at [duoscore.codists.space](https://duoscore.codists.space), or browse the packages on [npm](https://www.npmjs.com/package/@duoscore/editor).
 
+Optional watermark: pass `watermark` in the editor config / `<duoscore-editor watermark="...">`, or call `editor.setWatermark(...)` and `editor.setWatermarkEnabled(false/true)` to toggle it. Grace notes (倚音) are supported through `note.grace = { pitch }`.
+
 ## Install
 
 ```bash

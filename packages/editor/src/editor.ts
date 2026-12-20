@@ -53,7 +53,7 @@ import {
   type SVGExportOptions,
 } from '@duoscore/io';
 import { ScorePlayer, type LoopRange } from '@duoscore/player';
-import { renderScore } from '@duoscore/render';
+import { renderScore, type WatermarkOptions, type WatermarkSetting } from '@duoscore/render';
 import {
   createTranslator,
   resolveLanguage,
@@ -101,6 +101,8 @@ export interface EditorConfig {
   width?: number;
   rate?: number;
   autofocus?: boolean;
+  /** Optional watermark text or configuration; pass `{ text, enabled: false }` to keep it ready but hidden. */
+  watermark?: WatermarkSetting;
   catalogs?: TranslationCatalog;
   onChange?: (score: Score) => void;
   onSelectionChange?: (selection: Selection | null) => void;
@@ -250,6 +252,9 @@ export class DuoScoreEditor {
   private translator: Translator;
   private resolvedTheme: ResolvedTheme;
   private rate: number;
+  private watermarkText: string | null = null;
+  private watermarkEnabled = false;
+  private watermarkStyle: Omit<WatermarkOptions, 'text' | 'enabled'> = {};
 
   private isPlaying = false;
   private playingIndex: number | null = null;
@@ -271,6 +276,7 @@ export class DuoScoreEditor {
     this.score = config.score !== undefined ? scoreFromJSON(config.score) : createEmptyScore();
     this.translator = createTranslator(resolveLanguage(this.langSetting), config.catalogs);
     this.resolvedTheme = resolveTheme(this.themeSetting);
+    this.applyWatermarkSetting(config.watermark);
 
     // Mount into Shadow DOM or a scoped light DOM node.
     this.mountNode = document.createElement('div');
@@ -411,6 +417,59 @@ export class DuoScoreEditor {
     return this.rate;
   }
 
+  private applyWatermarkSetting(setting: WatermarkSetting | undefined): void {
+    if (setting === undefined || setting === null || setting === false) {
+      this.watermarkText = null;
+      this.watermarkEnabled = false;
+      this.watermarkStyle = {};
+      return;
+    }
+    if (typeof setting === 'string') {
+      const text = setting.trim();
+      this.watermarkText = text || null;
+      this.watermarkEnabled = !!text;
+      this.watermarkStyle = {};
+      return;
+    }
+    const text = typeof setting.text === 'string' ? setting.text.trim() : '';
+    this.watermarkText = text || null;
+    this.watermarkEnabled = !!text && setting.enabled !== false;
+    this.watermarkStyle = {
+      opacity: setting.opacity,
+      fontSize: setting.fontSize,
+      angle: setting.angle,
+      color: setting.color,
+    };
+  }
+
+  private currentWatermark(): WatermarkSetting {
+    if (!this.watermarkText) return null;
+    return { ...this.watermarkStyle, text: this.watermarkText, enabled: this.watermarkEnabled };
+  }
+
+  /** Set or clear the watermark. Accepts a string, `{ text, enabled, ... }`, or `null` to remove it. */
+  setWatermark(watermark: WatermarkSetting | undefined): void {
+    this.applyWatermarkSetting(watermark);
+    this.renderScore();
+  }
+
+  /** Show or hide the currently configured watermark without removing its text/options. */
+  setWatermarkEnabled(enabled: boolean): void {
+    this.watermarkEnabled = !!enabled;
+    this.renderScore();
+  }
+
+  /** Return the configured watermark (including its enabled flag), or null if none was configured. */
+  getWatermark(): WatermarkOptions | null {
+    if (!this.watermarkText) return null;
+    return { ...this.watermarkStyle, text: this.watermarkText, enabled: this.watermarkEnabled };
+  }
+
+  /** Whether a watermark is configured and currently visible. */
+  isWatermarkEnabled(): boolean {
+    return !!this.watermarkText && this.watermarkEnabled;
+  }
+
   /** Update the score title (song name). Empty/whitespace clears the title. */
   setTitle(title: string): void {
     if (this.readonlyMode) return;
@@ -457,17 +516,17 @@ export class DuoScoreEditor {
 
   /** Export a standalone themed SVG of the current view. */
   exportSVG(options: SVGExportOptions = {}): string {
-    return scoreToSVG(this.score, { view: this.view, ...options });
+    return scoreToSVG(this.score, { view: this.view, watermark: this.currentWatermark(), ...options });
   }
 
   /** Export a rasterized PNG of the current view (browser Canvas). */
   exportPNG(options: PNGExportOptions = {}): Promise<Uint8Array> {
-    return scoreToPNG(this.score, { view: this.view, ...options });
+    return scoreToPNG(this.score, { view: this.view, watermark: this.currentWatermark(), ...options });
   }
 
   /** Export a paginated PDF of the current view (browser Canvas rasterization). */
   exportPDF(options: PDFExportOptions = {}): Promise<Uint8Array> {
-    return scoreToPDF(this.score, { view: this.view, ...options });
+    return scoreToPDF(this.score, { view: this.view, watermark: this.currentWatermark(), ...options });
   }
 
   /** Trigger a browser download for JSON, MusicXML, MIDI, SVG, PNG or PDF. Available in read-only mode too. */
@@ -1115,6 +1174,7 @@ export class DuoScoreEditor {
       activeNote: this.readonlyMode ? null : this.cursor > 0 ? this.cursor - 1 : null,
       selection: this.selection,
       showTitle: true,
+      watermark: this.currentWatermark(),
     });
     this.scoreEl.innerHTML = svg;
     this.updatePlayingHighlight();

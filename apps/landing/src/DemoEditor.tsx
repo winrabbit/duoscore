@@ -122,6 +122,15 @@ export function DemoEditor(props: DemoEditorProps) {
     });
     editorRef.current = editor;
     callbacksRef.current.onEditorReady(editor);
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const watermark = params.get('watermark')?.trim();
+      if (watermark) {
+        editor.setWatermark({ text: watermark, enabled: params.get('watermarkEnabled') !== 'false' });
+      }
+    } catch {
+      /* URL may be unavailable */
+    }
 
     const unsubscribers = [
       editor.on('change', (score) => {

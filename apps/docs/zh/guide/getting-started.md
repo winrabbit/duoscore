@@ -4,6 +4,8 @@ DuoScore 由一组小型 TypeScript 包组成，提供简谱 + 五线谱双谱�
 
 在线试用：[duoscore.codists.space](https://duoscore.codists.space)；npm 包：[npm · @duoscore/editor](https://www.npmjs.com/package/@duoscore/editor)。
 
+可选水印：在编辑器配置中传入 `watermark`（或 `<duoscore-editor watermark="...">`），或调用 `editor.setWatermark(...)` / `editor.setWatermarkEnabled(false/true)` 开关水印；倚音通过 `note.grace = { pitch }` 表示。
+
 ## 安装
 
 ```bash

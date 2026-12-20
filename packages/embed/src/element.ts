@@ -14,10 +14,22 @@ import {
   type SVGExportOptions,
   type ThemeSetting,
   type ViewSetting,
+  type WatermarkOptions,
+  type WatermarkSetting,
 } from '@duoscore/editor';
 
 export type DuoScoreElementAttribute =
-  'view' | 'lang' | 'theme' | 'readonly' | 'src' | 'rate' | 'shadow' | 'width' | 'autofocus';
+  | 'view'
+  | 'lang'
+  | 'theme'
+  | 'readonly'
+  | 'src'
+  | 'rate'
+  | 'shadow'
+  | 'width'
+  | 'autofocus'
+  | 'watermark'
+  | 'watermark-enabled';
 
 const ELEMENT_EVENTS = [
   'change',
@@ -42,14 +54,26 @@ type ElementEvent = (typeof ELEMENT_EVENTS)[number];
 /**
  * <duoscore-editor> Web Component.
  *
- * Attributes: view, lang, theme, readonly, src, rate, shadow, width, autofocus.
+ * Attributes: view, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled.
  * Events (bubbling CustomEvent): change, selectionChange, play, pause, stop, end,
  * loop, playStateChange, loopChange, viewChange, themeChange, languageChange,
  * cursorChange, playhead, rateChange.
  */
 export class DuoScoreElement extends HTMLElement {
   static get observedAttributes(): DuoScoreElementAttribute[] {
-    return ['view', 'lang', 'theme', 'readonly', 'src', 'rate', 'shadow', 'width', 'autofocus'];
+    return [
+      'view',
+      'lang',
+      'theme',
+      'readonly',
+      'src',
+      'rate',
+      'shadow',
+      'width',
+      'autofocus',
+      'watermark',
+      'watermark-enabled',
+    ];
   }
 
   private editor: DuoScoreEditor | null = null;
@@ -95,6 +119,14 @@ export class DuoScoreElement extends HTMLElement {
         if (Number.isFinite(rate) && rate > 0) this.editor.setRate(rate);
         break;
       }
+      case 'watermark': {
+        const text = (newValue ?? '').trim();
+        this.editor.setWatermark(text ? { text, enabled: this.getAttribute('watermark-enabled') !== 'false' } : null);
+        break;
+      }
+      case 'watermark-enabled':
+        this.editor.setWatermarkEnabled(newValue !== 'false');
+        break;
       default:
         break;
     }
@@ -123,6 +155,22 @@ export class DuoScoreElement extends HTMLElement {
 
   setComposer(composer: string): void {
     this.editor?.setComposer(composer);
+  }
+
+  setWatermark(watermark: WatermarkSetting | undefined): void {
+    this.editor?.setWatermark(watermark);
+  }
+
+  setWatermarkEnabled(enabled: boolean): void {
+    this.editor?.setWatermarkEnabled(enabled);
+  }
+
+  getWatermark(): WatermarkOptions | null {
+    return this.editor?.getWatermark() ?? null;
+  }
+
+  isWatermarkEnabled(): boolean {
+    return this.editor?.isWatermarkEnabled() ?? false;
   }
 
   exportScore(format?: 'json'): string | null;
@@ -291,6 +339,7 @@ export class DuoScoreElement extends HTMLElement {
     const useShadow = this.getAttribute('shadow') !== 'false';
     const rateAttr = Number(this.getAttribute('rate'));
     const widthAttr = Number(this.getAttribute('width'));
+    const watermarkText = (this.getAttribute('watermark') ?? '').trim();
     const config: EditorConfig = {
       container: this,
       shadow: useShadow,
@@ -301,6 +350,9 @@ export class DuoScoreElement extends HTMLElement {
       rate: Number.isFinite(rateAttr) && rateAttr > 0 ? rateAttr : undefined,
       width: Number.isFinite(widthAttr) && widthAttr > 0 ? widthAttr : undefined,
       autofocus: this.hasAttribute('autofocus'),
+      watermark: watermarkText
+        ? { text: watermarkText, enabled: this.getAttribute('watermark-enabled') !== 'false' }
+        : undefined,
     };
     if (this.initialScore !== undefined) config.score = this.initialScore;
 
