@@ -234,6 +234,63 @@ describe('DuoScoreEditor', () => {
     expect(root.querySelector('[data-action="grace"]')).toBeNull();
   });
 
+  it('toggles sharp accidentals with the toolbar button and # shortcut', () => {
+    const container = makeContainer();
+    const editor = create(container, {
+      score: createEmptyScore(),
+      view: 'jianpu',
+      lang: 'en',
+    });
+    const { root, scoreEl } = mount(editor);
+    const sharpBtn = root.querySelector('[data-action="sharp"]') as HTMLButtonElement;
+    expect(sharpBtn).toBeTruthy();
+    expect(sharpBtn.textContent).toContain('Sharp');
+    expect(sharpBtn.disabled).toBe(true);
+    expect(root.querySelector('[data-role="hints-main"]')?.textContent).toContain('# sharp');
+
+    editor.focusScore();
+    press(scoreEl, '4'); // F4 (degree 4 in 1=C)
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(65);
+    expect(sharpBtn.disabled).toBe(false);
+    expect(sharpBtn.getAttribute('aria-pressed')).toBe('false');
+
+    // Pressing # raises degree 4 to #4 and renders the accidental.
+    press(scoreEl, '#');
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(66);
+    expect(sharpBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(scoreEl.querySelector('[data-note-index="0"] .ds-digit')?.textContent).toBe('4');
+    expect(scoreEl.querySelector('[data-note-index="0"] .ds-accidental')?.textContent).toBe('#');
+
+    // Toolbar button toggles the sharp off and on again.
+    sharpBtn.click();
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(65);
+    expect(sharpBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(scoreEl.querySelector('[data-note-index="0"] .ds-accidental')).toBeNull();
+    sharpBtn.click();
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(66);
+    expect(scoreEl.querySelector('[data-note-index="0"] .ds-accidental')?.textContent).toBe('#');
+
+    // Undo / redo covers sharp edits.
+    press(scoreEl, 'z', { ctrlKey: true });
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(65);
+    press(scoreEl, 'z', { ctrlKey: true, shiftKey: true });
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(66);
+
+    // Rests cannot take accidentals.
+    press(scoreEl, '0');
+    expect(sharpBtn.disabled).toBe(true);
+    press(scoreEl, '#');
+    expect(editor.getScore().tracks[0].notes[1].pitch).toBe(-1);
+
+    // Readonly mode hides the sharp button and ignores #.
+    press(scoreEl, 'ArrowLeft'); // active rest
+    press(scoreEl, 'ArrowLeft'); // active note 0
+    editor.setReadonly(true);
+    expect(root.querySelector('[data-action="sharp"]')).toBeNull();
+    press(scoreEl, '#');
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(66);
+  });
+
   it('supports enabling and disabling an API-provided watermark', () => {
     const container = makeContainer();
     const editor = create(container, {

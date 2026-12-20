@@ -36,7 +36,7 @@ export const siteEn: Record<string, string> = {
   'site.demo.lead':
     'This is the actual @duoscore/editor running on the page — the same code shipped in the npm package. Pick a sample song, click the score, type 1–7, press Space to play, drag across notes to loop a tricky bar, import JSON/MusicXML/MIDI, or export SVG, PNG and PDF.',
   'site.demo.tip':
-    '1–7 notes · 0 rest · . dot · ↑↓ octave · ←→ cursor · −/= length · T tie · G grace · L lyric · Space play · drag to loop · double-click a measure',
+    '1–7 notes · 0 rest · . dot · # sharp · ↑↓ octave · ←→ cursor · −/= length · T tie · G grace · L lyric · Space play · drag to loop · double-click a measure',
   'site.demo.songLabel': 'Demo song',
   'site.demo.song.ode-to-joy': 'Ode to Joy',
   'site.demo.song.jingle-bells': 'Jingle Bells',
@@ -86,7 +86,7 @@ export const siteEn: Record<string, string> = {
     'Hide editing controls for performance or sharing while playback, view switching, loop selection, export and theme/language controls stay available.',
   'site.feature.input.title': 'Keyboard-first jianpu',
   'site.feature.input.body':
-    'Type 1–7 in the current key, 0 for rests, . for dotted values, arrows for cursor and octave, inline title/author editing, multi-select copy/paste, lyrics and full undo/redo.',
+    'Type 1–7 in the current key, 0 for rests, . for dotted values, # for sharp accidentals (升号), arrows for cursor and octave, inline title/author editing, multi-select copy/paste, lyrics and full undo/redo.',
   'site.feature.embed.title': 'Embed anywhere',
   'site.feature.embed.body':
     'Install from npm with any framework, or drop in one script tag for the <duoscore-editor> Web Component. Shadow DOM isolates styles, and API toggles for import, export, theme and language keep the host in control.',
@@ -166,7 +166,7 @@ export const siteZh: Record<string, string> = {
   'site.demo.lead':
     '这就是运行在页面里的 @duoscore/editor 本体，与 npm 包发布的是同一份代码。可以选择示例曲目（欢乐颂 / 铃儿响叮当 / 小星星 / 弥渡山歌），点击谱面按 1–7 输入音符，空格播放，拖动框选难点循环，也可以导入 JSON/MusicXML/MIDI，或导出 SVG、PNG 与 PDF。',
   'site.demo.tip':
-    '1–7 音符 · 0 休止 · . 附点 · ↑↓ 八度 · ←→ 光标 · −/= 时值 · T 连音 · G 倚音 · L 歌词 · 空格 播放 · 拖动循环 · 双击选整小节',
+    '1–7 音符 · 0 休止 · . 附点 · # 升号 · ↑↓ 八度 · ←→ 光标 · −/= 时值 · T 连音 · G 倚音 · L 歌词 · 空格 播放 · 拖动循环 · 双击选整小节',
   'site.demo.songLabel': '示例曲目',
   'site.demo.song.ode-to-joy': '欢乐颂',
   'site.demo.song.jingle-bells': '铃儿响叮当',
@@ -215,7 +215,7 @@ export const siteZh: Record<string, string> = {
     '开启只读模式后隐藏全部编辑控件，同时保留播放、视图切换、框选循环、导出以及主题/语言控制，适合演出或分享展示。',
   'site.feature.input.title': '键盘优先的简谱输入',
   'site.feature.input.body':
-    '按当前调号输入 1–7，0 为休止，. 加附点，方向键移动光标与改八度；支持歌曲名称/作者行内编辑、多选复制粘贴、歌词逐音符对齐与完整撤销重做。',
+    '按当前调号输入 1–7，0 为休止，. 加附点，# 切换升号（♯ 变音记号），方向键移动光标与改八度；支持歌曲名称/作者行内编辑、多选复制粘贴、歌词逐音符对齐与完整撤销重做。',
   'site.feature.embed.title': '随处嵌入',
   'site.feature.embed.body':
     '通过 npm 接入任意框架，或用一条 script 标签加载 <duoscore-editor> Web Component。Shadow DOM 隔离样式，导入/导出、明暗模式与多语言开关都可由宿主 API 控制。',

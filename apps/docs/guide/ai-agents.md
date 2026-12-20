@@ -150,9 +150,9 @@ editor.destroy();
 When a browser agent needs to operate the real UI:
 
 - **Selectors**: mount root `.ds-root`, toolbar `.ds-toolbar`, score surface `.ds-score`.
-- **Toolbar actions**: `[data-action="play"]`, `stop`, `loop`, `rate`, `key`, `time`, `tempo`, `duration`, `dot`, `rest`, `tie`, `octave-down`, `octave-up`, `undo`, `redo`, `copy`, `paste`, `delete`, `transpose-down`, `transpose-up`, `title`, `composer`, `lyric`, `export`, `import`, `import-file` (hidden file input), `grace` (toggle grace note), `grace-degree` (select `None` / `1`–`7`), `view-jianpu`, `view-staff`, `theme`, `lang`.
+- **Toolbar actions**: `[data-action="play"]`, `stop`, `loop`, `rate`, `key`, `time`, `tempo`, `duration`, `dot`, `rest`, `tie`, `sharp` (toggle sharp accidental), `octave-down`, `octave-up`, `undo`, `redo`, `copy`, `paste`, `delete`, `transpose-down`, `transpose-up`, `title`, `composer`, `lyric`, `export`, `import`, `import-file` (hidden file input), `grace` (toggle grace note), `grace-degree` (select `None` / `1`–`7`), `view-jianpu`, `view-staff`, `theme`, `lang`.
 - **Notes**: `[data-note-index="N"] .ds-note-hit` for clicking or dragging; active notes carry `.is-active`; the playing note carries `.is-playing`.
-- **Keyboard** (focus `.ds-score`): `1`–`7` insert degree, `0` rest, `.` dot, `←`/`→` cursor, `↑`/`↓` octave, `-`/`=` duration, `T` tie, `G` toggle grace note, `L` lyric input, `Space` play/pause, `Backspace`/`Delete` delete, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` redo, `Ctrl/Cmd+C`/`V` copy/paste, `Ctrl/Cmd+A` select all, `Escape` clear selection.
+- **Keyboard** (focus `.ds-score`): `1`–`7` insert degree, `0` rest, `.` dot, `#` toggle sharp accidental (升号), `←`/`→` cursor, `↑`/`↓` octave, `-`/`=` duration, `T` tie, `G` toggle grace note, `L` lyric input, `Space` play/pause, `Backspace`/`Delete` delete, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` redo, `Ctrl/Cmd+C`/`V` copy/paste, `Ctrl/Cmd+A` select all, `Escape` clear selection.
 - **Read-only** (`readonly` attribute or `readonly: true`) hides editing controls and ignores editing keys while keeping playback, click-to-seek and drag-to-loop selection.
 
 ```ts

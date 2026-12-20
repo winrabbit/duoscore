@@ -190,6 +190,7 @@ const ICONS = {
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg>',
   dot: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg>',
   tie: '<svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 16c4-11 14-11 18 0"/></svg>',
+  sharp: '<span aria-hidden="true" style="font-size:16px;font-weight:700;line-height:1;letter-spacing:-0.5px">♯</span>',
   grace:
     '<svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><text x="3" y="11" font-size="10" font-weight="700" fill="currentColor" stroke="none">1</text><path d="M3 14h8M3 17h8"/><path d="M13 15c1 3 4 5 8 5"/></svg>',
   import:
@@ -1243,6 +1244,13 @@ export class DuoScoreEditor {
         )}</span></button>`,
       );
       parts.push(
+        `<button type="button" class="ds-btn" data-action="sharp" aria-pressed="false" title="${esc(
+          t('toolbar.sharpHint'),
+        )}" aria-label="${esc(t('toolbar.sharpHint'))}">${ICONS.sharp}<span class="ds-btn-label">${esc(
+          t('toolbar.sharp'),
+        )}</span></button>`,
+      );
+      parts.push(
         `<button type="button" class="ds-btn" data-action="grace" aria-pressed="false" title="${esc(
           t('toolbar.graceHint'),
         )}" aria-label="${esc(t('toolbar.graceHint'))}">${ICONS.grace}<span class="ds-btn-label">${esc(
@@ -1459,6 +1467,18 @@ export class DuoScoreEditor {
       if (tieBtn) {
         tieBtn.setAttribute('aria-pressed', String(!!activeNote?.tie));
         tieBtn.disabled = !activeNote || activeNote.pitch === REST;
+      }
+
+      const sharpBtn = q<HTMLButtonElement>('[data-action="sharp"]');
+      if (sharpBtn) {
+        const activeInfo =
+          activeNote && activeNote.pitch !== REST ? degreeFromPitch(activeNote.pitch, this.score.key) : null;
+        const isSharp = activeInfo?.accidental === '#';
+        sharpBtn.setAttribute('aria-pressed', String(isSharp));
+        sharpBtn.disabled = !activeNote || activeNote.pitch === REST;
+        const sharpLabel = isSharp ? t('toolbar.sharpRemoveHint') : t('toolbar.sharpHint');
+        sharpBtn.title = sharpLabel;
+        sharpBtn.setAttribute('aria-label', sharpLabel);
       }
 
       const graceBtn = q<HTMLButtonElement>('[data-action="grace"]');
@@ -1807,6 +1827,19 @@ export class DuoScoreEditor {
     }, 'Toggle tie');
   }
 
+  private toggleSharp(): void {
+    if (this.readonlyMode) return;
+    this.updateActiveNote((note) => {
+      if (note.pitch === REST) return null;
+      const info = degreeFromPitch(note.pitch, this.score.key);
+      const isSharp = info?.accidental === '#';
+      const nextPitch = isSharp ? note.pitch - 1 : note.pitch + 1;
+      if (nextPitch < 0 || nextPitch > 127 || nextPitch === note.pitch) return null;
+      note.pitch = nextPitch;
+      return note;
+    }, 'Toggle sharp');
+  }
+
   private toggleGrace(): void {
     if (this.readonlyMode || this.cursor <= 0) return;
     const index = this.cursor - 1;
@@ -2108,6 +2141,10 @@ export class DuoScoreEditor {
         this.toggleTie();
         this.focusScore();
         break;
+      case 'sharp':
+        this.toggleSharp();
+        this.focusScore();
+        break;
       case 'grace':
         this.toggleGrace();
         this.focusScore();
@@ -2342,6 +2379,11 @@ export class DuoScoreEditor {
 
     if (this.readonlyMode) return;
 
+    if (event.key === '#' || (event.code === 'Digit3' && event.shiftKey)) {
+      event.preventDefault();
+      this.toggleSharp();
+      return;
+    }
     if (event.key >= '1' && event.key <= '7') {
       event.preventDefault();
       this.insertDegree(Number(event.key));
