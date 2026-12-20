@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  DEMO_SCORES,
-  createDemoScoreById,
-  createEmptyScore,
-  getDemoScore,
-  scoreFromJSON,
-  type Score,
-} from '@duoscore/core';
+import { DEMO_SCORES as CORE_DEMO_SCORES, createEmptyScore, scoreFromJSON, type Score } from '@duoscore/core';
 import {
   createEditor,
   type DuoScoreEditor,
@@ -15,10 +8,21 @@ import {
   type Translator,
 } from '@duoscore/editor';
 import { exportJSON, exportMIDI, exportMusicXML, exportPDF } from '@duoscore/io';
+import { TEMP_SONG_ID, createTempSongScore } from './temporary-song';
 
 const DEMO_STORAGE_KEY = 'duoscore.landing.demo.v1';
 const DEMO_SONG_STORAGE_KEY = 'duoscore.landing.demo.song';
 const DEFAULT_SONG_ID = 'ode-to-joy';
+
+type SongDefinition = { id: string; title: string; create: () => Score };
+
+const DEMO_SCORES: SongDefinition[] = [
+  ...CORE_DEMO_SCORES,
+  { id: TEMP_SONG_ID, title: '弥渡山歌', create: createTempSongScore },
+];
+
+const getDemoScore = (id: string): SongDefinition | undefined => DEMO_SCORES.find((song) => song.id === id);
+const createDemoScoreById = (id: string): Score => (getDemoScore(id) ?? DEMO_SCORES[0]).create();
 
 interface DemoEditorProps {
   t: Translator['t'];
@@ -31,6 +35,22 @@ interface DemoEditorProps {
 type ExportKind = 'json' | 'musicxml' | 'midi' | 'pdf';
 
 function loadInitialState(): { score: Score; restored: boolean; songId: string } {
+  try {
+    const url = new URL(window.location.href);
+    const requestedId = url.searchParams.get('song');
+    const requestedSong = requestedId ? getDemoScore(requestedId) : undefined;
+    if (requestedSong) {
+      const score = requestedSong.create();
+      window.localStorage.setItem(DEMO_STORAGE_KEY, exportJSON(score, false));
+      window.localStorage.setItem(DEMO_SONG_STORAGE_KEY, requestedSong.id);
+      url.searchParams.delete('song');
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      return { score, restored: false, songId: requestedSong.id };
+    }
+  } catch {
+    /* URL/localStorage may be unavailable */
+  }
+
   let savedSongId: string | null = null;
   try {
     savedSongId = window.localStorage.getItem(DEMO_SONG_STORAGE_KEY);
