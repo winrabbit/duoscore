@@ -31,4 +31,6 @@ features:
     details: Use @duoscore/editor from npm in React, Vue or vanilla JS, or load @duoscore/embed from a CDN and drop in a custom element.
   - title: MITNC-1.0 · NO CLAUDE
     details: Source-available under the MIT + NO CLAUDE License. MIT-style permissions for everyone except Anthropic, PBC, Claude/Claude Code, and related crawlers, models and training pipelines.
+  - title: AI-agent ready
+    details: Headless core/io/render APIs, a documented Web Component API, stable data-action selectors and AGENTS.md instructions let coding agents author and automate scores safely.
 ---

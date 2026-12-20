@@ -11,6 +11,7 @@ const enSidebar = [
     text: 'Guide',
     items: [
       { text: 'Getting Started', link: '/guide/getting-started' },
+      { text: 'AI Agents', link: '/guide/ai-agents' },
       { text: 'Architecture', link: '/guide/architecture' },
       { text: 'Data Model', link: '/guide/data-model' },
       { text: 'i18n & Themes', link: '/guide/i18n-theme' },
@@ -48,6 +49,7 @@ const zhSidebar = [
     text: '指南',
     items: [
       { text: '快速开始', link: '/zh/guide/getting-started' },
+      { text: 'AI Agent 指南', link: '/zh/guide/ai-agents' },
       { text: '架构说明', link: '/zh/guide/architecture' },
       { text: '数据模型', link: '/zh/guide/data-model' },
       { text: '国际化与主题', link: '/zh/guide/i18n-theme' },

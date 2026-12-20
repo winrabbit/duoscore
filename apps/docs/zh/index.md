@@ -31,4 +31,6 @@ features:
     details: npm 接入 React、Vue 或原生 JS，也可从 CDN 加载 @duoscore/embed 直接使用自定义元素。
   - title: MITNC-1.0 · NO CLAUDE
     details: 采用 MIT + NO CLAUDE 源码可用协议：除 Anthropic、Claude 及其关联方、爬虫、模型与训练/评估管线外，其余用户享有 MIT 式宽松权限。
+  - title: 适配 AI Agent
+    details: 无头 core/io/render API、完整的 Web Component API、稳定的 data-action 选择器与 AGENTS.md 指令，让 coding agent 可以安全地生成与自动化操作乐谱。
 ---

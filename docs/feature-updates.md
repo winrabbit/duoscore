@@ -134,6 +134,7 @@ editor.downloadPDF();
 - 落地页视觉优化：首屏增加谱号水印与标题笔触高亮，特性卡片/代码块/包列表升级层次与悬停反馈，Demo 操作栏重组为状态区 + 导出分组，页脚新增 CTA 区块，并加入滚动渐显动效与移动端适配。
 - 新增一键部署脚本（`pnpm deploy` / `deploy:cf` / `deploy:npm`）：自动构建、部署 Cloudflare Pages（落地页 + 文档站）并按依赖顺序发布 npm 新版本；同时在落地页、文档站、README 与包元数据中补充在线试用地址 https://duoscore.codists.space 和 npm 地址。
 - 协议更换为 MIT + NO CLAUDE License（MITNC-1.0，https://github.com/the-shop/mitnc）：更新 LICENSE、npm 包元数据、README 与文档；落地页/文档站增加「MITNC-1.0 · NO CLAUDE」标识，添加禁止 ClaudeBot 等 Anthropic 爬虫的 robots.txt；npm 包版本升至 0.1.1。
+- 新增 `docs/assets/editor-demo.png` 编辑器截图并关联到中英文 README；新增根目录 `AGENTS.md` 与中英文《AI Agent 指南》文档，明确无头 API、Web Component/`createEditor` 调用方式、稳定选择器、键盘快捷键与数据单位约定。
 
 ## 10. 包与 API 变更速查
 

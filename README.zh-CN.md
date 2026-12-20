@@ -6,6 +6,8 @@
 
 **在线试用：** [duoscore.codists.space](https://duoscore.codists.space) · **npm：** [`@duoscore/editor`](https://www.npmjs.com/package/@duoscore/editor) · **GitHub：** [winrabbit/duoscore](https://github.com/winrabbit/duoscore)
 
+[![DuoScore 编辑器截图](./docs/assets/editor-demo.png)](https://duoscore.codists.space)
+
 [English](./README.md) · [文档站源码](./apps/docs) · [落地页与在线 Demo 源码](./apps/landing) · [npm 组织](https://www.npmjs.com/org/duoscore)
 
 ## 为什么选择 DuoScore？
@@ -68,6 +70,21 @@ import { createDemoScore } from '@duoscore/core';
 ```
 
 Vue、原生 JS、Web Component 与 iframe 接入示例见[文档](./apps/docs)。
+
+## AI Agent 使用指南
+
+AI coding agent 可以无头使用 DuoScore，也可以驱动真实浏览器编辑器。仓库级指令见 [`AGENTS.md`](./AGENTS.md)，完整指南见[文档：AI Agent](./apps/docs/zh/guide/ai-agents.md)（[English](./apps/docs/guide/ai-agents.md)）。
+
+- **无头数据与 SVG**：使用 `@duoscore/core`（`createEmptyScore`、`createNote`、`validateScore`、`transposeScore`）、`@duoscore/render`（`render`）与 `@duoscore/io`（`exportJSON`、`exportMusicXML`、`exportMIDI`），无需浏览器。
+- **交互式编辑器**：挂载 `createEditor` 或 `<duoscore-editor>`，通过 `loadScore` / `setTitle` / `setLoopRange` / `setView` 修改，通过 `getScore()` 或 `change` 事件读取状态。`Score` JSON 是唯一数据源——不要解析渲染后的 SVG 或手改 `.ds-*` DOM 来改音符。
+- **确定性自动化**：显式传入 `view` / `lang` / `theme`，等待 `.ds-root` 出现，使用稳定选择器 `.ds-toolbar`、`.ds-score`、`[data-action="..."]`、`[data-note-index]`；Playwright 的 CSS 选择器可穿透 open Shadow DOM。
+- **数据单位**：`pitch` 为 MIDI 音高（`60 = C4`，休止符 `-1`），`duration` 以四分音符为 `1`，`key` 为相对 C 的半音偏移（`0 = 1=C`）；小节线由时值推导。
+
+可以把下面这段提示词直接交给 AI Agent：
+
+```text
+Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/MusicXML/MIDI/PDF, and @duoscore/editor or <duoscore-editor> for the UI. Treat Score JSON as the source of truth; do not scrape or edit rendered SVG/DOM. Prefer loadScore/getScore/export* APIs over synthetic clicks, set view/lang/theme explicitly, and verify state with getScore() or the change event.
+```
 
 ## 包结构
 

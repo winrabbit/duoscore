@@ -6,6 +6,8 @@
 
 **Live demo:** [duoscore.codists.space](https://duoscore.codists.space) · **npm:** [`@duoscore/editor`](https://www.npmjs.com/package/@duoscore/editor) · **GitHub:** [winrabbit/duoscore](https://github.com/winrabbit/duoscore)
 
+[![DuoScore editor screenshot](./docs/assets/editor-demo.png)](https://duoscore.codists.space)
+
 [简体中文](./README.zh-CN.md) · [Documentation](./apps/docs) · [Live demo source](./apps/landing) · [npm org](https://www.npmjs.com/org/duoscore)
 
 ## Why DuoScore?
@@ -68,6 +70,21 @@ import { createDemoScore } from '@duoscore/core';
 ```
 
 See the [docs](./apps/docs) for Vue, vanilla JS, Web Component and iframe guides.
+
+## AI agents
+
+Coding agents can use DuoScore headlessly or drive the real browser editor. The canonical instruction sheet is [`AGENTS.md`](./AGENTS.md); full guide: [AI agents](./apps/docs/guide/ai-agents.md) ([中文](./apps/docs/zh/guide/ai-agents.md)).
+
+- **Headless data & SVG**: use `@duoscore/core` (`createEmptyScore`, `createNote`, `validateScore`, `transposeScore`), `@duoscore/render` (`render`) and `@duoscore/io` (`exportJSON`, `exportMusicXML`, `exportMIDI`). No browser needed.
+- **Interactive editor**: mount `createEditor` or `<duoscore-editor>`; edit via `loadScore` / `setTitle` / `setLoopRange` / `setView` and read state via `getScore()` or the `change` event. `Score` JSON is the source of truth — never parse rendered SVG or edit `.ds-*` DOM to change notes.
+- **Deterministic automation**: pass explicit `view` / `lang` / `theme`, wait for `.ds-root`, and use stable selectors `.ds-toolbar`, `.ds-score`, `[data-action="..."]`, `[data-note-index]`. Playwright CSS locators pierce the open Shadow DOM.
+- **Units**: `pitch` is MIDI (`60 = C4`, `REST = -1`), `duration` is quarter-note units (`1 = quarter`), `key` is semitones from C (`0 = 1=C`); barlines are derived.
+
+Paste this into an agent before it integrates DuoScore:
+
+```text
+Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/MusicXML/MIDI/PDF, and @duoscore/editor or <duoscore-editor> for the UI. Treat Score JSON as the source of truth; do not scrape or edit rendered SVG/DOM. Prefer loadScore/getScore/export* APIs over synthetic clicks, set view/lang/theme explicitly, and verify state with getScore() or the change event.
+```
 
 ## Packages
 
