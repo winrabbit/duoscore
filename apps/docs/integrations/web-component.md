@@ -73,7 +73,7 @@ All methods and events are documented in the [@duoscore/embed API reference](../
 
 ## Attributes
 
-`view`, `input-method`, `lang`, `theme`, `readonly`, `src`, `rate`, `width`, `shadow`, `autofocus`, `watermark`, `watermark-enabled`, `import-enabled`, `export-enabled`, `theme-enabled`, `language-enabled`. They are observed: changing them after mount updates the live editor (except `shadow`, read once at connect). `input-method` accepts `auto` (follows view), `jianpu` (1–7) or `staff` (C D E F G A B).
+`view`, `input-method`, `input-sound`, `lang`, `theme`, `readonly`, `src`, `rate`, `width`, `shadow`, `autofocus`, `watermark`, `watermark-enabled`, `import-enabled`, `export-enabled`, `theme-enabled`, `language-enabled`. They are observed: changing them after mount updates the live editor (except `shadow`, read once at connect). `input-method` accepts `auto` (follows view), `jianpu` (1–7) or `staff` (C D E F G A B); `input-sound="false"` mutes note-input preview tones.
 
 ## Style isolation and branding
 

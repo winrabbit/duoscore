@@ -27,6 +27,8 @@ export interface DuoScoreProps {
   view?: ViewSetting;
   /** Input method: 'auto' follows view; 'jianpu' uses 1–7; 'staff' uses C D E F G A B. */
   inputMethod?: InputMethodSetting;
+  /** Play a short preview sound when entering/repitching notes (default true). */
+  inputSound?: boolean;
   lang?: LanguageSetting;
   theme?: ThemeSetting;
   readonly?: boolean;
@@ -109,6 +111,8 @@ export interface DuoScoreHandle {
   setInputMethod(setting: InputMethodSetting, options?: { persist?: boolean }): void;
   getInputMethod(): InputMethod;
   getInputMethodSetting(): InputMethodSetting;
+  setInputSound(enabled: boolean, options?: { persist?: boolean }): void;
+  isInputSoundEnabled(): boolean;
   setLanguage(lang: LanguageSetting): void;
   setTheme(theme: ThemeSetting): void;
   setReadonly(readonly: boolean): void;
@@ -136,6 +140,7 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       score: propsRef.current.score,
       view: propsRef.current.view,
       inputMethod: propsRef.current.inputMethod,
+      inputSound: propsRef.current.inputSound,
       lang: propsRef.current.lang,
       theme: propsRef.current.theme,
       readonly: propsRef.current.readonly,
@@ -189,6 +194,11 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
     const editor = editorRef.current;
     if (editor && props.inputMethod !== undefined) editor.setInputMethod(props.inputMethod);
   }, [props.inputMethod]);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && props.inputSound !== undefined) editor.setInputSound(props.inputSound);
+  }, [props.inputSound]);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -296,6 +306,8 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       setInputMethod: (setting, options) => editorRef.current?.setInputMethod(setting, options),
       getInputMethod: () => editorRef.current?.getInputMethod() ?? 'staff',
       getInputMethodSetting: () => editorRef.current?.getInputMethodSetting() ?? 'auto',
+      setInputSound: (enabled, options) => editorRef.current?.setInputSound(enabled, options),
+      isInputSoundEnabled: () => editorRef.current?.isInputSoundEnabled() ?? true,
       setLanguage: (lang) => editorRef.current?.setLanguage(lang),
       setTheme: (theme) => editorRef.current?.setTheme(theme),
       setReadonly: (readonly) => editorRef.current?.setReadonly(readonly),

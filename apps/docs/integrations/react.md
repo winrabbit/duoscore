@@ -41,6 +41,7 @@ That is about 20 lines and covers mounting, persistence and imperative control. 
 | `score`                                   | `Score \| string \| unknown`             | Loaded when changed and not equal to the last score emitted by the editor |
 | `view`                                    | `'auto' \| 'jianpu' \| 'staff'`          | Synced via `setViewSetting`                                               |
 | `inputMethod`                             | `'auto' \| 'jianpu' \| 'staff'`          | Synced via `setInputMethod` (`auto` follows the view)                     |
+| `inputSound`                              | `boolean`                                | Note-input preview sound (default `true`)                                 |
 | `lang`                                    | `'auto' \| 'en' \| 'zh'`                 | Synced via `setLanguage`                                                  |
 | `theme`                                   | `'auto' \| 'light' \| 'dark'`            | Synced via `setTheme`                                                     |
 | `readonly`                                | `boolean`                                | Synced via `setReadonly`                                                  |
@@ -63,7 +64,7 @@ That is about 20 lines and covers mounting, persistence and imperative control. 
 
 ### Imperative handle (`DuoScoreHandle`)
 
-`editor`, `getScore()`, `loadScore()`, `importFile()`, `play(fromNoteIndex?)`, `pause()`, `stop()`, `setLoopRange(start, end)`, `clearLoop()`, `getLoop()`, `getSelection()`, `setSelection(sel)`, `clearSelection()`, `setView()`, `setInputMethod()`, `getInputMethod()`, `getInputMethodSetting()`, `setLanguage()`, `setTheme()`, `setReadonly()`, `undo()`, `redo()`, `getLanguage()`, `getTheme()`, `exportSVG()`, `exportPNG()`, `exportPDF()`, `downloadSVG()`, `downloadPNG()`, `downloadPDF()`, `setWatermark()`, `setWatermarkEnabled()`, `setImportEnabled()`, `setExportEnabled()`, `setThemeEnabled()`, `setLanguageEnabled()`, `setFollowPlayback()`, `scrollToNote()`, `setExternalPlayhead()`, `attachAudioElement()`, `detachAudioElement()`.
+`editor`, `getScore()`, `loadScore()`, `importFile()`, `play(fromNoteIndex?)`, `pause()`, `stop()`, `setLoopRange(start, end)`, `clearLoop()`, `getLoop()`, `getSelection()`, `setSelection(sel)`, `clearSelection()`, `setView()`, `setInputMethod()`, `getInputMethod()`, `getInputMethodSetting()`, `setInputSound()`, `isInputSoundEnabled()`, `setLanguage()`, `setTheme()`, `setReadonly()`, `undo()`, `redo()`, `getLanguage()`, `getTheme()`, `exportSVG()`, `exportPNG()`, `exportPDF()`, `downloadSVG()`, `downloadPNG()`, `downloadPDF()`, `setWatermark()`, `setWatermarkEnabled()`, `setImportEnabled()`, `setExportEnabled()`, `setThemeEnabled()`, `setLanguageEnabled()`, `setFollowPlayback()`, `scrollToNote()`, `setExternalPlayhead()`, `attachAudioElement()`, `detachAudioElement()`.
 
 ## Option 2 — direct `createEditor` in `useEffect`
 

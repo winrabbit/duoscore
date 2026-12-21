@@ -16,6 +16,7 @@
 | ------------------- | ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------------- |
 | `view`              | `auto` \| `jianpu` \| `staff` | `auto`（已存偏好，否则五线谱） | 动态生效；工具栏切换会持久化到 `localStorage`                                       |
 | `input-method`      | `auto` \| `jianpu` \| `staff` | `auto`（跟随视图）             | `jianpu` 用 1–7；`staff` 用 C D E F G A B（C4 = 60）；工具栏选择会持久化            |
+| `input-sound`       | `true` \| `false`             | `true`（或已存偏好）           | 输入音符或改变音高时播放短提示音                                                    |
 | `lang`              | `auto` \| `en` \| `zh`        | `auto`                         | `auto` 允许工具栏切换并记忆                                                         |
 | `theme`             | `auto` \| `light` \| `dark`   | `auto`                         | 显式值强制生效并隐藏切换按钮                                                        |
 | `readonly`          | `true`/`false`/布尔属性       | `false`                        | `readonly=""` 或 `readonly="true"` 开启，`readonly="false"` 关闭                    |
@@ -77,6 +78,7 @@ el.setSelection(sel); el.getSelection(); el.clearSelection();
 el.setView('staff'); el.getView();
 el.setInputMethod('staff'); el.setInputMethod('auto'); // 'auto' | 'jianpu' | 'staff'
 el.getInputMethod(); el.getInputMethodSetting();       // 当前生效输入法 / 配置值
+el.setInputSound(false); el.isInputSoundEnabled();      // 开关输入音符提示音
 el.setLang('zh'); el.setLanguage('zh');
 el.setTheme('dark');
 el.setReadonly(true);

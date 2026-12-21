@@ -27,6 +27,7 @@ import {
 export type DuoScoreElementAttribute =
   | 'view'
   | 'input-method'
+  | 'input-sound'
   | 'lang'
   | 'theme'
   | 'readonly'
@@ -65,7 +66,7 @@ type ElementEvent = (typeof ELEMENT_EVENTS)[number];
 /**
  * <duoscore-editor> Web Component.
  *
- * Attributes: view, input-method, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled, import-enabled, export-enabled, theme-enabled, language-enabled.
+ * Attributes: view, input-method, input-sound, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled, import-enabled, export-enabled, theme-enabled, language-enabled.
  * Events (bubbling CustomEvent): change, selectionChange, play, pause, stop, end,
  * loop, playStateChange, loopChange, viewChange, themeChange, languageChange,
  * cursorChange, playhead, rateChange.
@@ -75,6 +76,7 @@ export class DuoScoreElement extends HTMLElement {
     return [
       'view',
       'input-method',
+      'input-sound',
       'lang',
       'theme',
       'readonly',
@@ -123,6 +125,9 @@ export class DuoScoreElement extends HTMLElement {
         break;
       case 'input-method':
         this.editor.setInputMethod((newValue || 'auto') as InputMethodSetting);
+        break;
+      case 'input-sound':
+        this.editor.setInputSound(newValue !== 'false');
         break;
       case 'lang':
         this.editor.setLanguage((newValue || 'auto') as LanguageSetting);
@@ -364,6 +369,14 @@ export class DuoScoreElement extends HTMLElement {
     return resolveInputMethod(normalizeInputMethodSetting(this.getAttribute('input-method')), this.getView());
   }
 
+  setInputSound(enabled: boolean, options?: { persist?: boolean }): void {
+    this.editor?.setInputSound(enabled, options);
+  }
+
+  isInputSoundEnabled(): boolean {
+    return this.editor?.isInputSoundEnabled() ?? this.getAttribute('input-sound') !== 'false';
+  }
+
   setLang(lang: LanguageSetting): void {
     this.editor?.setLanguage(lang);
   }
@@ -451,6 +464,7 @@ export class DuoScoreElement extends HTMLElement {
       inputMethod: this.hasAttribute('input-method')
         ? (this.getAttribute('input-method') as InputMethodSetting)
         : undefined,
+      inputSound: this.hasAttribute('input-sound') ? this.getAttribute('input-sound') !== 'false' : undefined,
       lang: (this.getAttribute('lang') || 'auto') as LanguageSetting,
       theme: (this.getAttribute('theme') || 'auto') as ThemeSetting,
       readonly: this.isReadonlyAttribute(),

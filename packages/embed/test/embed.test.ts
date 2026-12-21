@@ -164,6 +164,17 @@ describe('<duoscore-editor>', () => {
     expect(el.getInputMethod()).toBe('jianpu');
     el.setAttribute('view', 'staff');
     expect(el.getInputMethod()).toBe('staff');
+
+    const muted = makeElement({ 'input-sound': 'false' });
+    expect(muted.isInputSoundEnabled()).toBe(false);
+    expect(muted.shadowRoot?.querySelector('[data-action="input-sound"]')?.getAttribute('aria-pressed')).toBe('false');
+    muted.setInputSound(true);
+    expect(muted.isInputSoundEnabled()).toBe(true);
+    expect(muted.shadowRoot?.querySelector('[data-action="input-sound"]')?.getAttribute('aria-pressed')).toBe('true');
+    muted.setAttribute('input-sound', 'true');
+    expect(muted.isInputSoundEnabled()).toBe(true);
+    muted.setAttribute('input-sound', 'false');
+    expect(muted.isInputSoundEnabled()).toBe(false);
   });
 
   it('reflects attributes including readonly and theme', () => {

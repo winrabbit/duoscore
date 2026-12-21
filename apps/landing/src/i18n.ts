@@ -86,7 +86,7 @@ export const siteEn: Record<string, string> = {
     'Hide editing controls for performance or sharing while playback, view switching, loop selection, export and theme/language controls stay available.',
   'site.feature.input.title': 'Keyboard-first jianpu & staff input',
   'site.feature.input.body':
-    'Switch between jianpu input (1–7 scale degrees) and staff input (C D E F G A B, C4 = 60); Auto follows the active view. Both support 0 rests, dots, # sharp accidentals (升号), arrow-key octave/cursor, inline title/author editing, multi-select copy/paste, lyrics and full undo/redo.',
+    'Switch between jianpu input (1–7 scale degrees) and staff input (C D E F G A B, C4 = 60); Auto follows the active view. Both support 0 rests, dots, # sharp accidentals (升号), arrow-key octave/cursor, optional note-input sound (Sound toggle), inline title/author editing, multi-select copy/paste, lyrics and full undo/redo.',
   'site.feature.embed.title': 'Embed anywhere',
   'site.feature.embed.body':
     'Install from npm with any framework, or drop in one script tag for the <duoscore-editor> Web Component. Shadow DOM isolates styles, and API toggles for import, export, theme and language keep the host in control.',
@@ -215,7 +215,7 @@ export const siteZh: Record<string, string> = {
     '开启只读模式后隐藏全部编辑控件，同时保留播放、视图切换、框选循环、导出以及主题/语言控制，适合演出或分享展示。',
   'site.feature.input.title': '键盘优先的简谱与五线谱输入',
   'site.feature.input.body':
-    '支持简谱输入法（1–7 音级）与五线谱输入法（C D E F G A B，C4 = 60），输入法可设为自动跟随视图或手动切换；两者均支持 0 休止、附点、# 升号（♯ 变音记号）、方向键改八度/移光标、歌曲名称/作者行内编辑、多选复制粘贴、歌词逐音符对齐与完整撤销重做。',
+    '支持简谱输入法（1–7 音级）与五线谱输入法（C D E F G A B，C4 = 60），输入法可设为自动跟随视图或手动切换；两者均支持 0 休止、附点、# 升号（♯ 变音记号）、方向键改八度/移光标、可开关的输入提示音、歌曲名称/作者行内编辑、多选复制粘贴、歌词逐音符对齐与完整撤销重做。',
   'site.feature.embed.title': '随处嵌入',
   'site.feature.embed.body':
     '通过 npm 接入任意框架，或用一条 script 标签加载 <duoscore-editor> Web Component。Shadow DOM 隔离样式，导入/导出、明暗模式与多语言开关都可由宿主 API 控制。',

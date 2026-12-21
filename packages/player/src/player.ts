@@ -198,6 +198,25 @@ export class ScorePlayer {
     return this.playing;
   }
 
+  /**
+   * Play a short standalone preview tone (for note-input feedback) without
+   * changing the timeline, transport position or playing state.
+   */
+  previewNote(pitch: number, durationSeconds = 0.25, velocity = 0.72): void {
+    if (!Number.isFinite(pitch) || pitch < 0) return;
+    try {
+      this.ensureAudio();
+    } catch {
+      return;
+    }
+    if (!this.ctx || !this.source) return;
+    if (this.ctx.state === 'suspended' && typeof this.ctx.resume === 'function') {
+      void this.ctx.resume().catch(() => undefined);
+    }
+    const duration = Number.isFinite(durationSeconds) ? Math.max(0.05, durationSeconds) : 0.25;
+    this.source.noteOn(pitch, this.ctx.currentTime + 0.005, duration, velocity);
+  }
+
   seekToNote(noteIndex: number): void {
     const maxIndex = Math.max(0, this.timeline.notes.length - 1);
     const index = Math.max(0, Math.min(maxIndex, Math.trunc(noteIndex)));

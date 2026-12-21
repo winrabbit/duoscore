@@ -3,6 +3,7 @@ import { buildDemoScore, createDemoScore, createEmptyScore, createNote, degreeFr
 import {
   DuoScoreEditor,
   INPUT_METHOD_STORAGE_KEY,
+  INPUT_SOUND_STORAGE_KEY,
   LANG_STORAGE_KEY,
   THEME_STORAGE_KEY,
   VIEW_STORAGE_KEY,
@@ -327,6 +328,49 @@ describe('DuoScoreEditor', () => {
     const editor2 = create(container2, { score: createEmptyScore(), view: 'jianpu', lang: 'en' });
     expect(editor2.getInputMethodSetting()).toBe('staff');
     expect(editor2.getInputMethod()).toBe('staff');
+  });
+
+  it('plays an optional preview sound when entering or repitching notes', () => {
+    const container = makeContainer();
+    const editor = create(container, { score: createEmptyScore(), inputMethod: 'jianpu', lang: 'en' });
+    const { root, scoreEl } = mount(editor);
+    const preview = vi.spyOn(editor.getPlayer(), 'previewNote');
+    const soundBtn = root.querySelector('[data-action="input-sound"]') as HTMLButtonElement;
+    expect(soundBtn).toBeTruthy();
+    expect(soundBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(editor.isInputSoundEnabled()).toBe(true);
+
+    editor.focusScore();
+    press(scoreEl, '1');
+    expect(preview).toHaveBeenLastCalledWith(60, expect.any(Number));
+    const callsAfterInsert = preview.mock.calls.length;
+    press(scoreEl, '0');
+    expect(preview).toHaveBeenCalledTimes(callsAfterInsert); // rests stay silent
+    press(scoreEl, 'ArrowLeft'); // active note 0 (C4)
+    press(scoreEl, '#');
+    expect(preview).toHaveBeenLastCalledWith(61, expect.any(Number));
+    press(scoreEl, 'ArrowUp');
+    expect(preview).toHaveBeenLastCalledWith(73, expect.any(Number));
+
+    // Toolbar toggle mutes input feedback and persists the choice.
+    const callsBeforeMute = preview.mock.calls.length;
+    soundBtn.click();
+    expect(editor.isInputSoundEnabled()).toBe(false);
+    expect(soundBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(localStorage.getItem(INPUT_SOUND_STORAGE_KEY)).toBe('false');
+    press(scoreEl, '3');
+    expect(preview).toHaveBeenCalledTimes(callsBeforeMute);
+
+    // API re-enables it; a stored preference applies to new editors.
+    editor.setInputSound(true);
+    expect(editor.isInputSoundEnabled()).toBe(true);
+    editor.setInputSound(false, { persist: true });
+    const container2 = makeContainer();
+    const editor2 = create(container2, { score: createEmptyScore(), inputSound: undefined });
+    expect(editor2.isInputSoundEnabled()).toBe(false);
+    const container3 = makeContainer();
+    const editor3 = create(container3, { score: createEmptyScore(), inputSound: true });
+    expect(editor3.isInputSoundEnabled()).toBe(true);
   });
 
   it('toggles sharp accidentals with the toolbar button and # shortcut', () => {

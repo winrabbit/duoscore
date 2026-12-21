@@ -61,7 +61,7 @@ el.addEventListener('playhead', (event) => console.log(event.detail.noteIndex));
 
 ## 属性
 
-`view`、`input-method`、`lang`、`theme`、`readonly`、`src`、`rate`、`width`、`shadow`、`autofocus`、`watermark`、`watermark-enabled`、`import-enabled`、`export-enabled`、`theme-enabled`、`language-enabled`。除 `shadow` 仅连接时读取外，其余属性变化都会实时更新编辑器。`input-method` 可取 `auto`（跟随视图）、`jianpu`（1–7）或 `staff`（C D E F G A B）。
+`view`、`input-method`、`input-sound`、`lang`、`theme`、`readonly`、`src`、`rate`、`width`、`shadow`、`autofocus`、`watermark`、`watermark-enabled`、`import-enabled`、`export-enabled`、`theme-enabled`、`language-enabled`。除 `shadow` 仅连接时读取外，其余属性变化都会实时更新编辑器。`input-method` 可取 `auto`（跟随视图）、`jianpu`（1–7）或 `staff`（C D E F G A B）；`input-sound="false"` 可关闭输入音符提示音。
 
 ## 样式隔离与品牌色
 

@@ -75,6 +75,7 @@ import {
   type InputMethod,
   type InputMethodSetting,
 } from './input-method';
+import { getStoredInputSound, setStoredInputSound } from './input-sound';
 import { EDITOR_CSS } from './styles';
 import {
   applyThemeToElement,
@@ -119,6 +120,8 @@ export interface EditorConfig {
   view?: ViewSetting;
   /** Input method: `'auto'` (default) follows the current view; `'jianpu'` uses 1–7, `'staff'` uses C D E F G A B. */
   inputMethod?: InputMethodSetting;
+  /** Play a short preview sound when inserting notes or changing pitch. Defaults to `true` (or the stored preference). */
+  inputSound?: boolean;
   lang?: LanguageSetting;
   theme?: ThemeSetting;
   readonly?: boolean;
@@ -212,6 +215,10 @@ const ICONS = {
   dot: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg>',
   tie: '<svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 16c4-11 14-11 18 0"/></svg>',
   sharp: '<span aria-hidden="true" style="font-size:16px;font-weight:700;line-height:1;letter-spacing:-0.5px">♯</span>',
+  sound:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  muted:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>',
   grace:
     '<svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><text x="3" y="11" font-size="10" font-weight="700" fill="currentColor" stroke="none">1</text><path d="M3 14h8M3 17h8"/><path d="M13 15c1 3 4 5 8 5"/></svg>',
   import:
@@ -297,6 +304,7 @@ export class DuoScoreEditor {
   private view: ViewMode;
   private viewSetting: ViewSetting;
   private inputMethodSetting: InputMethodSetting;
+  private inputSound: boolean;
   private readonlyMode: boolean;
   private cursor = 0;
   private selection: Selection | null = null;
@@ -343,6 +351,7 @@ export class DuoScoreEditor {
     this.view = resolveView(this.viewSetting);
     const configuredInput = normalizeInputMethodSetting(config.inputMethod);
     this.inputMethodSetting = configuredInput === 'auto' ? (getStoredInputMethodSetting() ?? 'auto') : configuredInput;
+    this.inputSound = config.inputSound !== undefined ? !!config.inputSound : (getStoredInputSound() ?? true);
     this.readonlyMode = !!config.readonly;
     this.langSetting = normalizeLangSetting(config.lang);
     this.themeSetting = normalizeThemeSetting(config.theme);
@@ -459,6 +468,22 @@ export class DuoScoreEditor {
 
   getInputMethod(): InputMethod {
     return resolveInputMethod(this.inputMethodSetting, this.view);
+  }
+
+  /** Enable/disable the short preview sound played while entering or repitching notes. */
+  setInputSound(enabled: boolean, options: { persist?: boolean } = {}): void {
+    const next = !!enabled;
+    if (options.persist) setStoredInputSound(next);
+    if (next === this.inputSound) {
+      this.syncToolbar();
+      return;
+    }
+    this.inputSound = next;
+    this.syncToolbar();
+  }
+
+  isInputSoundEnabled(): boolean {
+    return this.inputSound;
   }
 
   private applyView(next: ViewMode): void {
@@ -1402,6 +1427,14 @@ export class DuoScoreEditor {
            <option value="staff"${inputMethod === 'staff' ? ' selected' : ''}>${esc(t('toolbar.inputStaff'))}</option>`,
         ),
       );
+      const soundHint = this.inputSound ? t('toolbar.inputSoundOnHint') : t('toolbar.inputSoundOffHint');
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="input-sound" aria-pressed="${this.inputSound}" title="${esc(
+          soundHint,
+        )}" aria-label="${esc(soundHint)}">${this.inputSound ? ICONS.sound : ICONS.muted}<span class="ds-btn-label">${esc(
+          t('toolbar.inputSound'),
+        )}</span></button>`,
+      );
     }
     parts.push(
       `<div class="ds-segmented" role="group" aria-label="${esc(t('toolbar.view'))}">
@@ -1517,6 +1550,17 @@ export class DuoScoreEditor {
 
       const inputMethodSelect = q<HTMLSelectElement>('[data-action="input-method"]');
       if (inputMethodSelect) inputMethodSelect.value = this.inputMethodSetting;
+
+      const inputSoundBtn = q<HTMLButtonElement>('[data-action="input-sound"]');
+      if (inputSoundBtn) {
+        inputSoundBtn.setAttribute('aria-pressed', String(this.inputSound));
+        const soundHint = this.inputSound ? t('toolbar.inputSoundOnHint') : t('toolbar.inputSoundOffHint');
+        inputSoundBtn.title = soundHint;
+        inputSoundBtn.setAttribute('aria-label', soundHint);
+        inputSoundBtn.innerHTML = `${this.inputSound ? ICONS.sound : ICONS.muted}<span class="ds-btn-label">${esc(
+          t('toolbar.inputSound'),
+        )}</span>`;
+      }
 
       const dotBtn = q<HTMLButtonElement>('[data-action="dot"]');
       if (dotBtn) {
@@ -1819,6 +1863,7 @@ export class DuoScoreEditor {
     const pitch = normalizePitch(pitchFromDegree(degree, this.inputOctave, this.score.key));
     const note = createNote(pitch, duration);
     this.insertNoteAtCursor(note, 'Insert note');
+    this.previewPitch(note.pitch);
   }
 
   private insertStaffNote(letter: string): void {
@@ -1829,6 +1874,17 @@ export class DuoScoreEditor {
     const pitch = normalizePitch(12 * (this.inputStaffOctave + 1) + semitone);
     const note = createNote(pitch, duration);
     this.insertNoteAtCursor(note, 'Insert note');
+    this.previewPitch(note.pitch);
+  }
+
+  private previewPitch(pitch: number): void {
+    if (!this.inputSound || pitch === REST) return;
+    const seconds = clamp((60 / Math.max(1, this.score.tempo)) * Math.min(this.inputDuration, 1), 0.12, 0.45);
+    try {
+      this.player.previewNote(pitch, seconds);
+    } catch {
+      /* audio may be unavailable */
+    }
   }
 
   private insertRest(): void {
@@ -1867,6 +1923,7 @@ export class DuoScoreEditor {
       this.syncToolbar();
       return;
     }
+    const beforePitch = this.activeNote()?.pitch;
     this.updateActiveNote(
       (note) => {
         if (note.pitch === REST) return null;
@@ -1878,6 +1935,8 @@ export class DuoScoreEditor {
       'Change octave',
       `octave:0:${this.cursor - 1}`,
     );
+    const afterPitch = this.activeNote()?.pitch;
+    if (afterPitch !== undefined && afterPitch !== beforePitch) this.previewPitch(afterPitch);
   }
 
   private toggleDotAction(): void {
@@ -1909,6 +1968,7 @@ export class DuoScoreEditor {
 
   private toggleSharp(): void {
     if (this.readonlyMode) return;
+    const beforePitch = this.activeNote()?.pitch;
     this.updateActiveNote((note) => {
       if (note.pitch === REST) return null;
       const info = degreeFromPitch(note.pitch, this.score.key);
@@ -1918,6 +1978,8 @@ export class DuoScoreEditor {
       note.pitch = nextPitch;
       return note;
     }, 'Toggle sharp');
+    const afterPitch = this.activeNote()?.pitch;
+    if (afterPitch !== undefined && afterPitch !== beforePitch) this.previewPitch(afterPitch);
   }
 
   private toggleGrace(): void {
@@ -2223,6 +2285,10 @@ export class DuoScoreEditor {
         break;
       case 'sharp':
         this.toggleSharp();
+        this.focusScore();
+        break;
+      case 'input-sound':
+        this.setInputSound(!this.inputSound, { persist: true });
         this.focusScore();
         break;
       case 'grace':

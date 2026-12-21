@@ -10,6 +10,7 @@ const editor = createEditor({
   score, // Score 对象或 JSON 字符串；默认空谱
   view: 'auto', // 'auto' | 'jianpu' | 'staff'（auto：读取已存偏好，默认五线谱）
   inputMethod: 'auto', // 'auto' 跟随视图 | 'jianpu'（1–7）| 'staff'（C D E F G A B，C4 = 60）
+  inputSound: true, // 输入音符或改变音高时播放短提示音
   lang: 'auto', // 'auto' | 'en' | 'zh' | 自定义语言码
   theme: 'auto', // 'auto' | 'light' | 'dark'
   readonly: false, // 只读：隐藏编辑 UI，保留播放与选区循环
@@ -52,6 +53,7 @@ const editor = createEditor({
 | `setViewSetting(setting)`                                                                            | 按 `'auto'` 或显式设置重新解析视图（见 `resolveView`）                                                                          |
 | `setInputMethod(setting, { persist? })` / `getInputMethod()`                                         | 设置输入法：`'auto'` 跟随视图，`'jianpu'` 使用 `1`–`7`，`'staff'` 使用 `C D E F G A B`；工具栏选择会写入 `duoscore.inputMethod` |
 | `getInputMethodSetting()`                                                                            | 读取配置的输入法设置（`'auto'` / `'jianpu'` / `'staff'`）                                                                       |
+| `setInputSound(enabled, { persist? })` / `isInputSoundEnabled()`                                     | 开启/关闭输入音符提示音；工具栏切换会写入 `duoscore.inputSound`（默认 `true`）                                                  |
 | `setReadonly(bool)` / `isReadonly()`                                                                 | 动态切换只读                                                                                                                    |
 
 ### 配置
@@ -182,7 +184,7 @@ editor.scrollToNote(4, 'smooth'); // 手动滚动到指定音符
 - **复制 / 粘贴**：工具栏按钮或 `Ctrl/Cmd+C`、`Ctrl/Cmd+V` 复制选区或当前音符（含歌词、连音线与时值）并在光标处插入；`Delete`/`Backspace` 删除整个选区且可一步撤销；`getSelectedIndices()` 返回选中音符下标列表。
 - **双击音符**：选中所在整小节用于循环。
 - **点击谱面空白**：清除选区。
-- **工具栏**：第一行是**歌曲名称**与**作者**输入框，对应 `score.title` / `score.composer`，输入实时更新谱面标题与署名，连续输入合并为一步撤销，失焦时自动去首尾空格，只读模式下隐藏。下方依次为播放/暂停、停止、循环、速度（0.5×–2×）、调号（`1=C` 起）、拍号、速度 BPM、下一个音符时值、附点、休止、连音线、升号（♯）、倚音（和弦音记号）及音级下拉（`无` / `1`–`7`）、撤销/重做、复制/粘贴/删除、升降半音、歌词输入、导入（JSON/MusicXML/MIDI）、输入法下拉（`自动` / `简谱` / `五线谱`）、视图切换、主题切换（auto 时）、语言切换（auto 时）。底部操作提示会随输入法切换为 `1–7 音符 … G 倚音` 或 `C D E F G A B 音符 … Shift+G 倚音`。**升号**按钮与 `#` 快捷键可为当前音符切换升号变音记号（例如 `4` → `#4`）；音符处于升号状态时按钮 `aria-pressed="true"`，休止符或没有有效音符时禁用。**倚音**按钮与 `G` 快捷键使用所选音级添加/移除当前音符的倚音；在音级下拉中选择 `2`、`3`、`4` 等可直接替换倚音音高，可撤销重做，并实时反映到简谱/五线谱与所有导出格式。`importEnabled: false` 隐藏导入按钮且 `importFile()` 返回 `false`；`exportEnabled: false` 隐藏导出菜单并禁用浏览器下载方法（原始序列化 API 仍可供宿主代码调用）；两者均可在运行时通过 `setImportEnabled()` / `setExportEnabled()` 切换。`themeEnabled: false` 时隐藏主题切换、忽略 `setTheme()` 并实时跟踪系统明暗模式；`languageEnabled: false` 时隐藏语言切换、忽略 `setLanguage()` 并实时跟踪浏览器/系统语言变化（`languagechange`）；重新开启后恢复配置/已存设置。
+- **工具栏**：第一行是**歌曲名称**与**作者**输入框，对应 `score.title` / `score.composer`，输入实时更新谱面标题与署名，连续输入合并为一步撤销，失焦时自动去首尾空格，只读模式下隐藏。下方依次为播放/暂停、停止、循环、速度（0.5×–2×）、调号（`1=C` 起）、拍号、速度 BPM、下一个音符时值、附点、休止、连音线、升号（♯）、倚音（和弦音记号）及音级下拉（`无` / `1`–`7`）、撤销/重做、复制/粘贴/删除、升降半音、歌词输入、导入（JSON/MusicXML/MIDI）、输入法下拉（`自动` / `简谱` / `五线谱`）、输入音效开关（`音效`，`aria-pressed` 反映是否开启）、视图切换、主题切换（auto 时）、语言切换（auto 时）。开启音效时，输入音符或改变音高（升号/八度）会通过 `ScorePlayer.previewNote()` 播放短提示音；休止符不发声。底部操作提示会随输入法切换为 `1–7 音符 … G 倚音` 或 `C D E F G A B 音符 … Shift+G 倚音`。**升号**按钮与 `#` 快捷键可为当前音符切换升号变音记号（例如 `4` → `#4`）；音符处于升号状态时按钮 `aria-pressed="true"`，休止符或没有有效音符时禁用。**倚音**按钮与 `G` 快捷键使用所选音级添加/移除当前音符的倚音；在音级下拉中选择 `2`、`3`、`4` 等可直接替换倚音音高，可撤销重做，并实时反映到简谱/五线谱与所有导出格式。`importEnabled: false` 隐藏导入按钮且 `importFile()` 返回 `false`；`exportEnabled: false` 隐藏导出菜单并禁用浏览器下载方法（原始序列化 API 仍可供宿主代码调用）；两者均可在运行时通过 `setImportEnabled()` / `setExportEnabled()` 切换。`themeEnabled: false` 时隐藏主题切换、忽略 `setTheme()` 并实时跟踪系统明暗模式；`languageEnabled: false` 时隐藏语言切换、忽略 `setLanguage()` 并实时跟踪浏览器/系统语言变化（`languagechange`）；重新开启后恢复配置/已存设置。
 
 ### 歌词编辑
 

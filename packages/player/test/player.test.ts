@@ -130,6 +130,18 @@ describe('ScorePlayer scheduling', () => {
     vi.useRealTimers();
   });
 
+  it('previews a single note without changing transport state', () => {
+    const { ctx, fake, player } = setup();
+    player.previewNote(64, 0.2, 0.5);
+    expect(fake.notes).toHaveLength(1);
+    expect(fake.notes[0].pitch).toBe(64);
+    expect(fake.notes[0].duration).toBe(0.2);
+    expect(fake.notes[0].when).toBeCloseTo(ctx.currentTime + 0.005, 5);
+    expect(player.isPlaying()).toBe(false);
+    player.previewNote(-1);
+    expect(fake.notes).toHaveLength(1);
+  });
+
   it('schedules notes ahead using AudioContext time', () => {
     const { ctx, fake, player } = setup();
     player.play();
