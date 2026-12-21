@@ -1,0 +1,23 @@
+{
+  "id": "duoscore.duration",
+  "name": "Duration Marks",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Double dotted notes, fermatas, tremolo slashes and tie controls for staff and jianpu.",
+  "author": "DuoScore",
+  "license": "MITNC-1.0",
+  "icon": "♩",
+  "official": true,
+  "entry": "./duoscore.duration/index.js",
+  "capabilities": ["score:read", "score:write", "render:overlay", "ui:toolbar", "ui:panel", "styles"],
+  "tags": ["notation", "duration", "fermata", "tremolo", "double-dot"],
+  "price": { "type": "free" },
+  "status": "available",
+  "compatibility": { "editor": ">=0.3.0" },
+  "locales": {
+    "zh": {
+      "name": "时值类记号",
+      "description": "补全复附点、延长记号（fermata）、震音（1–3 道斜线）与延音线控制，同时支持五线谱与简谱。"
+    }
+  }
+}

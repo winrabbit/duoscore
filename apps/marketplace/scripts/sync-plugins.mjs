@@ -27,7 +27,11 @@ async function copyPlugin(packageName, pluginId) {
 }
 
 async function main() {
-  const plugins = [await copyPlugin('plugin-ornaments', 'duoscore.ornaments')];
+  const plugins = [
+    await copyPlugin('plugin-ornaments', 'duoscore.ornaments'),
+    await copyPlugin('plugin-pitch', 'duoscore.pitch'),
+    await copyPlugin('plugin-duration', 'duoscore.duration'),
+  ];
   const registry = { version: 1, plugins };
   await mkdir(resolve(publicDir, 'plugins'), { recursive: true });
   await writeFile(resolve(publicDir, 'plugins/registry.json'), JSON.stringify(registry, null, 2) + '\n');

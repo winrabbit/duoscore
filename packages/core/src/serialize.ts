@@ -50,6 +50,22 @@ function parseNote(value: unknown, path: string): Note {
   const note: Note = { pitch: normalizedPitch, duration };
   if (typeof value.lyric === 'string' && value.lyric.length > 0) note.lyric = value.lyric;
   if (value.tie === true) note.tie = true;
+  if (value.spelling !== undefined) {
+    if (!isRecord(value.spelling)) throw new ScoreFormatError(`${path}.spelling must be an object`);
+    const degree = value.spelling.degree;
+    const accidental = value.spelling.accidental ?? '';
+    const octave = value.spelling.octave ?? 0;
+    if (typeof degree !== 'number' || !Number.isInteger(degree) || degree < 1 || degree > 7) {
+      throw new ScoreFormatError(`${path}.spelling.degree must be an integer between 1 and 7`);
+    }
+    if (typeof accidental !== 'string' || !['', '#', 'b', '##', 'bb', 'n'].includes(accidental)) {
+      throw new ScoreFormatError(`${path}.spelling.accidental must be one of "", "#", "b", "##", "bb", "n"`);
+    }
+    if (typeof octave !== 'number' || !Number.isInteger(octave) || octave < -4 || octave > 4) {
+      throw new ScoreFormatError(`${path}.spelling.octave must be an integer between -4 and 4`);
+    }
+    note.spelling = { degree, accidental: accidental as NonNullable<Note['spelling']>['accidental'], octave };
+  }
   if (value.grace !== undefined) {
     if (!isRecord(value.grace)) throw new ScoreFormatError(`${path}.grace must be an object`);
     const gracePitch = value.grace.pitch;

@@ -389,7 +389,11 @@ importers:
         specifier: workspace:^
         version: link:../core
 
+  packages/plugin-duration: {}
+
   packages/plugin-ornaments: {}
+
+  packages/plugin-pitch: {}
 
   packages/plugins:
     dependencies:

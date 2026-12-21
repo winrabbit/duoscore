@@ -41,6 +41,38 @@ test.describe('plugin marketplace', () => {
     expect(errors).toEqual([]);
   });
 
+  test('lists and installs pitch and duration plugins', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('http://localhost:4175/');
+    const pitchCard = page.locator('[data-plugin-id="duoscore.pitch"]');
+    const durationCard = page.locator('[data-plugin-id="duoscore.duration"]');
+    await expect(pitchCard).toBeVisible();
+    await expect(durationCard).toBeVisible();
+
+    await pitchCard.getByRole('button', { name: /Install & try|安装并试用/ }).click();
+    const pitchButton = page.locator('.demo-editor [data-action="ext:duoscore.pitch:open"]');
+    await expect(pitchButton).toBeVisible();
+    await pitchButton.click();
+    await page.locator('.demo-editor [data-pitch-button="accidental:flat"]').click();
+    await expect(page.locator('.demo-editor .ds-accidental')).toHaveCount(4);
+    await page.locator('.demo-editor [data-pitch-button="ottava:8va"]').click();
+    await expect(page.locator('.demo-editor .ds-pitch-ottava[data-ottava="8va"]')).toBeVisible();
+    await page.locator('.demo-editor [data-action="view-jianpu"]').click();
+    await expect(page.locator('.demo-editor .ds-accidental')).toHaveCount(4);
+    await expect(page.locator('.demo-editor .ds-pitch-ottava[data-ottava="8va"]')).toBeVisible();
+
+    await durationCard.getByRole('button', { name: /Install & try|安装并试用/ }).click();
+    const durationButton = page.locator('.demo-editor [data-action="ext:duoscore.duration:open"]');
+    await expect(durationButton).toBeVisible();
+    await durationButton.click();
+    await page.locator('.demo-editor [data-duration-button="fermata"]').click();
+    await expect(page.locator('.demo-editor .ds-dur-fermata')).toHaveCount(4);
+    await page.locator('.demo-editor [data-duration-button="tremolo:2"]').click();
+    await expect(page.locator('.demo-editor .ds-dur-tremolo')).toHaveCount(4);
+    expect(errors).toEqual([]);
+  });
+
   test('shares language and theme preferences with the main site via duoscore.lang and duoscore.theme', async ({
     page,
   }) => {

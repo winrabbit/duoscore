@@ -45,7 +45,7 @@ CF_PAGES_PROJECT="${CF_PAGES_PROJECT:-duoscore}"
 CF_PAGES_BRANCH="${CF_PAGES_BRANCH:-main}"
 
 # Publish in dependency order.
-NPM_PACKAGE_DIRS=(core render player io editor plugins plugin-ornaments embed react)
+NPM_PACKAGE_DIRS=(core render player io editor plugins plugin-ornaments plugin-pitch plugin-duration embed react)
 
 step() {
   printf '\n▶ %s\n' "$1"

@@ -2316,6 +2316,9 @@ export class DuoScoreEditor {
         const nextPitch = clamp(note.pitch + delta * 12, 0, 127);
         if (nextPitch === note.pitch) return null;
         note.pitch = nextPitch;
+        if (note.spelling) {
+          note.spelling.octave = clamp(note.spelling.octave + delta, -4, 4);
+        }
         return note;
       },
       'Change octave',
@@ -2362,6 +2365,7 @@ export class DuoScoreEditor {
       const nextPitch = isSharp ? note.pitch - 1 : note.pitch + 1;
       if (nextPitch < 0 || nextPitch > 127 || nextPitch === note.pitch) return null;
       note.pitch = nextPitch;
+      if (note.spelling) delete note.spelling;
       return note;
     }, 'Toggle sharp');
     const afterPitch = this.activeNote()?.pitch;

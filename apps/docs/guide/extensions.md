@@ -276,4 +276,10 @@ plugins.destroy();
 
 Installed ids persist under `duoscore.marketplace.installed.v1`. Registry format: `{ "version": 1, "plugins": PluginManifest[] }`. Exports include `validatePluginManifest`, `validatePluginRegistry`, `fetchPluginRegistry`, `checkPluginCompatibility`, `satisfiesVersionRange`, `resolvePluginEntry`, `verifyPluginSha256`, `loadPluginModule`, `extensionFromPluginModule`, `createPluginManager`.
 
-Official plugin `@duoscore/plugin-ornaments` implements articulations (staccato, tenuto, accent, marcato), ornaments (trill, mordent, turn) and slurs with both staff and jianpu overlay rendering, stored under `note.extensions['duoscore.ornaments']`.
+Official plugins:
+
+- `@duoscore/plugin-ornaments` (`duoscore.ornaments`) — articulations (staccato, tenuto, accent, marcato), ornaments (trill, mordent, turn) and slurs, stored under `note.extensions['duoscore.ornaments']`.
+- `@duoscore/plugin-pitch` (`duoscore.pitch`) — accidentals (sharp, flat, natural, double sharp, double flat), octave markings (8va, 8vb, 15ma, 15mb) and explicit pitch spelling via `note.spelling`, stored under `note.extensions['duoscore.pitch']`.
+- `@duoscore/plugin-duration` (`duoscore.duration`) — double dots, fermatas, tremolo slashes and tie controls, stored under `note.extensions['duoscore.duration']`.
+
+All three render in both staff and jianpu views and include reversible toolbar/panel actions.

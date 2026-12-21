@@ -32,6 +32,7 @@ interface Note {
   lyric?: string;
   tie?: boolean; // 连音线延至下一音符
   grace?: GraceNote; // 主音前的倚音（小音符装饰音 / 和弦音记号）
+  spelling?: { degree: number; accidental: '' | '#' | 'b' | '##' | 'bb' | 'n'; octave: number }; // 显式音高拼写
   extensions?: ExtensionMap; // 基础模型原样保留的扩展数据
 }
 

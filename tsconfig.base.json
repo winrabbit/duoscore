@@ -25,6 +25,8 @@
       "@duoscore/editor": ["packages/editor/src/index.ts"],
       "@duoscore/plugins": ["packages/plugins/src/index.ts"],
       "@duoscore/plugin-ornaments": ["packages/plugin-ornaments/src/index.ts"],
+      "@duoscore/plugin-pitch": ["packages/plugin-pitch/src/index.ts"],
+      "@duoscore/plugin-duration": ["packages/plugin-duration/src/index.ts"],
       "@duoscore/io": ["packages/io/src/index.ts"],
       "@duoscore/embed": ["packages/embed/src/index.ts"],
       "@duoscore/react": ["packages/react/src/index.ts"]

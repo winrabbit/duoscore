@@ -231,6 +231,35 @@ describe('staff rendering', () => {
     }
   });
 
+  it('renders explicit note spelling in jianpu and staff views', () => {
+    const score = createEmptyScore({
+      key: 0,
+      tracks: [
+        {
+          name: 'M',
+          notes: [
+            createNote(63, 1, { spelling: { degree: 3, accidental: 'b', octave: 0 } }),
+            createNote(68, 1, { spelling: { degree: 4, accidental: '##', octave: 0 } }),
+            createNote(64, 1, { spelling: { degree: 3, accidental: 'n', octave: 0 } }),
+          ],
+        },
+      ],
+    });
+    const jianpu = render(score, 'jianpu');
+    expect((jianpu.match(/class="ds-digit"/g) ?? []).length).toBe(3);
+    expect(jianpu).toContain('>b</text>');
+    expect(jianpu).toContain('>##</text>');
+    expect(jianpu).toContain('>♮</text>');
+    expect(jianpu.match(/class="ds-digit"[^>]*>3<\/text>/g)?.length).toBe(2);
+
+    const staff = render(score, 'staff');
+    expect(staff).toContain('ds-accidental');
+    expect(staff).toContain('>b</text>');
+    expect(staff).toContain('>##</text>');
+    expect(staff).toContain('>♮</text>');
+    expect(staff).not.toContain('NaN');
+  });
+
   it('exposes measure boxes and renders extension overlay layers after core notation', () => {
     const score = createEmptyScore({
       extensions: { studio: { version: 1, data: { mark: 'f' } } },

@@ -276,4 +276,10 @@ plugins.destroy();
 
 已安装列表保存在 `duoscore.marketplace.installed.v1`。注册表格式：`{ "version": 1, "plugins": PluginManifest[] }`。导出包含 `validatePluginManifest`、`validatePluginRegistry`、`fetchPluginRegistry`、`checkPluginCompatibility`、`satisfiesVersionRange`、`resolvePluginEntry`、`verifyPluginSha256`、`loadPluginModule`、`extensionFromPluginModule`、`createPluginManager`。
 
-官方插件 `@duoscore/plugin-ornaments` 实现演奏法（断奏、保持音、重音、强重音）、装饰音（颤音、波音、回音）与连音线，并同时支持五线谱与简谱叠加渲染，数据保存在 `note.extensions['duoscore.ornaments']`。
+官方插件：
+
+- `@duoscore/plugin-ornaments`（`duoscore.ornaments`）——演奏法（断奏、保持音、重音、强重音）、装饰音（颤音、波音、回音）与连音线，数据保存在 `note.extensions['duoscore.ornaments']`。
+- `@duoscore/plugin-pitch`（`duoscore.pitch`）——临时变音记号（升号、降号、还原号、重升、重降）、八度记号（8va、8vb、15ma、15mb）与显式音高拼写（`note.spelling`），数据保存在 `note.extensions['duoscore.pitch']`。
+- `@duoscore/plugin-duration`（`duoscore.duration`）——复附点、延长记号、震音斜线与延音线控制，数据保存在 `note.extensions['duoscore.duration']`。
+
+三个插件均同时支持五线谱与简谱渲染，并提供可撤销的工具栏与面板操作。

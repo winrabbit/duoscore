@@ -11,6 +11,18 @@ export const DEFAULT_TEMPO = 100;
 export const MIN_TEMPO = 20;
 export const MAX_TEMPO = 400;
 
+/** Explicit pitch spelling (degree/accidental relative to the score key). */
+export type NoteAccidental = '' | '#' | 'b' | '##' | 'bb' | 'n';
+
+export interface NoteSpelling {
+  /** Scale degree 1–7 relative to the score key. */
+  degree: number;
+  /** Display accidental symbol (`n` renders an explicit natural sign). */
+  accidental: NoteAccidental;
+  /** Octave relative to the key's base octave (same convention as jianpu octave dots). */
+  octave: number;
+}
+
 export interface GraceNote {
   /** MIDI pitch (0–127) of the grace / appoggiatura note before the main note. */
   pitch: number;
@@ -29,6 +41,8 @@ export interface Note {
   tie?: boolean;
   /** Optional grace note (倚音 / appoggiatura) played before this note. */
   grace?: GraceNote;
+  /** Optional explicit degree/accidental spelling used by renderers (e.g. pitch-mark plugins). */
+  spelling?: NoteSpelling;
   /** Namespaced extension payloads preserved by the base model (see `ExtensionMap`). */
   extensions?: ExtensionMap;
 }
@@ -78,15 +92,25 @@ export function normalizeGraceNote(grace: GraceNote): GraceNote {
   return result;
 }
 
+export function normalizeSpelling(spelling: NoteSpelling): NoteSpelling {
+  const degree = Math.min(7, Math.max(1, Math.round(Number.isFinite(spelling.degree) ? spelling.degree : 1)));
+  const octave = Math.min(4, Math.max(-4, Math.round(Number.isFinite(spelling.octave) ? spelling.octave : 0)));
+  const accidental: NoteAccidental = ['', '#', 'b', '##', 'bb', 'n'].includes(spelling.accidental)
+    ? spelling.accidental
+    : '';
+  return { degree, accidental, octave };
+}
+
 export function createNote(
   pitch: number,
   duration: number,
-  extra: Partial<Pick<Note, 'lyric' | 'tie' | 'grace' | 'extensions'>> = {},
+  extra: Partial<Pick<Note, 'lyric' | 'tie' | 'grace' | 'spelling' | 'extensions'>> = {},
 ): Note {
   const note: Note = { pitch: normalizePitch(pitch), duration: normalizeDuration(duration) };
   if (extra.lyric !== undefined && extra.lyric !== '') note.lyric = extra.lyric;
   if (extra.tie) note.tie = true;
   if (extra.grace) note.grace = normalizeGraceNote(extra.grace);
+  if (extra.spelling) note.spelling = normalizeSpelling(extra.spelling);
   if (extra.extensions !== undefined) {
     const extensions = validateExtensionMap(extra.extensions, 'note.extensions');
     if (extensions) note.extensions = extensions;
@@ -123,6 +147,7 @@ export function cloneNote(note: Note): Note {
   if (note.lyric !== undefined) copy.lyric = note.lyric;
   if (note.tie) copy.tie = true;
   if (note.grace) copy.grace = { ...note.grace };
+  if (note.spelling) copy.spelling = { ...note.spelling };
   if (note.extensions !== undefined) copy.extensions = cloneExtensionMap(note.extensions);
   return copy;
 }

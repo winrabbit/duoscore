@@ -112,6 +112,9 @@ export function transposeScoreInPlace(
       if (note.grace && note.grace.pitch !== REST) {
         note.grace.pitch = transposePitch(note.grace.pitch, pitchShift);
       }
+      if (note.spelling && octaves) {
+        note.spelling.octave = Math.min(4, Math.max(-4, note.spelling.octave + octaves));
+      }
     }
   }
 }

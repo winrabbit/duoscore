@@ -168,6 +168,48 @@ describe('extension data', () => {
   });
 });
 
+describe('note spelling', () => {
+  it('preserves explicit degree/accidental spelling and updates octave transposition', () => {
+    const score = createEmptyScore({
+      tracks: [
+        {
+          name: 'M',
+          notes: [createNote(63, 1, { spelling: { degree: 3, accidental: 'b', octave: 0 } })],
+        },
+      ],
+    });
+    const parsed = scoreFromJSON(scoreToJSON(score));
+    expect(parsed.tracks[0].notes[0].spelling).toEqual({ degree: 3, accidental: 'b', octave: 0 });
+    expect(cloneScore(parsed).tracks[0].notes[0].spelling).toEqual({ degree: 3, accidental: 'b', octave: 0 });
+
+    const semitone = transposeScore(parsed, { semitones: 2 });
+    expect(semitone.key).toBe(2);
+    expect(semitone.tracks[0].notes[0].spelling).toEqual({ degree: 3, accidental: 'b', octave: 0 });
+    const octave = transposeScore(parsed, { octaves: 1 });
+    expect(octave.tracks[0].notes[0].spelling).toEqual({ degree: 3, accidental: 'b', octave: 1 });
+
+    expect(() =>
+      validateScore({
+        ...createEmptyScore(),
+        tracks: [
+          {
+            name: 'M',
+            notes: [{ pitch: 60, duration: 1, spelling: { degree: 9, accidental: '#', octave: 0 } }],
+          },
+        ],
+      }),
+    ).toThrow(ScoreFormatError);
+    expect(() =>
+      validateScore({
+        ...createEmptyScore(),
+        tracks: [
+          { name: 'M', notes: [{ pitch: 60, duration: 1, spelling: { degree: 1, accidental: 'x', octave: 0 } }] },
+        ],
+      }),
+    ).toThrow(ScoreFormatError);
+  });
+});
+
 describe('durations & measures', () => {
   it('derives measure capacity from time signature', () => {
     expect(measureCapacity([4, 4])).toBe(4);

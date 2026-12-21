@@ -1,0 +1,46 @@
+{
+  "name": "@duoscore/plugin-pitch",
+  "version": "0.1.0",
+  "description": "Official duoscore plugin for accidentals, octave markings and pitch spelling",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://duoscore.codists.space",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/winrabbit/duoscore.git",
+    "directory": "packages/plugin-pitch"
+  },
+  "bugs": {
+    "url": "https://github.com/winrabbit/duoscore/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "manifest.json"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "duoscore",
+    "plugin",
+    "pitch",
+    "accidentals",
+    "ottava"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -2,6 +2,7 @@ import {
   MAJOR_SCALE,
   REST,
   getDurationDisplay,
+  keyName,
   measureCapacity,
   normalizeKey,
   selectionIndices,
@@ -9,6 +10,8 @@ import {
   type Measure,
   type MeasureNote,
   type Note,
+  type NoteAccidental,
+  type NoteSpelling,
   type Score,
 } from '@duoscore/core';
 import type { MeasureBox, NoteBox, RenderLayout, RenderOptions, RenderedScore } from './types';
@@ -75,7 +78,7 @@ interface PositionedStaffNote {
   lyricY: number;
   display: ReturnType<typeof getDurationDisplay>;
   stepIndex: number;
-  accidental: '#' | 'b' | '';
+  accidental: NoteAccidental;
   isRest: boolean;
   openHead: boolean;
   noStem: boolean;
@@ -168,6 +171,18 @@ function packRows(
   }
   if (current.length > 0) rows.push(current);
   return rows;
+}
+
+const STEP_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
+
+function spellingPitchInfo(spelling: NoteSpelling, key: number): { stepIndex: number; accidental: NoteAccidental } {
+  const tonicLetter = STEP_LETTERS.indexOf(keyName(key)[0] as (typeof STEP_LETTERS)[number]);
+  const degreeIndex = Math.min(6, Math.max(0, spelling.degree - 1));
+  const letterIndex = (Math.max(0, tonicLetter) + degreeIndex) % 7;
+  const k = normalizeKey(key);
+  const naturalPitch = 60 + k + MAJOR_SCALE[degreeIndex] + spelling.octave * 12;
+  const octave = Math.floor(naturalPitch / 12) - 1;
+  return { stepIndex: octave * 7 + letterIndex, accidental: spelling.accidental };
 }
 
 function staffPitchInfo(pitch: number, key: number): { stepIndex: number; accidental: '#' | 'b' | '' } {
@@ -277,7 +292,11 @@ export function layoutStaff(score: Score, options: RenderOptions = {}): RenderLa
         cursorX += scaledCell;
         const display = getDurationDisplay(note.duration);
         const isRest = note.pitch === REST;
-        const pitchInfo = isRest ? null : staffPitchInfo(note.pitch, key);
+        const pitchInfo = isRest
+          ? null
+          : note.spelling
+            ? spellingPitchInfo(note.spelling, key)
+            : staffPitchInfo(note.pitch, key);
         const stepIndex = pitchInfo?.stepIndex ?? 34;
         const y = row.staffBottom - (stepIndex - 30) * (STAFF_SPACING / 2);
         const graceInfo = note.grace ? staffPitchInfo(note.grace.pitch, key) : null;
@@ -603,7 +622,7 @@ export function layoutStaff(score: Score, options: RenderOptions = {}): RenderLa
 
       if (p.accidental) {
         halves.push(
-          `<text class="ds-accidental" x="${(p.x - 11).toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" font-size="14" font-family="${MUSIC_FONT_STACK}" fill="var(--_ds-accent)">${p.accidental}</text>`,
+          `<text class="ds-accidental" x="${(p.x - 11).toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" font-size="14" font-family="${MUSIC_FONT_STACK}" fill="var(--_ds-accent)">${p.accidental === 'n' ? '♮' : p.accidental}</text>`,
         );
       }
 

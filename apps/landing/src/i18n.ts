@@ -99,7 +99,7 @@ export const siteEn: Record<string, string> = {
     'MIT-style permissions for everyone except Anthropic, PBC and Claude / Claude Code, with no copyleft. Use DuoScore in commercial and closed-source products — NO CLAUDE.',
   'site.feature.plugins.title': 'Plugin marketplace & open-core extensions',
   'site.feature.plugins.body':
-    'Install official plugins at runtime — start with Ornaments & Articulations (staccato, tenuto, accents, marcato, trills, mordents, turns and slurs in both staff and jianpu), with SHA-256 verified manifests, toolbar actions, panels, styles and reversible score updates. Base packages stay MITNC-1.0 while commercial extensions can ship as separate packages under their own license.',
+    'Install official plugins at runtime — Ornaments & Articulations (staccato, tenuto, accents, marcato, trills, mordents, turns, slurs), Pitch Marks (sharp, flat, natural, double accidentals, 8va/8vb/15ma/15mb and explicit pitch spelling) and Duration Marks (double dots, fermatas, tremolo and tie controls) — all with staff and jianpu rendering, SHA-256 verified manifests, toolbar actions, panels and reversible score updates. Base packages stay MITNC-1.0 while commercial extensions can ship as separate packages.',
   'site.feature.plugins.cta': 'Explore the plugin marketplace',
 
   'site.start.eyebrow': '03 — Quick start',
@@ -233,7 +233,7 @@ export const siteZh: Record<string, string> = {
     '采用 MIT + NO CLAUDE 协议：除 Anthropic / Claude 及其关联方、爬虫与训练管线外，其余用户享有 MIT 式宽松权限，无 copyleft，可用于商业与闭源产品。',
   'site.feature.plugins.title': '插件市场与 Open-core 扩展',
   'site.feature.plugins.body':
-    '在运行时安装官方插件——首批提供「装饰音与演奏法记号」（断奏、保持音、重音、强重音、颤音、波音、回音与连音线，同时支持五线谱和简谱），支持 SHA-256 校验 manifest、工具栏动作、面板、样式与可撤销乐谱更新。基础包保持 MITNC-1.0，商业扩展可作为独立协议包发布。',
+    '在运行时安装官方插件：「装饰音与演奏法记号」（断奏、保持音、重音、强重音、颤音、波音、回音与连音线）、「音高类记号」（升号、降号、还原号、重升、重降、8va/8vb/15ma/15mb 与显式音高拼写）与「时值类记号」（复附点、延长记号、震音与延音线控制），均支持五线谱和简谱渲染、SHA-256 校验 manifest、工具栏动作、面板与可撤销乐谱更新。基础包保持 MITNC-1.0，商业扩展可作为独立协议包发布。',
   'site.feature.plugins.cta': '浏览插件市场',
 
   'site.start.eyebrow': '03 — 快速开始',

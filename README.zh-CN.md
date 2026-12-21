@@ -119,6 +119,8 @@ Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/M
 | [`@duoscore/io`](./packages/io)                             | JSON、MusicXML、MIDI、SVG、PNG 与 PDF 导入导出                            |
 | [`@duoscore/plugins`](./packages/plugins)                   | 插件 manifest 校验、注册表加载、SHA-256 校验与运行时插件管理器            |
 | [`@duoscore/plugin-ornaments`](./packages/plugin-ornaments) | 官方插件：装饰音、演奏法与连音线（五线谱 + 简谱）                         |
+| [`@duoscore/plugin-pitch`](./packages/plugin-pitch)         | 官方插件：变音记号、八度记号与显式音高拼写                                |
+| [`@duoscore/plugin-duration`](./packages/plugin-duration)   | 官方插件：复附点、延长记号、震音与延音线控制                              |
 | [`@duoscore/embed`](./packages/embed)                       | `<duoscore-editor>` Web Component、`attachIframeBridge`、IIFE 单文件      |
 | [`@duoscore/react`](./packages/react)                       | React 绑定组件与 ref API                                                  |
 

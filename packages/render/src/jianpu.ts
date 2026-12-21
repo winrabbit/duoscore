@@ -8,6 +8,7 @@ import {
   splitMeasures,
   type Measure,
   type MeasureNote,
+  type NoteAccidental,
   type Score,
 } from '@duoscore/core';
 import type { MeasureBox, NoteBox, RenderLayout, RenderOptions, RenderedScore } from './types';
@@ -33,7 +34,7 @@ interface JianpuCell {
   measureNote: MeasureNote;
   dashCount: number;
   hasAugmentationDot: boolean;
-  accidental: '' | '#' | 'b';
+  accidental: NoteAccidental;
   isRest: boolean;
   mainWidth: number;
   graceWidth: number;
@@ -80,7 +81,7 @@ interface PositionedJianpuNote {
   startBeat: number;
   display: ReturnType<typeof getDurationDisplay>;
   degree: number | null;
-  accidental: '' | '#' | 'b';
+  accidental: NoteAccidental;
   octave: number;
   isRest: boolean;
 }
@@ -107,10 +108,11 @@ function buildCell(measureNote: MeasureNote, key: number, showLyrics: boolean): 
   const dashCount = getExtensionDashes(note.duration);
   const hasAugmentationDot = dashCount === 0 && display.dotted;
   const isRest = note.pitch === REST;
-  const info = isRest ? null : degreeFromPitch(note.pitch, key);
-  const accidental = info?.accidental ?? '';
+  const info = isRest ? null : (note.spelling ?? degreeFromPitch(note.pitch, key));
+  const accidental: NoteAccidental = info?.accidental ?? '';
   const lyricWidth = showLyrics && note.lyric ? estimateTextWidth(note.lyric, LYRIC_FONT_SIZE) + 12 : 0;
-  const baseWidth = 30 + (accidental ? 5 : 0) + (hasAugmentationDot ? 4 : 0);
+  const accidentalWidth = accidental ? (accidental.length > 1 || accidental === 'n' ? 10 : 5) : 0;
+  const baseWidth = 30 + accidentalWidth + (hasAugmentationDot ? 4 : 0);
   const mainWidth = Math.max(baseWidth, lyricWidth);
   const graceWidth = !isRest && note.grace ? 16 : 0;
   const digitWidth = mainWidth + graceWidth;
@@ -264,7 +266,7 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
       for (const cell of cells) {
         const { note, index, startBeat } = cell.measureNote;
         const display = getDurationDisplay(note.duration);
-        const info = cell.isRest ? null : degreeFromPitch(note.pitch, score.key);
+        const info = cell.isRest ? null : (note.spelling ?? degreeFromPitch(note.pitch, score.key));
         let digitX = cursorX;
         let graceX = cursorX;
         const dashXs: number[] = [];
@@ -595,7 +597,7 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
         `<text class="ds-accidental" x="${(p.x - 13).toFixed(1)}" y="${(p.baseline - 3).toFixed(
           1,
         )}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--_ds-accent)">${escapeXml(
-          p.accidental,
+          p.accidental === 'n' ? '♮' : p.accidental,
         )}</text>`,
       );
     }

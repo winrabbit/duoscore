@@ -119,6 +119,8 @@ Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/M
 | [`@duoscore/io`](./packages/io)                             | JSON, MusicXML, MIDI, SVG, PNG and PDF import/export                                                                              |
 | [`@duoscore/plugins`](./packages/plugins)                   | Plugin manifest validation, registry loading, SHA-256 verification and runtime plugin manager                                     |
 | [`@duoscore/plugin-ornaments`](./packages/plugin-ornaments) | Official plugin: articulations, ornaments and slurs for staff and jianpu                                                          |
+| [`@duoscore/plugin-pitch`](./packages/plugin-pitch)         | Official plugin: accidentals, octave marks and explicit pitch spelling                                                            |
+| [`@duoscore/plugin-duration`](./packages/plugin-duration)   | Official plugin: double dots, fermatas, tremolo and tie controls                                                                  |
 | [`@duoscore/embed`](./packages/embed)                       | `<duoscore-editor>` Web Component, `attachIframeBridge`, IIFE CDN bundle (`dist/duoscore.min.js`)                                 |
 | [`@duoscore/react`](./packages/react)                       | React binding component and imperative ref API                                                                                    |
 

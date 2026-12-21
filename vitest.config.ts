@@ -13,6 +13,8 @@ export default defineConfig({
       '@duoscore/editor': pkg('editor'),
       '@duoscore/plugins': pkg('plugins'),
       '@duoscore/plugin-ornaments': pkg('plugin-ornaments'),
+      '@duoscore/plugin-pitch': pkg('plugin-pitch'),
+      '@duoscore/plugin-duration': pkg('plugin-duration'),
       '@duoscore/io': pkg('io'),
       '@duoscore/embed': pkg('embed'),
     },

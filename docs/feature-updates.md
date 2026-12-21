@@ -255,3 +255,10 @@ editor.downloadPDF();
 
 - Demo 标题改为「写五线谱或简谱，框选一句，循环跟练。」/ “Write staff or jianpu. Drag a phrase. Loop it.”，说明文案补充五线谱输入法、输入音效与双输入法切换。
 - 特性卡片新增「插件市场与 Open-core 扩展」（含跳转插件市场 CTA），并更新首屏介绍、双语/主题全站同步说明与相关特性文案。
+
+## 27. 音高类记号与时值类记号插件
+
+- **显式音高拼写（基础模型）**：`Note` 新增可选 `spelling?: { degree, accidental, octave }`，支持 `'' / '#' / 'b' / '##' / 'bb' / 'n'`；JSON 校验、克隆、移调（半音移调保持拼写、八度移调同步 octave）及五线谱/简谱渲染均支持，用于正确显示 `b3`、重升、还原号等拼写。
+- **官方插件 `@duoscore/plugin-pitch`（`duoscore.pitch`）**：提供升号、降号、还原号、重升、重降与八度记号（`8va` / `8vb` / `15ma` / `15mb`），支持多选批量应用与清除；工具栏按钮 + 面板，中英文界面；扩展数据保存在 `note.extensions['duoscore.pitch']`，五线谱/简谱与导出同步渲染。
+- **官方插件 `@duoscore/plugin-duration`（`duoscore.duration`）**：提供复附点（时值 ×1.75 与双附点渲染）、延长记号（fermata）、震音（1–3 道斜线）与延音线控制，支持多选批量应用与清除；工具栏按钮 + 面板，中英文界面；扩展数据保存在 `note.extensions['duoscore.duration']`，五线谱/简谱与导出同步渲染。
+- **插件市场同步**：`apps/marketplace` 注册表现包含装饰音、音高类记号、时值类记号三个官方插件；落地页特性卡片、README、数据模型与扩展文档同步更新。

@@ -32,6 +32,7 @@ interface Note {
   lyric?: string;
   tie?: boolean; // extends into the next note
   grace?: GraceNote; // 倚音 / grace note played before this note
+  spelling?: { degree: number; accidental: '' | '#' | 'b' | '##' | 'bb' | 'n'; octave: number }; // explicit pitch spelling
   extensions?: ExtensionMap; // namespaced extension data preserved by the base model
 }
 
