@@ -10,22 +10,26 @@ import { createEmptyScore, createNote, createRest, REST, createDemoScore, buildD
 
 `Score`、`Track`、`Note`、`Selection` 结构见[数据模型](../guide/data-model)。
 
-| 函数                                      | 说明                                   |
-| ----------------------------------------- | -------------------------------------- |
-| `createEmptyScore(partial?)`              | 创建归一化乐谱，默认一条空 `Melody` 轨 |
-| `createNote(pitch, duration, extra?)`     | `extra` 可含 `{ lyric, tie }`          |
-| `createRest(duration)`                    | 休止符（`pitch = REST`）               |
-| `createTrack(name?, notes?)`              | 创建轨并克隆音符                       |
-| `cloneNote` / `cloneTrack` / `cloneScore` | 深拷贝                                 |
-| `normalizeKey(key)`                       | 归一化到 `0..11`                       |
-| `normalizeTimeSignature(ts)`              | 归一化拍号                             |
-| `normalizeTempo(bpm)`                     | 限制在 `20..400`                       |
-| `normalizePitch(pitch)`                   | 四舍五入到 `0..127`，保留 `REST`       |
-| `normalizeDuration(duration)`             | 对齐到 1/64 四分音符精度，非法值回退 1 |
+| 函数                                      | 说明                                             |
+| ----------------------------------------- | ------------------------------------------------ |
+| `createEmptyScore(partial?)`              | 创建归一化乐谱，默认一条空 `Melody` 轨           |
+| `createNote(pitch, duration, extra?)`     | `extra` 可含 `{ lyric, tie, grace, extensions }` |
+| `createRest(duration)`                    | 休止符（`pitch = REST`）                         |
+| `createTrack(name?, notes?)`              | 创建轨并克隆音符                                 |
+| `cloneNote` / `cloneTrack` / `cloneScore` | 深拷贝                                           |
+| `normalizeKey(key)`                       | 归一化到 `0..11`                                 |
+| `normalizeTimeSignature(ts)`              | 归一化拍号                                       |
+| `normalizeTempo(bpm)`                     | 限制在 `20..400`                                 |
+| `normalizePitch(pitch)`                   | 四舍五入到 `0..127`，保留 `REST`                 |
+| `normalizeDuration(duration)`             | 对齐到 1/64 四分音符精度，非法值回退 1           |
 
 常量：`REST = -1`、`SCORE_VERSION`、`DEFAULT_TEMPO = 100`、`MIN_TEMPO`、`MAX_TEMPO`。
 
 示例谱：`buildDemoScore(key, sequence, options?)` 接受 `{ degree, octave?, duration?, lyric?, tie? }` 数组；`createDemoScore()` 返回内置公有领域《欢乐颂》片段（8 小节、30 个音符、4/4、C 大调、速度 96）。
+
+## 扩展数据
+
+`Score.extensions`、`Track.extensions` 与 `Note.extensions` 用于保存按命名空间分组的扩展记录（`{ version, data, meta? }`），并会在校验、克隆与 JSON 往返中完整保留。辅助函数：`validateExtensionMap`、`validateExtensionRecord`、`validateJson`、`isValidExtensionNamespace`、`getExtensionRecord`、`getExtensionData`、`setExtension`、`deleteExtension`、`listExtensionNamespaces`、`cloneExtensionMap`、`ExtensionFormatError`。完整规范见[扩展机制与 `Score.extensions`](../guide/extensions)。
 
 ## 时值与小节
 

@@ -3,6 +3,8 @@
  * Staff notation and numbered notation (jianpu) are two views over the same Score.
  */
 
+import { cloneExtensionMap, validateExtensionMap, type ExtensionMap } from './extensions';
+
 export const REST = -1;
 export const SCORE_FORMAT_VERSION = 1;
 export const DEFAULT_TEMPO = 100;
@@ -27,12 +29,16 @@ export interface Note {
   tie?: boolean;
   /** Optional grace note (倚音 / appoggiatura) played before this note. */
   grace?: GraceNote;
+  /** Namespaced extension payloads preserved by the base model (see `ExtensionMap`). */
+  extensions?: ExtensionMap;
 }
 
 export interface Track {
   name: string;
   /** Flat note array; barlines are derived from durations + time signature. */
   notes: Note[];
+  /** Namespaced extension payloads preserved by the base model. */
+  extensions?: ExtensionMap;
 }
 
 export interface Score {
@@ -44,6 +50,8 @@ export interface Score {
   tracks: Track[];
   title?: string;
   composer?: string;
+  /** Namespaced extension payloads preserved by the base model (see `ExtensionMap`). */
+  extensions?: ExtensionMap;
 }
 
 export type ViewMode = 'jianpu' | 'staff';
@@ -73,12 +81,16 @@ export function normalizeGraceNote(grace: GraceNote): GraceNote {
 export function createNote(
   pitch: number,
   duration: number,
-  extra: Partial<Pick<Note, 'lyric' | 'tie' | 'grace'>> = {},
+  extra: Partial<Pick<Note, 'lyric' | 'tie' | 'grace' | 'extensions'>> = {},
 ): Note {
   const note: Note = { pitch: normalizePitch(pitch), duration: normalizeDuration(duration) };
   if (extra.lyric !== undefined && extra.lyric !== '') note.lyric = extra.lyric;
   if (extra.tie) note.tie = true;
   if (extra.grace) note.grace = normalizeGraceNote(extra.grace);
+  if (extra.extensions !== undefined) {
+    const extensions = validateExtensionMap(extra.extensions, 'note.extensions');
+    if (extensions) note.extensions = extensions;
+  }
   return note;
 }
 
@@ -99,6 +111,10 @@ export function createEmptyScore(partial: Partial<Score> = {}): Score {
   };
   if (partial.title) score.title = partial.title;
   if (partial.composer) score.composer = partial.composer;
+  if (partial.extensions !== undefined) {
+    const extensions = validateExtensionMap(partial.extensions, 'score.extensions');
+    if (extensions) score.extensions = extensions;
+  }
   return score;
 }
 
@@ -107,11 +123,14 @@ export function cloneNote(note: Note): Note {
   if (note.lyric !== undefined) copy.lyric = note.lyric;
   if (note.tie) copy.tie = true;
   if (note.grace) copy.grace = { ...note.grace };
+  if (note.extensions !== undefined) copy.extensions = cloneExtensionMap(note.extensions);
   return copy;
 }
 
 export function cloneTrack(track: Track): Track {
-  return { name: track.name, notes: track.notes.map(cloneNote) };
+  const copy: Track = { name: track.name, notes: track.notes.map(cloneNote) };
+  if (track.extensions !== undefined) copy.extensions = cloneExtensionMap(track.extensions);
+  return copy;
 }
 
 export function cloneScore(score: Score): Score {
@@ -123,6 +142,7 @@ export function cloneScore(score: Score): Score {
   };
   if (score.title !== undefined) copy.title = score.title;
   if (score.composer !== undefined) copy.composer = score.composer;
+  if (score.extensions !== undefined) copy.extensions = cloneExtensionMap(score.extensions);
   return copy;
 }
 

@@ -19,18 +19,18 @@ const same = render(score, { view: 'jianpu', width: 720 });
 // Explicit score renderer
 const svg = renderScore(score, { view: 'jianpu', width: 960 });
 
-// Also returns note layout boxes (x/y/measure/system per index)
-const { result, notes } = renderWithLayout(score, { view: 'staff', width: 960 });
+// Also returns note and measure layout boxes
+const { result, notes, measures } = renderWithLayout(score, { view: 'staff', width: 960 });
 ```
 
-| Function                                                         | Returns                                       |
-| ---------------------------------------------------------------- | --------------------------------------------- |
-| `render(score, viewOrOptions?, options?)`                        | SVG string                                    |
-| `renderScore(score, options?)`                                   | SVG string                                    |
-| `renderWithLayout(score, options?)`                              | `{ result: RenderedScore, notes: NoteBox[] }` |
-| `renderToResult(score, options?)`                                | `RenderedScore`                               |
-| `layoutJianpu(score, options?)` / `layoutStaff(score, options?)` | `RenderLayout`                                |
-| `renderJianpu(score, options?)` / `renderStaff(score, options?)` | `RenderedScore`                               |
+| Function                                                         | Returns                                                               |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `render(score, viewOrOptions?, options?)`                        | SVG string                                                            |
+| `renderScore(score, options?)`                                   | SVG string                                                            |
+| `renderWithLayout(score, options?)`                              | `{ result: RenderedScore, notes: NoteBox[], measures: MeasureBox[] }` |
+| `renderToResult(score, options?)`                                | `RenderedScore`                                                       |
+| `layoutJianpu(score, options?)` / `layoutStaff(score, options?)` | `RenderLayout`                                                        |
+| `renderJianpu(score, options?)` / `renderStaff(score, options?)` | `RenderedScore`                                                       |
 
 ## `RenderOptions`
 
@@ -47,8 +47,9 @@ const { result, notes } = renderWithLayout(score, { view: 'staff', width: 960 })
 | `playingIndex` | `number \| null`      | `null`     | Adds `is-playing` to a note group                         |
 | `padding`      | `number`              | `28`       | Horizontal page padding                                   |
 | `className`    | `string`              | —          | Extra class on the root `<svg class="ds-svg ...">`        |
+| `extensions`   | `RenderExtension[]`   | —          | SVG overlay renderers appended after core notation        |
 
-`RenderedScore` is `{ svg, width, height, view }`.
+`RenderedScore` is `{ svg, width, height, view }`. `RenderExtension` receives `{ score, view, width, height, notes, measures, options, extension }` where `extension` is `score.extensions[extension.id]`, and returns SVG markup wrapped in `.ds-extension-layer[data-extension]`; throwing renderers are isolated. See the [Extensions guide](../guide/extensions).
 
 ## Jianpu view
 

@@ -63,6 +63,13 @@ const midi = exportMIDI(score);
 
 Useful helpers: `buildDemoScore(key, [{ degree, duration, lyric?, tie? }], options)` builds a score from jianpu degrees; `validateScore(value)` / `scoreFromJSON(json)` validate input; `transposeScore`, `pitchFromDegree`, `degreeFromPitch` live in `@duoscore/core`.
 
+## 3.1 Extensions (`Score.extensions`)
+
+- **Extension data**: `Score.extensions`, `Track.extensions` and `Note.extensions` hold `ExtensionMap` = `Record<namespace, { version: string | number; data: JsonValue; meta?: JsonObject }>`. Namespace pattern `^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$` (max 64); payloads must be plain JSON. Core preserves/clones them through `validateScore` / `cloneScore` / JSON round-trips; helpers live in `@duoscore/core` (`setExtension`, `getExtensionData`, `getExtensionRecord`, `deleteExtension`, `validateExtensionMap`, `listExtensionNamespaces`, `ExtensionFormatError`).
+- **Render hooks**: `renderScore(score, { extensions: [{ id, render(context) }] })` appends SVG layers wrapped in `.ds-extension-layer[data-extension]`; context includes `score`, `view`, `width`, `height`, `notes`, `measures`, `options` and `extension` (`score.extensions[id]`). `renderWithLayout` returns `{ result, notes, measures }`. Rendering failures are isolated per extension.
+- **Editor extensions**: `createEditor({ extensions: [EditorExtension] })`. `EditorExtension` = `{ id, name?, version?, activate(api), render?(context) }`; `api` exposes `updateScore(label, draft => …)`, `executeCommand(command)`, `registerToolbarAction()`, `registerPanel()`, `addStyles()`, `getScore()`, `getView()`, `getSelection()`, `getActiveNoteIndex()`, `translate()`, `refresh()`, `onDispose()`. Toolbar action hooks use `[data-action="ext:<extensionId>:<actionId>"]`; panels live under `[data-role="extension-panels"]`; errors emit `extensionError` / `onExtensionError`.
+- **License boundary**: base packages remain MITNC-1.0; commercial extensions (e.g. Studio) should be separate packages under their own license using these generic extension points. Full spec: `apps/docs/guide/extensions.md` / `apps/docs/zh/guide/extensions.md`.
+
 ## 4. Browser editor API
 
 ### Option A — `<duoscore-editor>` Web Component

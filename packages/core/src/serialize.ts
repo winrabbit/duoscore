@@ -1,3 +1,4 @@
+import { ExtensionFormatError, validateExtensionMap, type ExtensionMap } from './extensions';
 import {
   MAX_TEMPO,
   MIN_TEMPO,
@@ -21,6 +22,15 @@ export class ScoreFormatError extends Error {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function parseExtensions(value: unknown, path: string): ExtensionMap | undefined {
+  try {
+    return validateExtensionMap(value, `${path}.extensions`);
+  } catch (error) {
+    if (error instanceof ExtensionFormatError) throw new ScoreFormatError(error.message);
+    throw error;
+  }
 }
 
 function parseNote(value: unknown, path: string): Note {
@@ -56,6 +66,10 @@ function parseNote(value: unknown, path: string): Note {
     }
     note.grace = grace;
   }
+  if (value.extensions !== undefined) {
+    const extensions = parseExtensions(value.extensions, path);
+    if (extensions !== undefined) note.extensions = extensions;
+  }
   return note;
 }
 
@@ -64,10 +78,15 @@ function parseTrack(value: unknown, path: string): Track {
   const name = typeof value.name === 'string' && value.name.trim() ? value.name : 'Melody';
   const notesRaw = value.notes ?? [];
   if (!Array.isArray(notesRaw)) throw new ScoreFormatError(`${path}.notes must be an array`);
-  return {
+  const track: Track = {
     name,
     notes: notesRaw.map((n, i) => parseNote(n, `${path}.notes[${i}]`)),
   };
+  if (value.extensions !== undefined) {
+    const extensions = parseExtensions(value.extensions, path);
+    if (extensions !== undefined) track.extensions = extensions;
+  }
+  return track;
 }
 
 /** Validate and normalize an unknown value into a Score. */
@@ -106,6 +125,10 @@ export function validateScore(value: unknown): Score {
   const score: Score = { key, timeSignature, tempo, tracks };
   if (typeof value.title === 'string' && value.title.trim()) score.title = value.title.trim();
   if (typeof value.composer === 'string' && value.composer.trim()) score.composer = value.composer.trim();
+  if (value.extensions !== undefined) {
+    const extensions = parseExtensions(value.extensions, 'score');
+    if (extensions !== undefined) score.extensions = extensions;
+  }
   return score;
 }
 

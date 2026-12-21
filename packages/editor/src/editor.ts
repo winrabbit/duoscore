@@ -23,6 +23,7 @@ import {
   createRest,
   degreeFromPitch,
   isDottedDuration,
+  isValidExtensionNamespace,
   keyName,
   makeIndicesSelection,
   makeSelection,
@@ -56,7 +57,7 @@ import {
   type SVGExportOptions,
 } from '@duoscore/io';
 import { ScorePlayer, noteIndexAtTimelineBeat, type LoopRange } from '@duoscore/player';
-import { renderScore, type WatermarkOptions, type WatermarkSetting } from '@duoscore/render';
+import { renderScore, type RenderExtension, type WatermarkOptions, type WatermarkSetting } from '@duoscore/render';
 import {
   createTranslator,
   detectBrowserLanguage,
@@ -76,6 +77,13 @@ import {
   type InputMethodSetting,
 } from './input-method';
 import { getStoredInputSound, setStoredInputSound } from './input-sound';
+import type {
+  EditorExtension,
+  EditorExtensionApi,
+  ExtensionErrorDetail,
+  ExtensionPanel,
+  ExtensionToolbarAction,
+} from './extensions';
 import { EDITOR_CSS } from './styles';
 import {
   applyThemeToElement,
@@ -102,6 +110,12 @@ const STAFF_INPUT_SEMITONES: Record<string, number> = {
   a: 9,
   b: 11,
 };
+
+function assignScore(target: Score, source: Score): void {
+  const record = target as unknown as Record<string, unknown>;
+  for (const key of Object.keys(record)) delete record[key];
+  Object.assign(target, cloneScore(source));
+}
 
 function exportFileBaseName(title: string | undefined): string {
   const clean = (title ?? '')
@@ -142,12 +156,15 @@ export interface EditorConfig {
   languageEnabled?: boolean;
   /** Optional watermark text or configuration; pass `{ text, enabled: false }` to keep it ready but hidden. */
   watermark?: WatermarkSetting;
+  /** Optional editor extensions (e.g. a commercial Studio extension loaded as a separate package). */
+  extensions?: EditorExtension[];
   catalogs?: TranslationCatalog;
   onChange?: (score: Score) => void;
   onSelectionChange?: (selection: Selection | null) => void;
   onPlayStateChange?: (playing: boolean) => void;
   onThemeChange?: (theme: ResolvedTheme) => void;
   onLanguageChange?: (lang: KnownLanguage) => void;
+  onExtensionError?: (detail: ExtensionErrorDetail) => void;
 }
 
 export interface ExternalPlayheadState {
@@ -183,6 +200,7 @@ export interface EditorEvents {
   languageChange: (lang: KnownLanguage) => void;
   cursorChange: (cursor: number) => void;
   playhead: (noteIndex: number | null) => void;
+  extensionError: (detail: ExtensionErrorDetail) => void;
   rateChange: (rate: number) => void;
 }
 
@@ -299,6 +317,19 @@ export class DuoScoreEditor {
   private hintsMainEl!: HTMLSpanElement;
   private hintsMetaEl!: HTMLSpanElement;
   private liveEl!: HTMLDivElement;
+  private extensionPanelsEl!: HTMLDivElement;
+
+  private readonly activeExtensions: EditorExtension[] = [];
+  private readonly extensionApis = new Map<string, EditorExtensionApi>();
+  private readonly extensionToolbarActions = new Map<
+    string,
+    { extension: EditorExtension; action: ExtensionToolbarAction }
+  >();
+  private readonly extensionPanels = new Map<
+    string,
+    { extension: EditorExtension; panel: ExtensionPanel; element: HTMLDivElement }
+  >();
+  private readonly extensionDisposables = new Set<() => void>();
 
   private score: Score;
   private view: ViewMode;
@@ -390,6 +421,7 @@ export class DuoScoreEditor {
     this.bindPlayer();
     this.player.setScore(this.score, 0);
 
+    this.activateConfiguredExtensions(config.extensions);
     this.renderToolbar();
     this.renderScore();
 
@@ -1141,6 +1173,7 @@ export class DuoScoreEditor {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.disposeExtensions();
     this.externalAudioCleanup?.();
     this.externalAudioCleanup = null;
     this.abort.abort();
@@ -1185,6 +1218,7 @@ export class DuoScoreEditor {
     this.root.setAttribute('data-readonly', String(this.readonlyMode));
     this.root.innerHTML = `
 <div class="ds-toolbar" role="toolbar" data-role="toolbar"></div>
+<div class="ds-extension-panels" data-role="extension-panels"></div>
 <div class="ds-score-wrap">
   <div class="ds-score" role="application" tabindex="0" data-role="score"></div>
 </div>
@@ -1195,6 +1229,7 @@ export class DuoScoreEditor {
 <div class="ds-live" aria-live="polite" data-role="live"></div>`;
     this.mountNode.appendChild(this.root);
     this.toolbarEl = this.root.querySelector('[data-role="toolbar"]') as HTMLDivElement;
+    this.extensionPanelsEl = this.root.querySelector('[data-role="extension-panels"]') as HTMLDivElement;
     this.scoreEl = this.root.querySelector('[data-role="score"]') as HTMLDivElement;
     this.hintsMainEl = this.root.querySelector('[data-role="hints-main"]') as HTMLSpanElement;
     this.hintsMetaEl = this.root.querySelector('[data-role="hints-meta"]') as HTMLSpanElement;
@@ -1464,6 +1499,27 @@ export class DuoScoreEditor {
     }
     parts.push('</div>');
 
+    if (this.extensionToolbarActions.size > 0) {
+      const entries = Array.from(this.extensionToolbarActions.entries()).sort(
+        (a, b) => (a[1].action.order ?? 0) - (b[1].action.order ?? 0),
+      );
+      parts.push('<div class="ds-sep"></div><div class="ds-group ds-extension-actions">');
+      for (const [key, { extension, action }] of entries) {
+        const label = this.resolveExtensionText(extension.id, 'toolbar', action.label, action.id);
+        const title = this.resolveExtensionText(extension.id, 'toolbar', action.title ?? action.label, label);
+        parts.push(
+          `<button type="button" class="ds-btn ds-extension-btn" data-action="ext:${esc(key)}" data-extension-action="${esc(
+            key,
+          )}" data-extension-id="${esc(extension.id)}" title="${esc(title)}" aria-label="${esc(title)}"${
+            action.type === 'toggle'
+              ? ` aria-pressed="${this.callExtensionFlag(extension.id, 'toolbar', action.pressed, false)}"`
+              : ''
+          }>${action.icon ?? ''}<span class="ds-btn-label">${esc(label)}</span></button>`,
+        );
+      }
+      parts.push('</div>');
+    }
+
     this.toolbarEl.innerHTML = parts.join('');
     this.scoreEl.setAttribute('aria-label', t('aria.score'));
     this.syncToolbar();
@@ -1667,6 +1723,8 @@ export class DuoScoreEditor {
       this.hintsMetaEl.textContent = t('status.ready');
       this.hintsMetaEl.setAttribute('data-active', 'false');
     }
+    this.syncExtensionToolbar();
+    this.updateExtensionPanels();
   }
 
   private isElementFocused(el: Element): boolean {
@@ -1684,6 +1742,19 @@ export class DuoScoreEditor {
     if (this.cursor > notes.length) this.cursor = notes.length;
     const width = this.getWidth();
     this.lastRenderWidth = width;
+    const extensionLayers: RenderExtension[] = this.activeExtensions
+      .filter((extension) => typeof extension.render === 'function')
+      .map((extension) => ({
+        id: extension.id,
+        render: (context) => {
+          try {
+            return extension.render!(context);
+          } catch (error) {
+            this.emitExtensionError(extension.id, 'render', error);
+            return '';
+          }
+        },
+      }));
     const svg = renderScore(this.score, {
       view: this.view,
       width,
@@ -1692,6 +1763,7 @@ export class DuoScoreEditor {
       selection: this.selection,
       showTitle: true,
       watermark: this.currentWatermark(),
+      extensions: extensionLayers.length > 0 ? extensionLayers : undefined,
     });
     this.scoreEl.innerHTML = svg;
     this.updatePlayingHighlight();
@@ -1775,6 +1847,227 @@ export class DuoScoreEditor {
     } else {
       this.player.setLoop(null);
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Extensions
+  // ---------------------------------------------------------------------------
+
+  private activateConfiguredExtensions(extensions: EditorExtension[] | undefined): void {
+    if (!extensions) return;
+    for (const extension of extensions) this.activateExtension(extension);
+  }
+
+  private activateExtension(extension: EditorExtension): void {
+    if (!extension || typeof extension.id !== 'string' || !isValidExtensionNamespace(extension.id)) {
+      throw new Error(`Invalid extension id "${String(extension?.id)}"`);
+    }
+    if (this.extensionApis.has(extension.id)) {
+      throw new Error(`Duplicate extension id "${extension.id}"`);
+    }
+    const api = this.createExtensionApi(extension);
+    this.activeExtensions.push(extension);
+    this.extensionApis.set(extension.id, api);
+    try {
+      const cleanup = extension.activate(api);
+      if (typeof cleanup === 'function') this.trackExtensionDisposable(extension.id, cleanup);
+    } catch (error) {
+      this.emitExtensionError(extension.id, 'activate', error);
+    }
+  }
+
+  private disposeExtensions(): void {
+    for (const cleanup of Array.from(this.extensionDisposables)) {
+      try {
+        cleanup();
+      } catch {
+        /* each disposer isolates its own errors */
+      }
+    }
+    this.extensionDisposables.clear();
+    this.extensionPanels.clear();
+    this.extensionToolbarActions.clear();
+    this.extensionApis.clear();
+    this.activeExtensions.length = 0;
+  }
+
+  private createExtensionApi(extension: EditorExtension): EditorExtensionApi {
+    const extensionId = extension.id;
+    return {
+      editor: this,
+      extensionId,
+      executeCommand: (command) => {
+        if (this.readonlyMode) return;
+        this.runCommand(command);
+      },
+      updateScore: (label, update) => this.applyExtensionScoreUpdate(extensionId, label, update),
+      registerToolbarAction: (action) => this.registerExtensionToolbarAction(extension, action),
+      registerPanel: (panel) => this.registerExtensionPanel(extension, panel),
+      addStyles: (css) => this.addExtensionStyles(extension, css),
+      getScore: () => this.getScore(),
+      getView: () => this.view,
+      getSelection: () => this.getSelection(),
+      getActiveNoteIndex: () => (this.readonlyMode || this.cursor <= 0 ? null : this.cursor - 1),
+      translate: (key, params) => this.translator.t(key, params),
+      refresh: () => {
+        this.renderScore();
+        this.syncToolbar();
+      },
+      onDispose: (cleanup) => this.trackExtensionDisposable(extensionId, cleanup),
+    };
+  }
+
+  private trackExtensionDisposable(extensionId: string, cleanup: () => void): () => void {
+    const run = (): void => {
+      if (!this.extensionDisposables.delete(run)) return;
+      try {
+        cleanup();
+      } catch (error) {
+        this.emitExtensionError(extensionId, 'dispose', error);
+      }
+    };
+    this.extensionDisposables.add(run);
+    return run;
+  }
+
+  private registerExtensionToolbarAction(extension: EditorExtension, action: ExtensionToolbarAction): () => void {
+    const key = `${extension.id}:${action.id}`;
+    if (this.extensionToolbarActions.has(key)) {
+      throw new Error(`Duplicate extension toolbar action "${key}"`);
+    }
+    this.extensionToolbarActions.set(key, { extension, action });
+    if (this.root) this.renderToolbar();
+    return this.trackExtensionDisposable(extension.id, () => {
+      this.extensionToolbarActions.delete(key);
+      if (this.root && !this.destroyed) this.renderToolbar();
+    });
+  }
+
+  private registerExtensionPanel(extension: EditorExtension, panel: ExtensionPanel): () => void {
+    const key = `${extension.id}:${panel.id}`;
+    if (this.extensionPanels.has(key)) {
+      throw new Error(`Duplicate extension panel "${key}"`);
+    }
+    const element = document.createElement('div');
+    element.className = 'ds-extension-panel';
+    element.setAttribute('data-extension-id', extension.id);
+    element.setAttribute('data-extension-panel', panel.id);
+    this.extensionPanelsEl.appendChild(element);
+    const api = this.extensionApis.get(extension.id) ?? this.createExtensionApi(extension);
+    try {
+      const cleanup = panel.mount(element, api);
+      if (typeof cleanup === 'function') this.trackExtensionDisposable(extension.id, cleanup);
+    } catch (error) {
+      this.emitExtensionError(extension.id, 'panel', error);
+    }
+    this.extensionPanels.set(key, { extension, panel, element });
+    return this.trackExtensionDisposable(extension.id, () => {
+      this.extensionPanels.delete(key);
+      element.remove();
+    });
+  }
+
+  private addExtensionStyles(extension: EditorExtension, css: string): () => void {
+    const style = document.createElement('style');
+    style.setAttribute('data-extension-style', extension.id);
+    style.textContent = css;
+    const parent = this.shadowRoot ?? document.head;
+    parent.appendChild(style);
+    return this.trackExtensionDisposable(extension.id, () => style.remove());
+  }
+
+  private applyExtensionScoreUpdate(extensionId: string, label: string, update: (draft: Score) => void | Score): void {
+    if (this.readonlyMode) return;
+    const before = cloneScore(this.score);
+    const draft = cloneScore(this.score);
+    let result: void | Score;
+    try {
+      result = update(draft);
+    } catch (error) {
+      this.emitExtensionError(extensionId, 'update', error);
+      return;
+    }
+    const after = cloneScore(result ?? draft);
+    if (JSON.stringify(before) === JSON.stringify(after)) return;
+    const command: Command = {
+      label,
+      do: (score) => assignScore(score, after),
+      undo: (score) => assignScore(score, before),
+    };
+    this.runCommand(command);
+  }
+
+  private resolveExtensionText(
+    extensionId: string,
+    phase: 'toolbar' | 'panel',
+    value: string | (() => string) | undefined,
+    fallback = '',
+  ): string {
+    if (typeof value === 'string') return value;
+    if (typeof value !== 'function') return fallback;
+    try {
+      return String(value());
+    } catch (error) {
+      this.emitExtensionError(extensionId, phase, error);
+      return fallback;
+    }
+  }
+
+  private callExtensionFlag(
+    extensionId: string,
+    phase: 'toolbar' | 'panel',
+    callback: (() => boolean) | undefined,
+    fallback = false,
+  ): boolean {
+    if (!callback) return fallback;
+    try {
+      return !!callback();
+    } catch (error) {
+      this.emitExtensionError(extensionId, phase, error);
+      return fallback;
+    }
+  }
+
+  private syncExtensionToolbar(): void {
+    if (!this.toolbarEl) return;
+    const buttons = Array.from(this.toolbarEl.querySelectorAll<HTMLButtonElement>('[data-extension-action]'));
+    for (const button of buttons) {
+      const key = button.getAttribute('data-extension-action');
+      const entry = key ? this.extensionToolbarActions.get(key) : undefined;
+      if (!entry) continue;
+      const { extension, action } = entry;
+      const label = this.resolveExtensionText(extension.id, 'toolbar', action.label, action.id);
+      const title = this.resolveExtensionText(extension.id, 'toolbar', action.title ?? action.label, label);
+      const labelEl = button.querySelector('.ds-btn-label');
+      if (labelEl) labelEl.textContent = label;
+      button.title = title;
+      button.setAttribute('aria-label', title);
+      if (action.type === 'toggle') {
+        button.setAttribute('aria-pressed', String(this.callExtensionFlag(extension.id, 'toolbar', action.pressed)));
+      }
+      const hidden = this.callExtensionFlag(extension.id, 'toolbar', action.hidden);
+      const disabled = this.callExtensionFlag(extension.id, 'toolbar', action.disabled);
+      button.hidden = hidden;
+      button.style.display = hidden ? 'none' : '';
+      button.disabled = disabled;
+    }
+  }
+
+  private updateExtensionPanels(): void {
+    for (const { extension, panel } of this.extensionPanels.values()) {
+      if (!panel.update) continue;
+      const api = this.extensionApis.get(extension.id);
+      if (!api) continue;
+      try {
+        panel.update(api);
+      } catch (error) {
+        this.emitExtensionError(extension.id, 'panel', error);
+      }
+    }
+  }
+
+  private emitExtensionError(extensionId: string, phase: ExtensionErrorDetail['phase'], error: unknown): void {
+    this.emit('extensionError', { extensionId, phase, error });
   }
 
   // ---------------------------------------------------------------------------
@@ -2258,6 +2551,24 @@ export class DuoScoreEditor {
     if (!el || !this.root.contains(el)) return;
     if (el.tagName !== 'BUTTON') return;
     const action = el.getAttribute('data-action');
+    if (action?.startsWith('ext:')) {
+      const key = action.slice(4);
+      const entry = this.extensionToolbarActions.get(key);
+      if (!entry) return;
+      if (
+        this.callExtensionFlag(entry.extension.id, 'toolbar', entry.action.hidden, false) ||
+        this.callExtensionFlag(entry.extension.id, 'toolbar', entry.action.disabled, false)
+      ) {
+        return;
+      }
+      try {
+        entry.action.onActivate();
+      } catch (error) {
+        this.emitExtensionError(entry.extension.id, 'toolbar', error);
+      }
+      this.focusScore();
+      return;
+    }
     switch (action) {
       case 'play':
         this.togglePlay();
@@ -2897,6 +3208,9 @@ export class DuoScoreEditor {
         break;
       case 'languageChange':
         this.config.onLanguageChange?.(first as KnownLanguage);
+        break;
+      case 'extensionError':
+        this.config.onExtensionError?.(first as ExtensionErrorDetail);
         break;
       default:
         break;

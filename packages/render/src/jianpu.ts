@@ -10,12 +10,13 @@ import {
   type MeasureNote,
   type Score,
 } from '@duoscore/core';
-import type { NoteBox, RenderLayout, RenderOptions, RenderedScore } from './types';
+import type { MeasureBox, NoteBox, RenderLayout, RenderOptions, RenderedScore } from './types';
 import {
   DEFAULT_PADDING,
   DEFAULT_WIDTH,
   escapeXml,
   estimateTextWidth,
+  renderExtensionLayers,
   renderHeader,
   renderStyle,
   renderWatermark,
@@ -226,6 +227,23 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
   });
 
   const height = Math.max(160, Math.round(cursorTop + 16));
+
+  const measureBoxes: MeasureBox[] = [];
+  for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+    const row = rows[rowIndex];
+    for (const measureLayout of row.measures) {
+      measureBoxes.push({
+        index: measureLayout.measure.index,
+        x: measureLayout.x,
+        y: row.top,
+        width: measureLayout.width,
+        height: row.height,
+        systemIndex: rowIndex,
+        startBeat: measureLayout.measure.startBeat,
+        endBeat: measureLayout.measure.endBeat,
+      });
+    }
+  }
 
   const positioned: PositionedJianpuNote[] = [];
   const noteBoxes: NoteBox[] = [];
@@ -668,6 +686,17 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
     }
   }
 
+  const extensionSvg = renderExtensionLayers(options.extensions, {
+    score,
+    view: 'jianpu',
+    width,
+    height,
+    notes: noteBoxes,
+    measures: measureBoxes,
+    options,
+  });
+  if (extensionSvg) parts.push(extensionSvg);
+
   const label = score.title ? `Score: ${score.title}` : 'Jianpu score';
   const rootClass = [options.className, 'ds-view-jianpu'].filter(Boolean).join(' ');
   const svg = `${svgOpenTag(width, height, rootClass, label)}
@@ -675,7 +704,7 @@ ${parts.join('\n')}
 </svg>`;
 
   const result: RenderedScore = { svg, width, height, view: 'jianpu' };
-  return { result, notes: noteBoxes };
+  return { result, notes: noteBoxes, measures: measureBoxes };
 }
 
 function caretPosition(

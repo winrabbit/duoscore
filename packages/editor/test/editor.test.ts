@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildDemoScore, createDemoScore, createEmptyScore, createNote, degreeFromPitch } from '@duoscore/core';
 import {
   DuoScoreEditor,
+  type EditorExtension,
+  type EditorExtensionApi,
   INPUT_METHOD_STORAGE_KEY,
   INPUT_SOUND_STORAGE_KEY,
   LANG_STORAGE_KEY,
@@ -428,6 +430,131 @@ describe('DuoScoreEditor', () => {
     expect(root.querySelector('[data-action="sharp"]')).toBeNull();
     press(scoreEl, '#');
     expect(editor.getScore().tracks[0].notes[0].pitch).toBe(66);
+  });
+
+  it('loads extensions with toolbar actions, panels, styles, render overlays and reversible updates', () => {
+    const container = makeContainer();
+    const events: string[] = [];
+    let apiRef: EditorExtensionApi | null = null;
+    let panelUpdates = 0;
+    const extension: EditorExtension = {
+      id: 'com.example.studio',
+      name: 'Example Studio',
+      version: 1,
+      activate(api) {
+        apiRef = api;
+        api.addStyles('.studio-panel { color: rgb(1, 2, 3); }');
+        api.registerPanel({
+          id: 'inspector',
+          mount(el, panelApi) {
+            el.innerHTML = '<div class="studio-panel">inspector</div>';
+            el.setAttribute('data-score-title', panelApi.getScore().title ?? '');
+            return () => events.push('panel-cleanup');
+          },
+          update(elApi) {
+            panelUpdates++;
+            const panel = container.querySelector('[data-extension-panel="inspector"]');
+            panel?.setAttribute('data-score-title', elApi.getScore().title ?? '');
+          },
+        });
+        api.registerToolbarAction({
+          id: 'mark',
+          label: () => `Studio (${api.getScore().extensions?.['com.example.studio'] ? '1' : '0'})`,
+          title: 'Toggle Studio mark',
+          type: 'toggle',
+          pressed: () => !!api.getScore().extensions?.['com.example.studio'],
+          onActivate: () => {
+            api.updateScore('Add studio mark', (draft) => {
+              draft.extensions = {
+                ...(draft.extensions ?? {}),
+                'com.example.studio': { version: 1, data: { marks: ['accent'] } },
+              };
+            });
+          },
+        });
+        api.onDispose(() => events.push('dispose'));
+      },
+      render(context) {
+        return `<text class="studio-overlay-mark" x="${context.measures[0]?.x ?? 0}" y="12">${
+          context.extension ? 'has-data' : 'no-data'
+        }</text>`;
+      },
+    };
+    const editor = create(container, {
+      score: createEmptyScore(),
+      extensions: [extension],
+      lang: 'en',
+      onExtensionError: (detail) => events.push(`error:${detail.phase}`),
+    });
+    const { root, scoreEl } = mount(editor);
+    const button = root.querySelector('[data-action="ext:com.example.studio:mark"]') as HTMLButtonElement;
+    expect(button).toBeTruthy();
+    expect(button.textContent).toContain('Studio (0)');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(root.querySelector('[data-extension-panel="inspector"]')).toBeTruthy();
+    expect(document.head.querySelector('style[data-extension-style="com.example.studio"]')).toBeTruthy();
+    expect(scoreEl.querySelector('.studio-overlay-mark')?.textContent).toBe('no-data');
+    expect(panelUpdates).toBeGreaterThan(0);
+
+    button.click();
+    expect(editor.getScore().extensions?.['com.example.studio']).toEqual({
+      version: 1,
+      data: { marks: ['accent'] },
+    });
+    expect(scoreEl.querySelector('.studio-overlay-mark')?.textContent).toBe('has-data');
+    expect(button.textContent).toContain('Studio (1)');
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('[data-extension-panel="inspector"]')?.getAttribute('data-score-title')).toBe('');
+
+    editor.undo();
+    expect(editor.getScore().extensions).toBeUndefined();
+    expect(scoreEl.querySelector('.studio-overlay-mark')?.textContent).toBe('no-data');
+    editor.redo();
+    expect(editor.getScore().extensions?.['com.example.studio']).toBeDefined();
+
+    // Extension can execute a core Command through the same undo/redo history.
+    apiRef!.executeCommand({
+      label: 'Set extension title',
+      do: (score) => {
+        score.title = 'From studio';
+      },
+      undo: (score) => {
+        delete score.title;
+      },
+    });
+    expect(editor.getScore().title).toBe('From studio');
+    editor.undo();
+    expect(editor.getScore().title).toBeUndefined();
+    editor.redo();
+    expect(editor.getScore().title).toBe('From studio');
+
+    // Read-only mode blocks extension score edits but keeps panel updates alive.
+    editor.setReadonly(true);
+    apiRef!.updateScore('Blocked', (draft) => {
+      draft.tempo = 200;
+    });
+    expect(editor.getScore().tempo).toBe(100);
+    editor.setReadonly(false);
+
+    // Invalid ids are rejected.
+    const container2 = makeContainer();
+    expect(() =>
+      create(container2, {
+        score: createEmptyScore(),
+        extensions: [
+          {
+            id: 'Bad Namespace',
+            activate: () => undefined,
+          },
+        ],
+      }),
+    ).toThrow(/Invalid extension id/);
+
+    editor.destroy();
+    expect(events).toContain('dispose');
+    expect(events).toContain('panel-cleanup');
+    expect(events.some((event) => event.startsWith('error:'))).toBe(false);
+    expect(document.head.querySelector('style[data-extension-style="com.example.studio"]')).toBeNull();
   });
 
   it('supports enabling and disabling an API-provided watermark', () => {

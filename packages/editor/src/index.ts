@@ -1,4 +1,5 @@
 export * from './editor';
+export * from './extensions';
 export * from './i18n';
 export * from './input-method';
 export * from './input-sound';

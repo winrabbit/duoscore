@@ -1,6 +1,12 @@
 import type { Score } from '@duoscore/core';
 import { degreeLabel, keyName } from '@duoscore/core';
-import type { RenderOptions, ResolvedWatermark, WatermarkSetting } from './types';
+import type {
+  RenderExtension,
+  RenderExtensionContext,
+  RenderOptions,
+  ResolvedWatermark,
+  WatermarkSetting,
+} from './types';
 
 export const DEFAULT_WIDTH = 900;
 export const DEFAULT_PADDING = 28;
@@ -40,6 +46,29 @@ export function estimateTextWidth(text: string, fontSize: number): number {
     }
   }
   return width;
+}
+
+/** Render extension overlay layers after core score content, isolating failures per extension. */
+export function renderExtensionLayers(
+  extensions: RenderExtension[] | undefined,
+  context: Omit<RenderExtensionContext, 'extension'>,
+): string {
+  if (!extensions || extensions.length === 0) return '';
+  const layers: string[] = [];
+  for (const extension of extensions) {
+    try {
+      const markup = extension.render({
+        ...context,
+        extension: context.score.extensions?.[extension.id],
+      });
+      if (typeof markup === 'string' && markup.trim()) {
+        layers.push(`<g class="ds-extension-layer" data-extension="${escapeXml(extension.id)}">${markup}</g>`);
+      }
+    } catch {
+      /* an extension failure must not prevent core notation from rendering */
+    }
+  }
+  return layers.join('\n');
 }
 
 export interface HeaderResult {

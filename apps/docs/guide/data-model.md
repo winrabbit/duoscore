@@ -12,11 +12,13 @@ interface Score {
   tracks: Track[];
   title?: string;
   composer?: string;
+  extensions?: ExtensionMap; // namespaced extension data, see Extensions guide
 }
 
 interface Track {
   name: string;
   notes: Note[]; // flat array; barlines are derived
+  extensions?: ExtensionMap;
 }
 
 interface GraceNote {
@@ -30,6 +32,7 @@ interface Note {
   lyric?: string;
   tie?: boolean; // extends into the next note
   grace?: GraceNote; // 倚音 / grace note played before this note
+  extensions?: ExtensionMap; // namespaced extension data preserved by the base model
 }
 
 const REST = -1;

@@ -69,6 +69,23 @@ ${themeFallbackCss('.ds-root')}
   min-width: 0;
 }
 
+.ds-extension-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--_ui-border);
+  background: var(--_ui-surface);
+}
+
+.ds-extension-panels:empty {
+  display: none;
+}
+
+.ds-extension-panel {
+  min-width: 0;
+}
+
 .ds-meta-group {
   flex: 1 1 100%;
   display: flex;

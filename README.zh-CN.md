@@ -19,6 +19,7 @@
 - **六种格式导入导出**：工具栏或 `importFile()` 可导入 JSON、MusicXML、MIDI；编辑器、Web Component 与 React ref 可导出 JSON、MusicXML、MIDI、SVG、PNG、PDF（支持水印）。
 - **随处嵌入，API 可控**：复制 `dist` CDN 单文件接入 Shadow DOM 隔离的 `<duoscore-editor>`，或通过 npm 在 React / Vue / 原生 JS 中使用，亦提供 iframe `postMessage` 桥接。导入导出、明暗模式/语言、水印与只读模式均可通过属性或运行时 API 开关；关闭明暗或语言开关后自动跟随系统配色与浏览器语言。
 - **默认双语与明暗主题**：内置中英文案，自动检测浏览器语言并记忆；明暗主题由 CSS 变量驱动，可覆盖品牌色。
+- **Open-core 扩展 API**：`Score.extensions` / `Track.extensions` / `Note.extensions` 按命名空间保留带版本号的 JSON 扩展数据；提供渲染叠加层钩子（`RenderExtension`、小节盒）与编辑器扩展（`EditorExtension` 工具栏动作、面板、样式、可撤销乐谱更新）。商业 Studio 能力可作为独立协议包发布，详见[扩展机制与 `Score.extensions`](./apps/docs/zh/guide/extensions.md)。
 
 ## 快速开始
 

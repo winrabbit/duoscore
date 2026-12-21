@@ -1,4 +1,4 @@
-import type { Selection, ViewMode } from '@duoscore/core';
+import type { ExtensionRecord, Score, Selection, ViewMode } from '@duoscore/core';
 
 export interface WatermarkOptions {
   /** Watermark text. */
@@ -46,6 +46,38 @@ export interface RenderOptions {
   hideHeader?: boolean;
   /** Optional watermark text or configuration; omitted/null/false or enabled:false disables it. */
   watermark?: WatermarkSetting;
+  /** Optional extension SVG overlay renderers (e.g. commercial Studio markings). */
+  extensions?: RenderExtension[];
+}
+
+export interface MeasureBox {
+  index: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  systemIndex: number;
+  startBeat: number;
+  endBeat: number;
+}
+
+export interface RenderExtensionContext {
+  score: Score;
+  view: ViewMode;
+  width: number;
+  height: number;
+  notes: NoteBox[];
+  measures: MeasureBox[];
+  options: RenderOptions;
+  /** `score.extensions[extension.id]` when present (read-only copy). */
+  extension?: ExtensionRecord;
+}
+
+export interface RenderExtension {
+  /** Extension namespace id; matches the key in `score.extensions`. */
+  id: string;
+  /** Return SVG markup to append to the rendered score. Must be deterministic and side-effect free. */
+  render(context: RenderExtensionContext): string;
 }
 
 export interface RenderedScore {
@@ -66,4 +98,5 @@ export interface NoteBox {
 export interface RenderLayout {
   result: RenderedScore;
   notes: NoteBox[];
+  measures: MeasureBox[];
 }

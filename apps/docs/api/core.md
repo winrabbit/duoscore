@@ -14,22 +14,26 @@ See the [data model guide](../guide/data-model) for the full shape and semantics
 
 ### Factories
 
-| Function                                                      | Description                                              |
-| ------------------------------------------------------------- | -------------------------------------------------------- |
-| `createEmptyScore(partial?)`                                  | Returns a normalized score with one empty `Melody` track |
-| `createNote(pitch, duration, extra?)`                         | Creates a note, accepting `{ lyric, tie }`               |
-| `createRest(duration)`                                        | Creates a rest note (`pitch = REST`)                     |
-| `createTrack(name?, notes?)`                                  | Creates a cloned track                                   |
-| `cloneNote(note)` / `cloneTrack(track)` / `cloneScore(score)` | Deep clones                                              |
-| `normalizeKey(key)`                                           | Wraps any integer into `0..11`                           |
-| `normalizeTimeSignature(ts)`                                  | Clamps to a valid `[num, den]`                           |
-| `normalizeTempo(bpm)`                                         | Clamps to `20..400`                                      |
-| `normalizePitch(pitch)`                                       | Rounds into `0..127` or keeps `REST`                     |
-| `normalizeDuration(duration)`                                 | Snaps to 1/64 quarter resolution, rejects `<= 0`         |
+| Function                                                      | Description                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------------- |
+| `createEmptyScore(partial?)`                                  | Returns a normalized score with one empty `Melody` track      |
+| `createNote(pitch, duration, extra?)`                         | Creates a note, accepting `{ lyric, tie, grace, extensions }` |
+| `createRest(duration)`                                        | Creates a rest note (`pitch = REST`)                          |
+| `createTrack(name?, notes?)`                                  | Creates a cloned track                                        |
+| `cloneNote(note)` / `cloneTrack(track)` / `cloneScore(score)` | Deep clones                                                   |
+| `normalizeKey(key)`                                           | Wraps any integer into `0..11`                                |
+| `normalizeTimeSignature(ts)`                                  | Clamps to a valid `[num, den]`                                |
+| `normalizeTempo(bpm)`                                         | Clamps to `20..400`                                           |
+| `normalizePitch(pitch)`                                       | Rounds into `0..127` or keeps `REST`                          |
+| `normalizeDuration(duration)`                                 | Snaps to 1/64 quarter resolution, rejects `<= 0`              |
 
 Constants: `REST` (`-1`), `SCORE_FORMAT_VERSION`, `DEFAULT_TEMPO` (`100`), `MIN_TEMPO`, `MAX_TEMPO`.
 
 Demo helpers: `buildDemoScore(key, sequence, options?)` builds a score from `{ degree, octave?, duration?, lyric?, tie? }` items; `createDemoScore()` returns the built-in public-domain _Ode to Joy_ excerpt (8 measures, 30 notes, 4/4, C major, tempo 96).
+
+## Extension data
+
+`Score.extensions`, `Track.extensions` and `Note.extensions` preserve namespaced extension records (`{ version, data, meta? }`) through validation, cloning and JSON round-trips. Helpers: `validateExtensionMap`, `validateExtensionRecord`, `validateJson`, `isValidExtensionNamespace`, `getExtensionRecord`, `getExtensionData`, `setExtension`, `deleteExtension`, `listExtensionNamespaces`, `cloneExtensionMap`, `ExtensionFormatError`. See the [Extensions & `Score.extensions` guide](../guide/extensions) for the full data specification.
 
 ## Durations & measures
 

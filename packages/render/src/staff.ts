@@ -11,13 +11,14 @@ import {
   type Note,
   type Score,
 } from '@duoscore/core';
-import type { NoteBox, RenderLayout, RenderOptions, RenderedScore } from './types';
+import type { MeasureBox, NoteBox, RenderLayout, RenderOptions, RenderedScore } from './types';
 import {
   DEFAULT_PADDING,
   DEFAULT_WIDTH,
   MUSIC_FONT_STACK,
   escapeXml,
   estimateTextWidth,
+  renderExtensionLayers,
   renderHeader,
   renderStyle,
   renderWatermark,
@@ -236,6 +237,22 @@ export function layoutStaff(score: Score, options: RenderOptions = {}): RenderLa
   });
 
   const height = Math.max(150, Math.round(cursorTop + 18));
+  const measureBoxes: MeasureBox[] = [];
+  for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+    const row = rows[rowIndex];
+    for (const measureLayout of row.measures) {
+      measureBoxes.push({
+        index: measureLayout.measure.index,
+        x: measureLayout.x,
+        y: row.top,
+        width: measureLayout.width,
+        height: row.height,
+        systemIndex: rowIndex,
+        startBeat: measureLayout.measure.startBeat,
+        endBeat: measureLayout.measure.endBeat,
+      });
+    }
+  }
   const positioned: PositionedStaffNote[] = [];
   const noteBoxes: NoteBox[] = [];
 
@@ -697,13 +714,24 @@ export function layoutStaff(score: Score, options: RenderOptions = {}): RenderLa
     }
   }
 
+  const extensionSvg = renderExtensionLayers(options.extensions, {
+    score,
+    view: 'staff',
+    width,
+    height,
+    notes: noteBoxes,
+    measures: measureBoxes,
+    options,
+  });
+  if (extensionSvg) parts.push(extensionSvg);
+
   const label = score.title ? `Score: ${score.title}` : 'Staff score';
   const rootClass = [options.className, 'ds-view-staff'].filter(Boolean).join(' ');
   const svg = `${svgOpenTag(width, height, rootClass, label)}
 ${parts.join('\n')}
 </svg>`;
   const result: RenderedScore = { svg, width, height, view: 'staff' };
-  return { result, notes: noteBoxes };
+  return { result, notes: noteBoxes, measures: measureBoxes };
 }
 
 function caretPosition(

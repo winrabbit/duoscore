@@ -30,6 +30,7 @@ const editor = createEditor({
   watermark: { text: 'Internal Draft', enabled: true }, // optional; string, object, or null/false
   // watermark: 'Internal Draft', // shorthand string form
   // watermark: { text: 'Internal Draft', enabled: false, opacity: 0.12, fontSize: 32, angle: -28 },
+  extensions: [], // optional EditorExtension[] (toolbar actions, panels, render overlays, commands)
   catalogs: undefined, // extra translation catalogues { lang: { key: text } }
   onChange: (score) => {},
   onSelectionChange: (selection) => {},
@@ -84,6 +85,8 @@ const editor = createEditor({
 | `setExternalPlayhead(state, options?)`                | Drive highlight/scroll from an external source: `{ beat }`, `{ seconds }`, `{ noteIndex }`, `{ playing: false }` or `null`                  |
 | `attachAudioElement(media, options?)`                 | Bind an `<audio>` / `<video>` element; auto-highlight and scroll from `currentTime`; returns cleanup                                        |
 | `detachAudioElement()`                                | Detach the currently bound external media element                                                                                           |
+
+Editor extensions can register toolbar actions, panels and styles, render SVG overlays through `render(context)`, and mutate the score with undo/redo through `api.updateScore()` / `api.executeCommand()`. Extension data lives in `Score.extensions` / `Track.extensions` / `Note.extensions`; see the [Extensions & `Score.extensions` guide](../guide/extensions) for the complete API and data specification. Extension failures emit `extensionError` (`{ extensionId, phase, error }`) and `onExtensionError`.
 
 The watermark is rendered behind the score (above the background) in both views and is carried into SVG/PNG/PDF exports and live preview. Passing `watermark: { text: 'Draft', enabled: false }` stores the watermark hidden; call `setWatermarkEnabled(true)` to reveal it. The toolbar export menu is unaffected and remains available in read-only mode.
 

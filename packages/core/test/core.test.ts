@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEMO_SCORES,
+  ExtensionFormatError,
   History,
   InsertNoteCommand,
   REST,
@@ -24,6 +25,11 @@ import {
   createEmptyScore,
   createNote,
   degreeFromPitch,
+  deleteExtension,
+  getExtensionData,
+  getExtensionRecord,
+  isValidExtensionNamespace,
+  setExtension,
   getDurationDisplay,
   getExtensionDashes,
   makeIndicesSelection,
@@ -83,6 +89,82 @@ describe('model & pitch mapping', () => {
     expect(normalizeKey(-1)).toBe(11);
     expect(normalizeKey(12)).toBe(0);
     expect(normalizeKey(25)).toBe(1);
+  });
+});
+
+describe('extension data', () => {
+  it('preserves namespaced extension records on score, track and note through JSON and cloning', () => {
+    const score = createEmptyScore({
+      title: 'Extended',
+      extensions: {
+        studio: { version: 1, data: { dynamics: [{ beat: 0, mark: 'f' }] }, meta: { source: 'test' } },
+      },
+      tracks: [
+        {
+          name: 'Melody',
+          extensions: { 'com.example.arranger': { version: '1.0', data: { layout: 'wide' } } },
+          notes: [
+            createNote(60, 1, {
+              extensions: { studio: { version: 1, data: { articulation: 'staccato' } } },
+            }),
+          ],
+        },
+      ],
+    });
+    const parsed = scoreFromJSON(scoreToJSON(score));
+    expect(parsed.extensions).toEqual({
+      studio: { version: 1, data: { dynamics: [{ beat: 0, mark: 'f' }] }, meta: { source: 'test' } },
+    });
+    expect(parsed.tracks[0].extensions).toEqual({
+      'com.example.arranger': { version: '1.0', data: { layout: 'wide' } },
+    });
+    expect(parsed.tracks[0].notes[0].extensions).toEqual({
+      studio: { version: 1, data: { articulation: 'staccato' } },
+    });
+
+    // Clones are deep and independent.
+    const cloned = cloneScore(parsed);
+    const sourceData = cloned.extensions!.studio.data as { dynamics: Array<{ mark: string }> };
+    sourceData.dynamics[0].mark = 'p';
+    expect((parsed.extensions!.studio.data as { dynamics: Array<{ mark: string }> }).dynamics[0].mark).toBe('f');
+
+    // Transposition keeps extension payloads untouched.
+    const transposed = transposeScore(parsed, { semitones: 2 });
+    expect(transposed.extensions).toEqual(parsed.extensions);
+    expect(transposed.tracks[0].notes[0].extensions).toEqual(parsed.tracks[0].notes[0].extensions);
+  });
+
+  it('provides namespaced read/write helpers and validates the envelope', () => {
+    const score = createEmptyScore();
+    const record = setExtension(score, 'com.example.studio', 2, { marks: ['accent'] }, { author: 'test' });
+    expect(record).toEqual({ version: 2, data: { marks: ['accent'] }, meta: { author: 'test' } });
+    expect(getExtensionData(score, 'com.example.studio')).toEqual({ marks: ['accent'] });
+    expect(getExtensionRecord(score, 'com.example.studio')?.version).toBe(2);
+    expect(deleteExtension(score, 'com.example.studio')).toBe(true);
+    expect(score.extensions).toBeUndefined();
+    expect(deleteExtension(score, 'com.example.studio')).toBe(false);
+
+    expect(isValidExtensionNamespace('studio')).toBe(true);
+    expect(isValidExtensionNamespace('com.example.studio')).toBe(true);
+    expect(isValidExtensionNamespace('Bad Namespace')).toBe(false);
+    expect(isValidExtensionNamespace('../escape')).toBe(false);
+    expect(() => setExtension(score, 'Bad Namespace', 1, {})).toThrow(ExtensionFormatError);
+
+    const base = createEmptyScore();
+    expect(() => validateScore({ ...base, extensions: { Studio: { version: 1, data: {} } } })).toThrow(
+      ScoreFormatError,
+    );
+    expect(() => validateScore({ ...base, extensions: { studio: { version: 1 } } })).toThrow(ScoreFormatError);
+    expect(() => validateScore({ ...base, extensions: { studio: { version: 1, data: {}, extra: true } } })).toThrow(
+      ScoreFormatError,
+    );
+    expect(() => validateScore({ ...base, extensions: { studio: { version: 1, data: { fn: () => 1 } } } })).toThrow(
+      ScoreFormatError,
+    );
+    expect(() => validateScore({ ...base, extensions: { studio: { version: 1, data: { bad: Number.NaN } } } })).toThrow(
+      ScoreFormatError,
+    );
+    expect(() => validateScore({ ...base, extensions: [] })).toThrow(ScoreFormatError);
   });
 });
 

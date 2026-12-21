@@ -9,17 +9,17 @@ const jianpuSvg: string = render(score, 'jianpu');
 const staffSvg = render(score, 'staff', { width: 720, showLyrics: false });
 const same = render(score, { view: 'jianpu', width: 720 });
 const svg = renderScore(score, { view: 'jianpu', width: 960 });
-const { result, notes } = renderWithLayout(score, { view: 'staff', width: 960 });
+const { result, notes, measures } = renderWithLayout(score, { view: 'staff', width: 960 });
 ```
 
-| 函数                                                             | 返回                                          |
-| ---------------------------------------------------------------- | --------------------------------------------- |
-| `render(score, viewOrOptions?, options?)`                        | SVG 字符串                                    |
-| `renderScore(score, options?)`                                   | SVG 字符串                                    |
-| `renderWithLayout(score, options?)`                              | `{ result: RenderedScore, notes: NoteBox[] }` |
-| `renderToResult(score, options?)`                                | `RenderedScore`                               |
-| `layoutJianpu(score, options?)` / `layoutStaff(score, options?)` | `RenderLayout`                                |
-| `renderJianpu(score, options?)` / `renderStaff(score, options?)` | `RenderedScore`                               |
+| 函数                                                             | 返回                                                                  |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `render(score, viewOrOptions?, options?)`                        | SVG 字符串                                                            |
+| `renderScore(score, options?)`                                   | SVG 字符串                                                            |
+| `renderWithLayout(score, options?)`                              | `{ result: RenderedScore, notes: NoteBox[], measures: MeasureBox[] }` |
+| `renderToResult(score, options?)`                                | `RenderedScore`                                                       |
+| `layoutJianpu(score, options?)` / `layoutStaff(score, options?)` | `RenderLayout`                                                        |
+| `renderJianpu(score, options?)` / `renderStaff(score, options?)` | `RenderedScore`                                                       |
 
 ## RenderOptions
 
@@ -36,8 +36,9 @@ const { result, notes } = renderWithLayout(score, { view: 'staff', width: 960 })
 | `playingIndex` | `number \| null`      | `null`     | 播放音符添加 `is-playing`                     |
 | `padding`      | `number`              | `28`       | 左右页边距                                    |
 | `className`    | `string`              | —          | 根 `<svg>` 额外类名                           |
+| `extensions`   | `RenderExtension[]`   | —          | 追加在核心记谱之后的 SVG 叠加层渲染器         |
 
-`RenderedScore` 为 `{ svg, width, height, view }`。
+`RenderedScore` 为 `{ svg, width, height, view }`。`RenderExtension` 会收到 `{ score, view, width, height, notes, measures, options, extension }`（`extension` 为 `score.extensions[extension.id]`），返回的 SVG 会包裹在 `.ds-extension-layer[data-extension]` 中；单个扩展抛错会被隔离。详见[扩展机制](../guide/extensions)。
 
 ## 简谱视图
 

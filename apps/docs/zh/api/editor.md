@@ -26,6 +26,7 @@ const editor = createEditor({
   watermark: { text: '内部草稿', enabled: true }, // 可选：字符串、配置对象或 null/false
   // watermark: '内部草稿', // 字符串简写
   // watermark: { text: '内部草稿', enabled: false, opacity: 0.12, fontSize: 32, angle: -28 },
+  extensions: [], // 可选 EditorExtension[]（工具栏动作、面板、渲染叠加层、命令）
   catalogs: undefined, // 额外语言包 { lang: { key: text } }
   onChange: (score) => {},
   onSelectionChange: (selection) => {},
@@ -78,6 +79,8 @@ const editor = createEditor({
 | `setExternalPlayhead(state, options?)`                | 外部音源驱动高亮/滚动：`{ beat }`、`{ seconds }`、`{ noteIndex }`、`{ playing: false }` 或 `null`            |
 | `attachAudioElement(media, options?)`                 | 绑定 `<audio>` / `<video>`，按 `currentTime` 自动高亮并滚动；返回解绑函数                                    |
 | `detachAudioElement()`                                | 解绑当前外部媒体元素                                                                                         |
+
+编辑器扩展可以注册工具栏动作、面板与样式，通过 `render(context)` 渲染 SVG 叠加层，并通过 `api.updateScore()` / `api.executeCommand()` 以可撤销方式修改乐谱。扩展数据保存在 `Score.extensions` / `Track.extensions` / `Note.extensions`；完整 API 与数据规范见[扩展机制与 `Score.extensions`](../guide/extensions)。扩展错误会派发 `extensionError`（`{ extensionId, phase, error }`）并调用 `onExtensionError`。
 
 ### 播放控制
 

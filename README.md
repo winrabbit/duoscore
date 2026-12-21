@@ -19,6 +19,7 @@
 - **Import & export six formats** — import JSON, MusicXML and MIDI from the toolbar or `importFile()`; export JSON, MusicXML, MIDI, SVG, PNG and PDF (with optional watermark) from the editor, Web Component or React ref.
 - **Embed anywhere, API-controlled** — copy the `dist` CDN bundle (all runtime code in one minified file), use `<duoscore-editor>` with Shadow DOM isolation, install from npm with React/Vue/vanilla JS, or bridge via iframe `postMessage`. Toggle import/export, theme/language, watermark and read-only mode through configuration attributes or runtime methods; disabling theme/language follows the OS color scheme or browser language.
 - **Bilingual + themed by default** — English and Chinese with browser detection and `localStorage` memory; light/dark themes driven by CSS custom properties that hosts can override.
+- **Open-core extension API** — namespaced `Score.extensions` / `Track.extensions` / `Note.extensions` preserve versioned JSON payloads, with render overlay hooks (`RenderExtension`, measure boxes) and editor extensions (`EditorExtension` toolbar actions, panels, styles, reversible score updates). Commercial Studio features can ship as separate packages under their own license. See [Extensions & `Score.extensions`](./apps/docs/guide/extensions.md).
 
 ## Quick start
 

@@ -227,3 +227,10 @@ editor.downloadPDF();
 - **开关与持久化**：工具栏新增**音效 / Sound**按钮（`data-action="input-sound"`，`aria-pressed` 反映状态），切换后写入 `localStorage` 键 `duoscore.inputSound`；新增 `inputSound` 配置项与 `setInputSound(enabled, { persist? })` / `isInputSoundEnabled()`，并导出 `INPUT_SOUND_STORAGE_KEY`、`getStoredInputSound()`、`setStoredInputSound()`。
 - **封装同步**：`<duoscore-editor>` 新增 `input-sound` 属性与 `setInputSound()` / `isInputSoundEnabled()`；`@duoscore/react` 新增 `inputSound` prop 与 ref 方法；中英文 API / 集成 / 入门 / AI Agent 文档、`AGENTS.md`、README 与落地页特性说明同步更新。
 - **发布**：npm 包版本升至 `0.2.3` 并发布全部 7 个 `@duoscore/*` 包。
+
+## 23. 基础扩展 API 与 `Score.extensions` 规范
+
+- **扩展数据规范**：`Score` / `Track` / `Note` 新增可选的 `extensions?: ExtensionMap`，按命名空间（`^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$`，最长 64）保存 `{ version, data, meta? }` 版本化记录；`data`/`meta` 限纯 JSON（拒绝函数、非有限数、类实例与循环引用）。新增 `validateExtensionMap`、`validateExtensionRecord`、`validateJson`、`isValidExtensionNamespace`、`getExtensionRecord`、`getExtensionData`、`setExtension`、`deleteExtension`、`listExtensionNamespaces`、`cloneExtensionMap`、`ExtensionFormatError`；校验、克隆、JSON 往返与编辑器撤销/复制粘贴均无损保留扩展数据，移调不修改扩展 payload。
+- **渲染扩展钩子**：`RenderOptions.extensions?: RenderExtension[]`，`render(context)` 接收 `{ score, view, width, height, notes, measures, options, extension }`，返回 SVG 追加在 `.ds-extension-layer[data-extension]`；`renderWithLayout` 新增 `measures: MeasureBox[]`（含位置、systemIndex、startBeat/endBeat）；单个扩展渲染错误被隔离。
+- **编辑器扩展 API**：`createEditor({ extensions: [EditorExtension] })`；`EditorExtension` 支持 `activate(api)` 生命周期与 `render(context)` 叠加层；`EditorExtensionApi` 提供 `updateScore(label, draft => …)`（可撤销/重做，只读模式禁用）、`executeCommand(command)`、`registerToolbarAction()`（`data-action="ext:<extensionId>:<actionId>"`）、`registerPanel()`（`[data-role="extension-panels"]`）、`addStyles()`、`getScore/getView/getSelection/getActiveNoteIndex/translate/refresh/onDispose`；新增 `extensionError` 事件与 `onExtensionError` 回调；扩展在首次渲染前激活并在 `destroy()` 时统一清理。
+- **商业化边界与文档**：基础包保持 MITNC-1.0，扩展接口与数据规范作为公开基础能力；新增中英文《扩展机制与 `Score.extensions`》文档页与侧边栏入口，并同步 Core / Render / Editor API 文档、数据模型、`AGENTS.md` 与测试。

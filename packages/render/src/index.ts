@@ -4,7 +4,10 @@ import { layoutStaff, renderStaff } from './staff';
 import type { RenderLayout, RenderOptions, RenderedScore } from './types';
 
 export type {
+  MeasureBox,
   NoteBox,
+  RenderExtension,
+  RenderExtensionContext,
   RenderLayout,
   RenderOptions,
   RenderedScore,
@@ -27,6 +30,7 @@ export {
   DEFAULT_WIDTH,
   escapeXml,
   estimateTextWidth,
+  renderExtensionLayers,
   renderHeader,
   renderStyle,
   renderWatermark,

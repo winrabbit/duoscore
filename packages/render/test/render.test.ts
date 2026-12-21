@@ -231,6 +231,57 @@ describe('staff rendering', () => {
     }
   });
 
+  it('exposes measure boxes and renders extension overlay layers after core notation', () => {
+    const score = createEmptyScore({
+      extensions: { studio: { version: 1, data: { mark: 'f' } } },
+      tracks: [
+        {
+          name: 'M',
+          notes: [createNote(60, 1), createNote(62, 1), createNote(64, 1), createNote(65, 1)],
+        },
+      ],
+    });
+    const contexts: Array<{ view: string; measures: number; notes: number; data: unknown }> = [];
+    const extension = {
+      id: 'studio',
+      render: (context: { view: string; measures: unknown[]; notes: unknown[]; extension?: { data: unknown } }) => {
+        contexts.push({
+          view: context.view,
+          measures: context.measures.length,
+          notes: context.notes.length,
+          data: context.extension?.data,
+        });
+        return '<text class="studio-overlay" x="1" y="1">overlay</text>';
+      },
+    };
+    const jianpu = renderWithLayout(score, { view: 'jianpu', extensions: [extension] });
+    expect(jianpu.measures).toHaveLength(1);
+    expect(jianpu.measures[0]).toMatchObject({ index: 0, startBeat: 0, endBeat: 4, systemIndex: 0 });
+    expect(jianpu.measures[0].width).toBeGreaterThan(0);
+    expect(jianpu.result.svg).toContain('class="ds-extension-layer"');
+    expect(jianpu.result.svg).toContain('data-extension="studio"');
+    expect(jianpu.result.svg).toContain('studio-overlay');
+
+    const staff = renderWithLayout(score, { view: 'staff', extensions: [extension] });
+    expect(staff.measures).toHaveLength(1);
+    expect(staff.result.svg).toContain('class="ds-extension-layer"');
+    expect(contexts).toEqual([
+      { view: 'jianpu', measures: 1, notes: 4, data: { mark: 'f' } },
+      { view: 'staff', measures: 1, notes: 4, data: { mark: 'f' } },
+    ]);
+
+    // A throwing extension must not break core rendering.
+    const bad = {
+      id: 'studio',
+      render: () => {
+        throw new Error('boom');
+      },
+    };
+    const safe = renderWithLayout(score, { view: 'staff', extensions: [bad] });
+    expect(safe.result.svg).toContain('ds-notehead');
+    expect(safe.result.svg).not.toContain('ds-extension-layer');
+  });
+
   it('draws staff selection as a continuous band per system', () => {
     const score = createEmptyScore({
       tracks: [
