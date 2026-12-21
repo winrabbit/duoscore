@@ -219,3 +219,4 @@ editor.downloadPDF();
 - **快捷键冲突处理**：五线谱输入法下单独的 `G` 输入 G 音，`Shift+G` 或工具栏按钮切换倚音；简谱输入法保持 `G` 切换倚音。`0` 休止、`.` 附点、`#` 升号、`T` 连音、`L` 歌词、方向键、撤销重做、复制粘贴与循环等两者共用。
 - **工具栏与 API**：工具栏新增**输入法**下拉（`data-action="input-method"`，选项 `自动 / 简谱 / 五线谱`），手动选择写入 `localStorage` 键 `duoscore.inputMethod`；编辑器新增 `setInputMethod(setting, { persist? })`、`getInputMethod()`、`getInputMethodSetting()`，并导出 `INPUT_METHOD_STORAGE_KEY`、`resolveInputMethod()` 等工具；`<duoscore-editor>` 新增 `input-method` 属性及同名方法，`@duoscore/react` 新增 `inputMethod` prop 与 ref 方法。
 - **提示与文档**：底部操作提示随输入法切换为 `1–7 音符 … G 倚音` 或 `C D E F G A B 音符 … Shift+G 倚音`；落地页 Demo 说明与提示、中英文 API / 入门 / AI Agent / Web Component / React 文档、`AGENTS.md` 与 README 同步更新。
+- **发布**：npm 包版本升至 `0.2.2` 并发布全部 7 个 `@duoscore/*` 包。
