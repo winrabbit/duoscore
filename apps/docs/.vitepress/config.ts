@@ -94,6 +94,11 @@ export default defineConfig({
   appearance: true,
   head: [
     [
+      'script',
+      {},
+      `(function(){try{var t=localStorage.getItem('duoscore.theme');var dark=t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',!!dark);document.documentElement.setAttribute('data-duoscore-theme',dark?'dark':'light');localStorage.setItem('vitepress-theme-appearance',dark?'dark':'light');}catch(e){}})();`,
+    ],
+    [
       'link',
       {
         rel: 'icon',
