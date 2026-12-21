@@ -1,6 +1,6 @@
 {
   "name": "@duoscore/embed",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Zero-build embeddable <duoscore-editor> Web Component with CDN single-file bundle",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",

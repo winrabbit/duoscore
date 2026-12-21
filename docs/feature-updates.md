@@ -263,4 +263,5 @@ editor.downloadPDF();
 - **官方插件 `@duoscore/plugin-duration`（`duoscore.duration`）**：提供复附点（时值 ×1.75 与双附点渲染）、延长记号（fermata）、震音（1–3 道斜线）与延音线控制，支持多选批量应用与清除；工具栏按钮 + 面板，中英文界面；扩展数据保存在 `note.extensions['duoscore.duration']`，五线谱/简谱与导出同步渲染。
 - **插件市场同步**：`apps/marketplace` 注册表现包含装饰音、音高类记号、时值类记号三个官方插件；落地页特性卡片、README、数据模型与扩展文档同步更新。
 - **发布**：基础包与 `@duoscore/plugins` 版本升至 `0.3.1`；新增 `@duoscore/plugin-pitch@0.1.0`、`@duoscore/plugin-duration@0.1.0` 首次发布。
+- **发布**：基础包与 `@duoscore/plugins` 版本升至 `0.3.2`（包含 `editor@0.3.2` 补发），官方插件 `@duoscore/plugin-ornaments@0.1.1`、`@duoscore/plugin-pitch@0.1.1`、`@duoscore/plugin-duration@0.1.1` 发布，共 11 个 `@duoscore/*` 包。
 - **插件记号防遮挡**：当存在扩展叠加层时，简谱/五线谱自动增加行上下留白；`15mb` / `8vb` 等低八度记号移到歌词下方绘制并限制在行内，`8va` / 延长记号 / 装饰音 / 连线在简谱中改到音符上方留白区域，避免与歌词、八度点或相邻行重叠。

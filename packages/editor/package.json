@@ -1,6 +1,6 @@
 {
   "name": "@duoscore/editor",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Framework-agnostic interactive score editor for duoscore with keyboard input, selection loop, i18n and theming",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",

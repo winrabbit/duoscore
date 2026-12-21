@@ -1,7 +1,7 @@
 {
   "id": "duoscore.ornaments",
   "name": "Ornaments & Articulations",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "apiVersion": 1,
   "description": "Add staccato, tenuto, accents, marcato, trills, mordents, turns and slurs with staff and jianpu rendering.",
   "author": "DuoScore",
@@ -22,6 +22,6 @@
     }
   },
   "compatibility": {
-    "editor": ">=0.3.0"
+    "editor": ">=0.3.2"
   }
 }

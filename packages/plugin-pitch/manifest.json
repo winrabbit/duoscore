@@ -1,7 +1,7 @@
 {
   "id": "duoscore.pitch",
   "name": "Pitch Marks",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "apiVersion": 1,
   "description": "Accidentals (sharp, flat, natural, double sharp, double flat), octave markings (8va, 8vb, 15ma, 15mb) and explicit pitch spelling for staff and jianpu.",
   "author": "DuoScore",
@@ -16,7 +16,7 @@
   },
   "status": "available",
   "compatibility": {
-    "editor": ">=0.3.1"
+    "editor": ">=0.3.2"
   },
   "locales": {
     "zh": {
