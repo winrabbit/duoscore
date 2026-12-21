@@ -1,0 +1,22 @@
+{
+  "id": "duoscore.ornaments",
+  "name": "Ornaments & Articulations",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Add staccato, tenuto, accents, marcato, trills, mordents, turns and slurs with staff and jianpu rendering.",
+  "author": "DuoScore",
+  "license": "MITNC-1.0",
+  "icon": "𝄞",
+  "official": true,
+  "entry": "./duoscore.ornaments/index.js",
+  "capabilities": ["score:read", "score:write", "render:overlay", "ui:toolbar", "ui:panel", "styles"],
+  "tags": ["notation", "articulations", "ornaments", "slurs"],
+  "price": { "type": "free" },
+  "status": "available",
+  "locales": {
+    "zh": {
+      "name": "装饰音与演奏法记号",
+      "description": "为音符添加断奏、保持音、重音、强重音、连音线，以及颤音、波音、回音等装饰音；同时支持五线谱与简谱显示。"
+    }
+  }
+}

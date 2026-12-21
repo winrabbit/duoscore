@@ -23,6 +23,7 @@
     "dev": "pnpm --filter duoscore-landing dev",
     "dev:landing": "pnpm --filter duoscore-landing dev",
     "dev:docs": "pnpm --filter duoscore-docs dev",
+    "dev:marketplace": "pnpm --filter duoscore-marketplace dev",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

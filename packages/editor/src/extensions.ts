@@ -2,6 +2,9 @@ import type { Command, Selection, Score, ViewMode } from '@duoscore/core';
 import type { RenderExtensionContext } from '@duoscore/render';
 import type { DuoScoreEditor } from './editor';
 
+/** Version of the editor extension contract; manifests/plugins declare this value. */
+export const EXTENSION_API_VERSION = 1;
+
 /** Declarative toolbar button contributed by an extension. */
 export interface ExtensionToolbarAction {
   /** Action id unique within the owning extension. */

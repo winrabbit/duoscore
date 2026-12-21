@@ -11,6 +11,8 @@ export default defineConfig({
       '@duoscore/render': pkg('render'),
       '@duoscore/player': pkg('player'),
       '@duoscore/editor': pkg('editor'),
+      '@duoscore/plugins': pkg('plugins'),
+      '@duoscore/plugin-ornaments': pkg('plugin-ornaments'),
       '@duoscore/io': pkg('io'),
       '@duoscore/embed': pkg('embed'),
     },

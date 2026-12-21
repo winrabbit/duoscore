@@ -45,7 +45,7 @@ CF_PAGES_PROJECT="${CF_PAGES_PROJECT:-duoscore}"
 CF_PAGES_BRANCH="${CF_PAGES_BRANCH:-main}"
 
 # Publish in dependency order.
-NPM_PACKAGE_DIRS=(core render player io editor embed react)
+NPM_PACKAGE_DIRS=(core render player io editor plugins plugin-ornaments embed react)
 
 step() {
   printf '\n▶ %s\n' "$1"
@@ -64,9 +64,10 @@ pnpm build
 deploy_cloudflare() {
   step "Uploading landing page and docs to Cloudflare Pages ($CF_PAGES_PROJECT, branch $CF_PAGES_BRANCH)"
   STAGE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/duoscore-cf.XXXXXX")"
-  mkdir -p "$STAGE_DIR/docs"
+  mkdir -p "$STAGE_DIR/docs" "$STAGE_DIR/marketplace"
   cp -R apps/landing/dist/. "$STAGE_DIR/"
   cp -R apps/docs/.vitepress/dist/. "$STAGE_DIR/docs/"
+  cp -R apps/marketplace/dist/. "$STAGE_DIR/marketplace/"
   pnpm exec wrangler pages deploy "$STAGE_DIR" \
     --project-name "$CF_PAGES_PROJECT" \
     --branch "$CF_PAGES_BRANCH" \

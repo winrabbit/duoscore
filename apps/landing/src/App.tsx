@@ -16,6 +16,7 @@ import { createSiteTranslator, type SiteLang } from './i18n';
 const DOCS_URL = import.meta.env.VITE_DOCS_URL || '/docs/';
 const LIVE_URL = import.meta.env.VITE_LIVE_URL || 'https://duoscore.codists.space';
 const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/winrabbit/duoscore';
+const MARKETPLACE_URL = import.meta.env.VITE_MARKETPLACE_URL || '/marketplace/';
 const NPM_URL = 'https://www.npmjs.com/package/@duoscore/editor';
 
 const NPM_SNIPPET = `import { createEditor } from '@duoscore/editor';
@@ -460,6 +461,7 @@ export function App() {
             <a href="#features">{t('site.nav.features')}</a>
             <a href="#demo">{t('site.nav.demo')}</a>
             <a href="#packages">{t('site.nav.architecture')}</a>
+            <a href={MARKETPLACE_URL}>{t('site.nav.plugins')}</a>
             <a href={DOCS_URL}>{t('site.nav.docs')}</a>
             <a href={NPM_URL} target="_blank" rel="noreferrer">
               {t('site.nav.npm')}

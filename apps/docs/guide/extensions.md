@@ -220,6 +220,60 @@ Toolbar actions have a stable hook `[data-action="ext:<extensionId>:<actionId>"]
 - Toolbar `hidden()` / `disabled()` / `pressed()` callbacks and panel `update()` run on toolbar syncs, so extension UI can react to selection, cursor and score changes.
 - Extension text can use `api.translate()`; add your own translation catalog or render extension-localized text based on `api.editor.getLanguage()`.
 
+### Runtime registration
+
+```ts
+const uninstall = editor.registerExtension(extension);
+editor.getExtensions(); // active namespace ids
+editor.unregisterExtension('studio');
+uninstall();
+```
+
+`registerExtension()` activates the extension immediately and returns an idempotent uninstall function; `unregisterExtension()` removes its toolbar actions, panels, styles and render overlay. `EXTENSION_API_VERSION` (`1`) is the version of this extension contract.
+
 ### Licensing boundary
 
 The extension API and `Score.extensions` specification are part of the MITNC-1.0 base. A commercial Studio package can live in a separate repository/package under its own commercial license, depend on `@duoscore/*`, register through `extensions: [studio()]`, and keep its feature code outside the MITNC base.
+
+## Plugin manager & marketplace (`@duoscore/plugins`)
+
+Plugins are packaged with a JSON manifest and loaded at runtime by `@duoscore/plugins`. The official marketplace lives at **https://duoscore.codists.space/marketplace/**.
+
+```json
+{
+  "id": "duoscore.ornaments",
+  "name": "Ornaments & Articulations",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "entry": "./duoscore.ornaments/index.js",
+  "sha256": "…",
+  "license": "MITNC-1.0",
+  "official": true,
+  "capabilities": ["score:read", "score:write", "render:overlay", "ui:toolbar", "ui:panel", "styles"],
+  "compatibility": { "editor": ">=0.2.4" },
+  "locales": { "zh": { "name": "装饰音与演奏法记号", "description": "…" } }
+}
+```
+
+A plugin module exports an `EditorExtension`, or a factory `createExtension(context)` (named or default export). The manager resolves relative `entry` URLs against the registry URL, verifies `sha256` when provided, checks `apiVersion` / editor version compatibility, and registers the extension into the editor:
+
+```ts
+import { createPluginManager } from '@duoscore/plugins';
+
+const plugins = createPluginManager({
+  editor,
+  registryUrl: 'https://duoscore.codists.space/marketplace/plugins/registry.json',
+  editorVersion: '0.2.4',
+  storage: localStorage,
+});
+
+await plugins.fetchRegistry();
+const installed = await plugins.restoreInstalled(); // loads persisted installed ids
+await plugins.install('duoscore.ornaments');
+await plugins.uninstall('duoscore.ornaments');
+plugins.destroy();
+```
+
+Installed ids persist under `duoscore.marketplace.installed.v1`. Registry format: `{ "version": 1, "plugins": PluginManifest[] }`. Exports include `validatePluginManifest`, `validatePluginRegistry`, `fetchPluginRegistry`, `checkPluginCompatibility`, `satisfiesVersionRange`, `resolvePluginEntry`, `verifyPluginSha256`, `loadPluginModule`, `extensionFromPluginModule`, `createPluginManager`.
+
+Official plugin `@duoscore/plugin-ornaments` implements articulations (staccato, tenuto, accent, marcato), ornaments (trill, mordent, turn) and slurs with both staff and jianpu overlay rendering, stored under `note.extensions['duoscore.ornaments']`.

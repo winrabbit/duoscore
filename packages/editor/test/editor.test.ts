@@ -557,6 +557,40 @@ describe('DuoScoreEditor', () => {
     expect(document.head.querySelector('style[data-extension-style="com.example.studio"]')).toBeNull();
   });
 
+  it('registers and unregisters runtime extensions and includes overlays in exports', () => {
+    const container = makeContainer();
+    const editor = create(container, { score: createEmptyScore(), lang: 'en' });
+    const { root, scoreEl } = mount(editor);
+    const extension: EditorExtension = {
+      id: 'runtime.layer',
+      activate(api) {
+        api.registerToolbarAction({ id: 'say', label: 'Runtime', onActivate: () => undefined });
+      },
+      render: () => '<text class="runtime-layer">runtime</text>',
+    };
+    expect(editor.getExtensions()).toEqual([]);
+    const uninstall = editor.registerExtension(extension);
+    expect(editor.getExtensions()).toEqual(['runtime.layer']);
+    expect(root.querySelector('[data-action="ext:runtime.layer:say"]')).toBeTruthy();
+    expect(scoreEl.querySelector('.runtime-layer')).toBeTruthy();
+    expect(editor.exportSVG()).toContain('runtime-layer');
+    expect(editor.exportSVG({ view: 'jianpu' })).toContain('runtime-layer');
+
+    expect(editor.unregisterExtension('runtime.layer')).toBe(true);
+    expect(editor.unregisterExtension('runtime.layer')).toBe(false);
+    expect(editor.getExtensions()).toEqual([]);
+    expect(root.querySelector('[data-action="ext:runtime.layer:say"]')).toBeNull();
+    expect(scoreEl.querySelector('.runtime-layer')).toBeNull();
+    expect(editor.exportSVG()).not.toContain('runtime-layer');
+
+    // Calling the returned uninstall function is idempotent.
+    const uninstallAgain = editor.registerExtension(extension);
+    uninstallAgain();
+    uninstallAgain();
+    expect(editor.getExtensions()).toEqual([]);
+    uninstall();
+  });
+
   it('supports enabling and disabling an API-provided watermark', () => {
     const container = makeContainer();
     const editor = create(container, {

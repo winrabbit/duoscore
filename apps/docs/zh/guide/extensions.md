@@ -220,6 +220,60 @@ const editor = createEditor({
 - 工具栏 `hidden()` / `disabled()` / `pressed()` 回调与面板 `update()` 会在工具栏同步时执行，便于扩展响应选区、光标与乐谱变化。
 - 扩展文案可通过 `api.translate()` 使用编辑器语言包，或基于 `api.editor.getLanguage()` 渲染自己的多语言文案。
 
+### 运行时注册
+
+```ts
+const uninstall = editor.registerExtension(extension);
+editor.getExtensions(); // 已激活的扩展命名空间 ID
+editor.unregisterExtension('studio');
+uninstall();
+```
+
+`registerExtension()` 立即激活扩展并返回幂等的卸载函数；`unregisterExtension()` 会移除其工具栏动作、面板、样式与渲染叠加层。`EXTENSION_API_VERSION`（`1`）表示扩展契约版本。
+
 ### 协议边界
 
 扩展 API 与 `Score.extensions` 规范属于 MITNC-1.0 基础包。商业版 Studio 可以放在独立仓库/独立包中，采用自己的商业协议，依赖 `@duoscore/*`，通过 `extensions: [studio()]` 注册，而高级功能代码不进入 MITNC 基础包。
+
+## 插件管理器与插件市场（`@duoscore/plugins`）
+
+插件通过 JSON manifest 描述，并由 `@duoscore/plugins` 在运行时加载。官方插件市场地址：**https://duoscore.codists.space/marketplace/**。
+
+```json
+{
+  "id": "duoscore.ornaments",
+  "name": "Ornaments & Articulations",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "entry": "./duoscore.ornaments/index.js",
+  "sha256": "…",
+  "license": "MITNC-1.0",
+  "official": true,
+  "capabilities": ["score:read", "score:write", "render:overlay", "ui:toolbar", "ui:panel", "styles"],
+  "compatibility": { "editor": ">=0.2.4" },
+  "locales": { "zh": { "name": "装饰音与演奏法记号", "description": "…" } }
+}
+```
+
+插件模块导出 `EditorExtension`，或导出工厂函数 `createExtension(context)`（具名或默认导出）。管理器会基于 registry URL 解析相对 `entry`、校验 `sha256`、检查 `apiVersion` 与编辑器版本兼容性，并把扩展注册进编辑器：
+
+```ts
+import { createPluginManager } from '@duoscore/plugins';
+
+const plugins = createPluginManager({
+  editor,
+  registryUrl: 'https://duoscore.codists.space/marketplace/plugins/registry.json',
+  editorVersion: '0.2.4',
+  storage: localStorage,
+});
+
+await plugins.fetchRegistry();
+const installed = await plugins.restoreInstalled(); // 恢复本地已安装插件
+await plugins.install('duoscore.ornaments');
+await plugins.uninstall('duoscore.ornaments');
+plugins.destroy();
+```
+
+已安装列表保存在 `duoscore.marketplace.installed.v1`。注册表格式：`{ "version": 1, "plugins": PluginManifest[] }`。导出包含 `validatePluginManifest`、`validatePluginRegistry`、`fetchPluginRegistry`、`checkPluginCompatibility`、`satisfiesVersionRange`、`resolvePluginEntry`、`verifyPluginSha256`、`loadPluginModule`、`extensionFromPluginModule`、`createPluginManager`。
+
+官方插件 `@duoscore/plugin-ornaments` 实现演奏法（断奏、保持音、重音、强重音）、装饰音（颤音、波音、回音）与连音线，并同时支持五线谱与简谱叠加渲染，数据保存在 `note.extensions['duoscore.ornaments']`。

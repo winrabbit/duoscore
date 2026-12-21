@@ -19,7 +19,7 @@
 - **Import & export six formats** — import JSON, MusicXML and MIDI from the toolbar or `importFile()`; export JSON, MusicXML, MIDI, SVG, PNG and PDF (with optional watermark) from the editor, Web Component or React ref.
 - **Embed anywhere, API-controlled** — copy the `dist` CDN bundle (all runtime code in one minified file), use `<duoscore-editor>` with Shadow DOM isolation, install from npm with React/Vue/vanilla JS, or bridge via iframe `postMessage`. Toggle import/export, theme/language, watermark and read-only mode through configuration attributes or runtime methods; disabling theme/language follows the OS color scheme or browser language.
 - **Bilingual + themed by default** — English and Chinese with browser detection and `localStorage` memory; light/dark themes driven by CSS custom properties that hosts can override.
-- **Open-core extension API** — namespaced `Score.extensions` / `Track.extensions` / `Note.extensions` preserve versioned JSON payloads, with render overlay hooks (`RenderExtension`, measure boxes) and editor extensions (`EditorExtension` toolbar actions, panels, styles, reversible score updates). Commercial Studio features can ship as separate packages under their own license. See [Extensions & `Score.extensions`](./apps/docs/guide/extensions.md).
+- **Open-core extension API & plugin marketplace** — namespaced `Score.extensions` / `Track.extensions` / `Note.extensions` preserve versioned JSON payloads, with render overlay hooks (`RenderExtension`, measure boxes) and editor extensions (`EditorExtension` toolbar actions, panels, styles, reversible score updates). Plugins install at runtime through `@duoscore/plugins` (manifest validation, registry loading, SHA-256 verification, compatibility checks) on the official [plugin marketplace](https://duoscore.codists.space/marketplace/). Commercial Studio features can ship as separate packages under their own license. See [Extensions & `Score.extensions`](./apps/docs/guide/extensions.md).
 
 ## Quick start
 
@@ -110,15 +110,17 @@ Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/M
 
 ## Packages
 
-| Package                                 | Description                                                                                                                       |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| [`@duoscore/core`](./packages/core)     | Data model, commands, undo/redo history, durations, pitch/key mapping, selection, JSON validation, demo scores                    |
-| [`@duoscore/render`](./packages/render) | Pure-function SVG renderers for staff and jianpu, printed headers, grace notes, selection bands, watermarks and theme tokens      |
-| [`@duoscore/player`](./packages/player) | AudioContext lookahead scheduler, loop/rate control, default Web Audio synth, injectable instruments                              |
-| [`@duoscore/editor`](./packages/editor) | Framework-agnostic editor controller, toolbar, import/export, watermark, read-only, external sync, i18n/theme toggles and helpers |
-| [`@duoscore/io`](./packages/io)         | JSON, MusicXML, MIDI, SVG, PNG and PDF import/export                                                                              |
-| [`@duoscore/embed`](./packages/embed)   | `<duoscore-editor>` Web Component, `attachIframeBridge`, IIFE CDN bundle (`dist/duoscore.min.js`)                                 |
-| [`@duoscore/react`](./packages/react)   | React binding component and imperative ref API                                                                                    |
+| Package                                                     | Description                                                                                                                       |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [`@duoscore/core`](./packages/core)                         | Data model, commands, undo/redo history, durations, pitch/key mapping, selection, JSON validation, demo scores                    |
+| [`@duoscore/render`](./packages/render)                     | Pure-function SVG renderers for staff and jianpu, printed headers, grace notes, selection bands, watermarks and theme tokens      |
+| [`@duoscore/player`](./packages/player)                     | AudioContext lookahead scheduler, loop/rate control, default Web Audio synth, injectable instruments                              |
+| [`@duoscore/editor`](./packages/editor)                     | Framework-agnostic editor controller, toolbar, import/export, watermark, read-only, external sync, i18n/theme toggles and helpers |
+| [`@duoscore/io`](./packages/io)                             | JSON, MusicXML, MIDI, SVG, PNG and PDF import/export                                                                              |
+| [`@duoscore/plugins`](./packages/plugins)                   | Plugin manifest validation, registry loading, SHA-256 verification and runtime plugin manager                                     |
+| [`@duoscore/plugin-ornaments`](./packages/plugin-ornaments) | Official plugin: articulations, ornaments and slurs for staff and jianpu                                                          |
+| [`@duoscore/embed`](./packages/embed)                       | `<duoscore-editor>` Web Component, `attachIframeBridge`, IIFE CDN bundle (`dist/duoscore.min.js`)                                 |
+| [`@duoscore/react`](./packages/react)                       | React binding component and imperative ref API                                                                                    |
 
 Each package emits ESM + CJS + `.d.ts` and is tree-shakable. All packages are source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc).
 

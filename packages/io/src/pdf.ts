@@ -1,5 +1,11 @@
 import type { Score, ViewMode } from '@duoscore/core';
-import { DARK_TOKENS, LIGHT_TOKENS, renderWithLayout, type WatermarkSetting } from '@duoscore/render';
+import {
+  DARK_TOKENS,
+  LIGHT_TOKENS,
+  renderWithLayout,
+  type RenderExtension,
+  type WatermarkSetting,
+} from '@duoscore/render';
 
 export const PDF_PAGE_SIZES = {
   a4: { width: 595.28, height: 841.89 },
@@ -37,6 +43,8 @@ export interface PDFExportOptions {
   quality?: number;
   /** Optional watermark text or configuration baked into the rendered pages. */
   watermark?: WatermarkSetting;
+  /** Optional extension SVG overlay renderers included in the rendered pages. */
+  extensions?: RenderExtension[];
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -197,6 +205,7 @@ export async function exportPDF(score: Score, options: PDFExportOptions = {}): P
     showTitle: true,
     showLyrics: true,
     watermark: options.watermark,
+    extensions: options.extensions,
   });
   const tokens = options.theme === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
   const inlineVars = Object.entries(tokens)

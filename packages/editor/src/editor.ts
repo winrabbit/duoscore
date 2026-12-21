@@ -330,6 +330,8 @@ export class DuoScoreEditor {
     { extension: EditorExtension; panel: ExtensionPanel; element: HTMLDivElement }
   >();
   private readonly extensionDisposables = new Set<() => void>();
+  private readonly extensionOwnedDisposers = new Map<string, Set<() => void>>();
+  private ready = false;
 
   private score: Score;
   private view: ViewMode;
@@ -429,6 +431,7 @@ export class DuoScoreEditor {
     this.setupResizeObserver();
     this.watchTheme();
     this.watchLanguage();
+    this.ready = true;
 
     if (config.autofocus) {
       // Defer so the host can finish laying out.
@@ -795,17 +798,35 @@ export class DuoScoreEditor {
 
   /** Export a standalone themed SVG of the current view. */
   exportSVG(options: SVGExportOptions = {}): string {
-    return scoreToSVG(this.score, { view: this.view, watermark: this.currentWatermark(), ...options });
+    const extensions = options.extensions ?? this.getRenderExtensions();
+    return scoreToSVG(this.score, {
+      view: this.view,
+      watermark: this.currentWatermark(),
+      ...options,
+      extensions: extensions.length > 0 ? extensions : undefined,
+    });
   }
 
   /** Export a rasterized PNG of the current view (browser Canvas). */
   exportPNG(options: PNGExportOptions = {}): Promise<Uint8Array> {
-    return scoreToPNG(this.score, { view: this.view, watermark: this.currentWatermark(), ...options });
+    const extensions = options.extensions ?? this.getRenderExtensions();
+    return scoreToPNG(this.score, {
+      view: this.view,
+      watermark: this.currentWatermark(),
+      ...options,
+      extensions: extensions.length > 0 ? extensions : undefined,
+    });
   }
 
   /** Export a paginated PDF of the current view (browser Canvas rasterization). */
   exportPDF(options: PDFExportOptions = {}): Promise<Uint8Array> {
-    return scoreToPDF(this.score, { view: this.view, watermark: this.currentWatermark(), ...options });
+    const extensions = options.extensions ?? this.getRenderExtensions();
+    return scoreToPDF(this.score, {
+      view: this.view,
+      watermark: this.currentWatermark(),
+      ...options,
+      extensions: extensions.length > 0 ? extensions : undefined,
+    });
   }
 
   /** Trigger a browser download for JSON, MusicXML, MIDI, SVG, PNG or PDF. Available in read-only mode too. */
@@ -1737,12 +1758,8 @@ export class DuoScoreEditor {
     return Math.max(300, Math.round(measured - 2));
   }
 
-  private renderScore(): void {
-    const notes = this.notes();
-    if (this.cursor > notes.length) this.cursor = notes.length;
-    const width = this.getWidth();
-    this.lastRenderWidth = width;
-    const extensionLayers: RenderExtension[] = this.activeExtensions
+  private getRenderExtensions(): RenderExtension[] {
+    return this.activeExtensions
       .filter((extension) => typeof extension.render === 'function')
       .map((extension) => ({
         id: extension.id,
@@ -1755,6 +1772,14 @@ export class DuoScoreEditor {
           }
         },
       }));
+  }
+
+  private renderScore(): void {
+    const notes = this.notes();
+    if (this.cursor > notes.length) this.cursor = notes.length;
+    const width = this.getWidth();
+    this.lastRenderWidth = width;
+    const extensionLayers = this.getRenderExtensions();
     const svg = renderScore(this.score, {
       view: this.view,
       width,
@@ -1853,6 +1878,39 @@ export class DuoScoreEditor {
   // Extensions
   // ---------------------------------------------------------------------------
 
+  /** Attach an extension at runtime; returns an uninstall function. */
+  registerExtension(extension: EditorExtension): () => void {
+    if (this.destroyed) throw new Error('Editor has been destroyed');
+    this.activateExtension(extension);
+    if (!this.extensionApis.has(extension.id)) return () => undefined;
+    if (this.ready) {
+      this.renderToolbar();
+      this.renderScore();
+    }
+    return () => {
+      this.unregisterExtension(extension.id);
+    };
+  }
+
+  /** Detach an extension by id; returns true when an extension was removed. */
+  unregisterExtension(extensionId: string): boolean {
+    if (!this.extensionApis.has(extensionId)) return false;
+    this.cleanupExtensionRegistrations(extensionId);
+    const index = this.activeExtensions.findIndex((extension) => extension.id === extensionId);
+    if (index >= 0) this.activeExtensions.splice(index, 1);
+    this.extensionApis.delete(extensionId);
+    if (this.ready && !this.destroyed) {
+      this.renderToolbar();
+      this.renderScore();
+    }
+    return true;
+  }
+
+  /** Active extension namespace ids in registration order. */
+  getExtensions(): string[] {
+    return this.activeExtensions.map((extension) => extension.id);
+  }
+
   private activateConfiguredExtensions(extensions: EditorExtension[] | undefined): void {
     if (!extensions) return;
     for (const extension of extensions) this.activateExtension(extension);
@@ -1873,6 +1931,31 @@ export class DuoScoreEditor {
       if (typeof cleanup === 'function') this.trackExtensionDisposable(extension.id, cleanup);
     } catch (error) {
       this.emitExtensionError(extension.id, 'activate', error);
+      this.cleanupExtensionRegistrations(extension.id);
+      this.extensionApis.delete(extension.id);
+      const index = this.activeExtensions.findIndex((item) => item.id === extension.id);
+      if (index >= 0) this.activeExtensions.splice(index, 1);
+    }
+  }
+
+  private cleanupExtensionRegistrations(extensionId: string): void {
+    const owned = Array.from(this.extensionOwnedDisposers.get(extensionId) ?? []);
+    this.extensionOwnedDisposers.delete(extensionId);
+    for (const cleanup of owned) {
+      try {
+        cleanup();
+      } catch {
+        /* each disposer isolates its own errors */
+      }
+    }
+    for (const [key, entry] of Array.from(this.extensionToolbarActions)) {
+      if (entry.extension.id === extensionId) this.extensionToolbarActions.delete(key);
+    }
+    for (const [key, entry] of Array.from(this.extensionPanels)) {
+      if (entry.extension.id === extensionId) {
+        entry.element.remove();
+        this.extensionPanels.delete(key);
+      }
     }
   }
 
@@ -1885,6 +1968,7 @@ export class DuoScoreEditor {
       }
     }
     this.extensionDisposables.clear();
+    this.extensionOwnedDisposers.clear();
     this.extensionPanels.clear();
     this.extensionToolbarActions.clear();
     this.extensionApis.clear();
@@ -1920,6 +2004,9 @@ export class DuoScoreEditor {
   private trackExtensionDisposable(extensionId: string, cleanup: () => void): () => void {
     const run = (): void => {
       if (!this.extensionDisposables.delete(run)) return;
+      const owned = this.extensionOwnedDisposers.get(extensionId);
+      owned?.delete(run);
+      if (owned && owned.size === 0) this.extensionOwnedDisposers.delete(extensionId);
       try {
         cleanup();
       } catch (error) {
@@ -1927,6 +2014,12 @@ export class DuoScoreEditor {
       }
     };
     this.extensionDisposables.add(run);
+    let owned = this.extensionOwnedDisposers.get(extensionId);
+    if (!owned) {
+      owned = new Set();
+      this.extensionOwnedDisposers.set(extensionId, owned);
+    }
+    owned.add(run);
     return run;
   }
 
@@ -1936,10 +2029,10 @@ export class DuoScoreEditor {
       throw new Error(`Duplicate extension toolbar action "${key}"`);
     }
     this.extensionToolbarActions.set(key, { extension, action });
-    if (this.root) this.renderToolbar();
+    if (this.ready && this.root) this.renderToolbar();
     return this.trackExtensionDisposable(extension.id, () => {
       this.extensionToolbarActions.delete(key);
-      if (this.root && !this.destroyed) this.renderToolbar();
+      if (this.ready && this.root && !this.destroyed) this.renderToolbar();
     });
   }
 

@@ -234,3 +234,10 @@ editor.downloadPDF();
 - **渲染扩展钩子**：`RenderOptions.extensions?: RenderExtension[]`，`render(context)` 接收 `{ score, view, width, height, notes, measures, options, extension }`，返回 SVG 追加在 `.ds-extension-layer[data-extension]`；`renderWithLayout` 新增 `measures: MeasureBox[]`（含位置、systemIndex、startBeat/endBeat）；单个扩展渲染错误被隔离。
 - **编辑器扩展 API**：`createEditor({ extensions: [EditorExtension] })`；`EditorExtension` 支持 `activate(api)` 生命周期与 `render(context)` 叠加层；`EditorExtensionApi` 提供 `updateScore(label, draft => …)`（可撤销/重做，只读模式禁用）、`executeCommand(command)`、`registerToolbarAction()`（`data-action="ext:<extensionId>:<actionId>"`）、`registerPanel()`（`[data-role="extension-panels"]`）、`addStyles()`、`getScore/getView/getSelection/getActiveNoteIndex/translate/refresh/onDispose`；新增 `extensionError` 事件与 `onExtensionError` 回调；扩展在首次渲染前激活并在 `destroy()` 时统一清理。
 - **商业化边界与文档**：基础包保持 MITNC-1.0，扩展接口与数据规范作为公开基础能力；新增中英文《扩展机制与 `Score.extensions`》文档页与侧边栏入口，并同步 Core / Render / Editor API 文档、数据模型、`AGENTS.md` 与测试。
+
+## 24. 插件市场与装饰音插件
+
+- **基础能力补全**：新增 `EXTENSION_API_VERSION = 1`；编辑器新增运行时 `registerExtension()` / `unregisterExtension()` / `getExtensions()`；SVG / PNG / PDF 导出自动携带活动扩展的渲染叠加层，`SVGExportOptions` / `PDFExportOptions` 支持 `extensions`。
+- **插件管理器 `@duoscore/plugins`**：插件 manifest / registry 校验、API 与编辑器版本兼容检查（`satisfiesVersionRange`）、SHA-256 完整性校验、动态 ESM 加载与 blob 校验导入、`createPluginManager`（`install` / `uninstall` / `restoreInstalled` / `fetchRegistry` / `destroy`，安装列表持久化到 `duoscore.marketplace.installed.v1`）。
+- **官方插件 `@duoscore/plugin-ornaments`**：实现演奏法（断奏、保持音、重音、强重音）、装饰音（颤音、波音、回音）与连音线；工具栏按钮与面板支持单选/多选批量编辑；通过 `RenderExtension` 同时渲染五线谱与简谱；数据保存在 `note.extensions['duoscore.ornaments']`，支持撤销/重做与 JSON 保留。
+- **插件市场站点**：新增独立 Vite + React 应用 `apps/marketplace`（部署于 `/marketplace/`），展示官方插件卡片、搜索、安装/卸载、路线图与可交互在线试用编辑器；落地页导航增加插件市场入口，`scripts/deploy.sh` 同时部署市场站点并纳入新包发布列表。

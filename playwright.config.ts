@@ -31,5 +31,11 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 60_000,
     },
+    {
+      command: 'pnpm --filter duoscore-marketplace preview',
+      url: 'http://localhost:4175/',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
   ],
 });

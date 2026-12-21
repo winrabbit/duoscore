@@ -80,7 +80,7 @@ const editor = createEditor({
 | `attachAudioElement(media, options?)`                 | 绑定 `<audio>` / `<video>`，按 `currentTime` 自动高亮并滚动；返回解绑函数                                    |
 | `detachAudioElement()`                                | 解绑当前外部媒体元素                                                                                         |
 
-编辑器扩展可以注册工具栏动作、面板与样式，通过 `render(context)` 渲染 SVG 叠加层，并通过 `api.updateScore()` / `api.executeCommand()` 以可撤销方式修改乐谱。扩展数据保存在 `Score.extensions` / `Track.extensions` / `Note.extensions`；完整 API 与数据规范见[扩展机制与 `Score.extensions`](../guide/extensions)。扩展错误会派发 `extensionError`（`{ extensionId, phase, error }`）并调用 `onExtensionError`。
+编辑器扩展可以注册工具栏动作、面板与样式，通过 `render(context)` 渲染 SVG 叠加层，并通过 `api.updateScore()` / `api.executeCommand()` 以可撤销方式修改乐谱。运行时方法 `registerExtension(extension)`（返回幂等卸载函数）、`unregisterExtension(id)`、`getExtensions()` 可在不重建编辑器的情况下添加/移除扩展；活动扩展的渲染叠加层会自动包含在 SVG/PNG/PDF 导出中。扩展数据保存在 `Score.extensions` / `Track.extensions` / `Note.extensions`；完整 API、插件管理器与数据规范见[扩展机制与 `Score.extensions`](../guide/extensions)。扩展错误会派发 `extensionError`（`{ extensionId, phase, error }`）并调用 `onExtensionError`。
 
 ### 播放控制
 
