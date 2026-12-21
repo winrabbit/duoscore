@@ -40,4 +40,42 @@ test.describe('plugin marketplace', () => {
     await expect(page.locator('.demo-editor .ds-ornaments-overlay')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
+
+  test('shares language and theme preferences with the main site via duoscore.lang and duoscore.theme', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('duoscore.lang', 'zh');
+      localStorage.setItem('duoscore.theme', 'dark');
+    });
+    await page.goto('http://localhost:4175/');
+    await expect(page.locator('[data-plugin-id="duoscore.ornaments"]')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-duoscore-theme', 'dark');
+    await expect(page.locator('.brand-name')).toContainText('DuoScore 插件市场');
+    await expect(page.locator('.roadmap-section .section-title')).toHaveText('路线图');
+
+    // Switching in the marketplace writes the same preference keys used by the main site.
+    await page.locator('.header-actions .pill-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    expect(await page.evaluate(() => localStorage.getItem('duoscore.lang'))).toBe('en');
+    await page.locator('.header-actions button.icon-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-duoscore-theme', 'light');
+    expect(await page.evaluate(() => localStorage.getItem('duoscore.theme'))).toBe('light');
+    await expect(page.locator('.brand-name')).toContainText('DuoScore Plugins');
+
+    // Storage events from another tab are applied live without reloading.
+    await page.evaluate(() => {
+      localStorage.setItem('duoscore.lang', 'zh');
+      window.dispatchEvent(new StorageEvent('storage', { key: 'duoscore.lang', newValue: 'zh' }));
+    });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await page.evaluate(() => {
+      localStorage.setItem('duoscore.theme', 'dark');
+      window.dispatchEvent(new StorageEvent('storage', { key: 'duoscore.theme', newValue: 'dark' }));
+    });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
 });

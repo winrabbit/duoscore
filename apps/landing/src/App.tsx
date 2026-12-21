@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildDemoScore } from '@duoscore/core';
 import {
+  LANG_STORAGE_KEY,
+  THEME_STORAGE_KEY,
   getStoredTheme,
   resolveTheme,
   resolveLanguage,
@@ -393,6 +395,22 @@ export function App() {
       if (!getStoredTheme()) setTheme(systemTheme);
       editorRef.current?.setTheme('auto');
     });
+  }, []);
+
+  // Keep language and theme in sync with the plugin marketplace (shared localStorage keys).
+  useEffect(() => {
+    const onStorage = (event: StorageEvent): void => {
+      if (event.key === null || event.key === LANG_STORAGE_KEY) {
+        setLang(resolveLanguage('auto') === 'zh' ? 'zh' : 'en');
+        editorRef.current?.setLanguage('auto');
+      }
+      if (event.key === null || event.key === THEME_STORAGE_KEY) {
+        setTheme(resolveTheme('auto'));
+        editorRef.current?.setTheme('auto');
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   useReveal();

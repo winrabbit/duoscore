@@ -241,3 +241,4 @@ editor.downloadPDF();
 - **插件管理器 `@duoscore/plugins`**：插件 manifest / registry 校验、API 与编辑器版本兼容检查（`satisfiesVersionRange`）、SHA-256 完整性校验、动态 ESM 加载与 blob 校验导入、`createPluginManager`（`install` / `uninstall` / `restoreInstalled` / `fetchRegistry` / `destroy`，安装列表持久化到 `duoscore.marketplace.installed.v1`）。
 - **官方插件 `@duoscore/plugin-ornaments`**：实现演奏法（断奏、保持音、重音、强重音）、装饰音（颤音、波音、回音）与连音线；工具栏按钮与面板支持单选/多选批量编辑；通过 `RenderExtension` 同时渲染五线谱与简谱；数据保存在 `note.extensions['duoscore.ornaments']`，支持撤销/重做与 JSON 保留。
 - **插件市场站点**：新增独立 Vite + React 应用 `apps/marketplace`（部署于 `/marketplace/`），展示官方插件卡片、搜索、安装/卸载、路线图与可交互在线试用编辑器；落地页导航增加插件市场入口，`scripts/deploy.sh` 同时部署市场站点并纳入新包发布列表。
+- **市场与主站语言 / 主题同步**：插件市场与落地页共用 `duoscore.lang` / `duoscore.theme` 本地存储键与系统默认解析（`resolveLanguage('auto')` / `resolveTheme('auto')`、`watchSystemTheme`），切换时写回同一偏好；两端均监听 `storage` 事件，跨标签页切换语言或明暗模式会实时同步，市场编辑器也随站点语言 / 主题更新。

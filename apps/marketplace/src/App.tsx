@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createDemoScore } from '@duoscore/core';
-import { createEditor, type DuoScoreEditor } from '@duoscore/editor';
+import {
+  LANG_STORAGE_KEY,
+  THEME_STORAGE_KEY,
+  createEditor,
+  getStoredLanguage,
+  getStoredTheme,
+  resolveLanguage,
+  resolveTheme,
+  setStoredLanguage,
+  setStoredTheme,
+  watchSystemTheme,
+  type DuoScoreEditor,
+} from '@duoscore/editor';
 import { createPluginManager, type LoadedPlugin, type PluginManager, type PluginManifest } from '@duoscore/plugins';
 
 const MAIN_SITE = 'https://duoscore.codists.space';
@@ -116,19 +128,11 @@ const COPY = {
 } as const;
 
 function initialLang(): Lang {
-  try {
-    return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  } catch {
-    return 'zh';
-  }
+  return resolveLanguage('auto') === 'zh' ? 'zh' : 'en';
 }
 
 function initialTheme(): Theme {
-  try {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  } catch {
-    return 'light';
-  }
+  return resolveTheme('auto');
 }
 
 function localizedName(plugin: PluginManifest, lang: Lang): string {
@@ -170,11 +174,53 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-duoscore-theme', theme);
     document.documentElement.style.colorScheme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#171411' : '#fffdf8');
     editorRef.current?.setTheme(theme);
   }, [theme]);
+
+  // Keep language and theme in sync with the main site (shared localStorage keys + system defaults).
+  useEffect(() => {
+    const applyStoredPreferences = (): void => {
+      setLang(resolveLanguage('auto') === 'zh' ? 'zh' : 'en');
+      setTheme(resolveTheme('auto'));
+    };
+    const onStorage = (event: StorageEvent): void => {
+      if (event.key === null || event.key === LANG_STORAGE_KEY || event.key === THEME_STORAGE_KEY) {
+        applyStoredPreferences();
+      }
+    };
+    const unwatchTheme = watchSystemTheme((systemTheme) => {
+      if (!getStoredTheme()) setTheme(systemTheme);
+    });
+    const onLanguageChange = (): void => {
+      if (getStoredLanguage()) return;
+      setLang(resolveLanguage('auto') === 'zh' ? 'zh' : 'en');
+    };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('languagechange', onLanguageChange);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('languagechange', onLanguageChange);
+      unwatchTheme();
+    };
+  }, []);
+
+  const toggleLanguage = (): void => {
+    const next: Lang = lang === 'zh' ? 'en' : 'zh';
+    setStoredLanguage(next);
+    setLang(next);
+    editorRef.current?.setLanguage(next);
+  };
+
+  const toggleTheme = (): void => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    setStoredTheme(next);
+    setTheme(next);
+    editorRef.current?.setTheme(next);
+  };
 
   useEffect(() => {
     const container = editorContainerRef.current;
@@ -307,7 +353,7 @@ export function App() {
             <button
               type="button"
               className="pill-btn"
-              onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}
+              onClick={toggleLanguage}
               aria-label={copy.switchLang}
               title={copy.switchLang}
             >
@@ -316,7 +362,7 @@ export function App() {
             <button
               type="button"
               className="icon-btn"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              onClick={toggleTheme}
               aria-label={copy.switchTheme}
               title={copy.switchTheme}
             >
