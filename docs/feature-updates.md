@@ -277,3 +277,10 @@ editor.downloadPDF();
 - **MIDI 导出同步**：`exportMIDI(score, { playbackTransformers })` 按演奏事件（音高、时值、力度、倚音）写入 MIDI；编辑器 `exportMIDI()` / `exportScore('midi')` / 下载 MIDI 自动使用当前启用插件转换，MusicXML 仍保留记谱数据。
 - **面板与元数据**：三个官方插件版本升至 `0.1.2`，manifest 增加 `playback` 能力与 `editor >=0.3.3` 兼容要求；基础包与 `@duoscore/plugins` 版本升至 `0.3.3`。
 - **测试与文档**：新增播放器转换隔离/力度测试、编辑器运行时扩展播放与开关测试、三个插件播放测试、MIDI 转换导出测试（共 142 项单元测试）；同步扩展、Editor/IO/Embed/React API、Web Component、AI Agent 文档、`AGENTS.md`、中英文 README 与落地页特性文案。
+
+## 29. 曲谱缩放
+
+- **编辑器缩放**：工具栏新增缩放控件（`data-action="zoom-out"`、`data-action="zoom"` 下拉、`data-action="zoom-in"`），支持 50% / 75% / 100% / 125% / 150% / 175% / 200% 预设，也可通过 API 设置 0.5–2 的任意倍数；只读模式下同样可用。放大后保持原有排版比例并通过曲谱区域横向滚动查看，缩小后向左对齐；导出 SVG / PNG / PDF 尺寸不受影响。
+- **API 与封装**：`createEditor({ zoom })`、`setZoom(zoom, { persist? })` / `getZoom()` / `getZoomPercent()`；新增 `ZOOM_STORAGE_KEY`（`duoscore.zoom`）、`ZOOM_STEPS`、`MIN_ZOOM` / `MAX_ZOOM`、`clampZoom()`、`stepZoom()`、`getStoredZoom()`、`setStoredZoom()`；`<duoscore-editor>` 新增 `zoom` 属性及 `setZoom()` / `getZoom()` / `getZoomPercent()`；`@duoscore/react` 新增 `zoom` prop 与 ref 方法。
+- **快捷键与可访问性**：谱面聚焦时支持 Ctrl/⌘ + `+`/`=` 放大、`-` 缩小、`0` 重置到 100%；加减按钮在到达 50% / 200% 边界时禁用，缩放控件带中英文标签与 `aria-label`。
+- **测试与文档**：新增编辑器、Web Component、React 缩放单元测试与落地页 E2E（工具栏放大、实际 SVG 尺寸增大、刷新后保持偏好与恢复 100%）；共 144 项单元测试 / 22 项 E2E。同步 Editor/Embed/React API、Web Component、AI Agent 文档、`AGENTS.md`、中英文 README 与落地页文案。基础包与 `@duoscore/plugins` 版本升至 `0.3.4`。

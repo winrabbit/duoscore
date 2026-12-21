@@ -15,7 +15,7 @@
 - **Single data model** — staff and jianpu are two pure SVG views of the same `Score`, sharing a printed-style header, title/author, continuous selection bands and remembered view preference. Transposition, cursor movement and section looping stay in sync across views.
 - **Zero-drift playback & external sync** — note events are scheduled against `AudioContext.currentTime` with a 200 ms lookahead; the highlight cursor reads the same clock. Bind an `<audio>` / `<video>` element with `attachAudioElement()` or drive playback from any instrument clock with `setExternalPlayhead()`, with automatic scroll-follow.
 - **Loop practice** — drag across notes (or double-click a measure) to loop a phrase, with tied notes included whole, non-contiguous multi-select support and 0.5×–2× speed.
-- **Dual input methods** — **Jianpu** input uses digits 1–7 in the current key; **Staff** input uses letter names `C D E F G A B` (C4 = 60). The toolbar **Input / 输入法** selector (or `inputMethod` API) defaults to Auto following the active view and can be overridden/persisted. Both support rests, dots, ties, octaves, durations, grace notes with a 1–7 degree selector, `#` sharp accidentals (♯), inline title/author editing, per-note lyrics, Shift/Ctrl multi-select copy/paste and full undo/redo. Note-entry preview sounds are on by default and can be muted with the toolbar **Sound / 音效** button (`inputSound: false`).
+- **Dual input methods** — **Jianpu** input uses digits 1–7 in the current key; **Staff** input uses letter names `C D E F G A B` (C4 = 60). The toolbar **Input / 输入法** selector (or `inputMethod` API) defaults to Auto following the active view and can be overridden/persisted. Both support rests, dots, ties, octaves, durations, grace notes with a 1–7 degree selector, `#` sharp accidentals (♯), inline title/author editing, per-note lyrics, Shift/Ctrl multi-select copy/paste and full undo/redo. Note-entry preview sounds are on by default and can be muted with the toolbar **Sound / 音效** button (`inputSound: false`). The toolbar **Zoom / 缩放** control scales the score surface from 50% to 200% (with −/+ buttons and Ctrl/⌘ +/−/0 shortcuts) and remembers the choice.
 - **Import & export six formats** — import JSON, MusicXML and MIDI from the toolbar or `importFile()`; export JSON, MusicXML, MIDI, SVG, PNG and PDF (with optional watermark) from the editor, Web Component or React ref.
 - **Embed anywhere, API-controlled** — copy the `dist` CDN bundle (all runtime code in one minified file), use `<duoscore-editor>` with Shadow DOM isolation, install from npm with React/Vue/vanilla JS, or bridge via iframe `postMessage`. Toggle import/export, theme/language, watermark and read-only mode through configuration attributes or runtime methods; disabling theme/language follows the OS color scheme or browser language.
 - **Bilingual + themed by default** — English and Chinese with browser detection and `localStorage` memory; light/dark themes driven by CSS custom properties that hosts can override.
@@ -40,6 +40,7 @@ const editor = createEditor({
   inputMethod: 'auto', // 'auto' follows view | 'jianpu' (1–7) | 'staff' (C D E F G A B)
   inputSound: true, // play a short preview tone while entering/repitching notes
   performExtensions: true, // apply plugin performance marks (ornaments, octave marks, fermata, tremolo)
+  zoom: 1, // score zoom 0.5–2 (1 = 100%); toolbar controls persist to duoscore.zoom
   lang: 'auto', // auto | en | zh
   theme: 'auto', // auto | light | dark
   importEnabled: true,
@@ -72,7 +73,7 @@ el.addEventListener('change', (e) => save(e.detail.score));
 el.addEventListener('selectionChange', (e) => console.log(e.detail.selection));
 ```
 
-Element attributes include `view`, `input-method`, `input-sound`, `perform-extensions`, `lang`, `theme`, `readonly`, `import-enabled`, `export-enabled`, `theme-enabled`, `language-enabled`, `watermark` and `watermark-enabled`; methods mirror the editor API (`importFile`, `exportSVG`, `exportPNG`, `exportPDF`, `setWatermark`, `setPerformExtensions`, `setExternalPlayhead`, `attachAudioElement`, …).
+Element attributes include `view`, `input-method`, `input-sound`, `perform-extensions`, `zoom`, `lang`, `theme`, `readonly`, `import-enabled`, `export-enabled`, `theme-enabled`, `language-enabled`, `watermark` and `watermark-enabled`; methods mirror the editor API (`importFile`, `exportSVG`, `exportPNG`, `exportPDF`, `setWatermark`, `setPerformExtensions`, `setZoom`, `setExternalPlayhead`, `attachAudioElement`, …).
 
 ### React
 
@@ -101,7 +102,7 @@ Coding agents can use DuoScore headlessly or drive the real browser editor. The 
 - **Headless data & SVG**: use `@duoscore/core` (`createEmptyScore`, `createNote`, `validateScore`, `transposeScore`), `@duoscore/render` (`render`) and `@duoscore/io` (`exportJSON`, `exportMusicXML`, `exportMIDI`, `exportSVG`; PNG/PDF need a browser Canvas). No browser needed for data, SVG, MusicXML and MIDI.
 - **Interactive editor**: mount `createEditor` or `<duoscore-editor>`; edit via `loadScore` / `setTitle` / `importFile` / `setLoopRange` / `setView` and read state via `getScore()` or the `change` event. `Score` JSON is the source of truth — never parse rendered SVG or edit `.ds-*` DOM to change notes.
 - **Deterministic automation**: pass explicit `view` / `inputMethod` / `lang` / `theme`, wait for `.ds-root`, and use stable selectors `.ds-toolbar`, `.ds-score`, `[data-action="..."]`, `[data-note-index]`. Playwright CSS locators pierce the open Shadow DOM. Toolbar hooks include `input-method`, `sharp`, `grace`, `grace-degree`, `import`, `import-file`, `export`, `watermark`, etc. Staff input (`inputMethod: 'staff'`) types `C D E F G A B` (plain `G` inserts G, `Shift+G` toggles grace); jianpu input types `1`–`7` and `G` toggles grace.
-- **Units & features**: `pitch` is MIDI (`60 = C4`, `REST = -1`), `duration` is quarter-note units (`1 = quarter`), `key` is semitones from C (`0 = 1=C`); barlines are derived. Optional `note.grace = { pitch }` adds a grace note; accidentals are derived from pitch vs. key (`#4` = degree 4 raised one semitone). Toggle features through `setImportEnabled`, `setExportEnabled`, `setThemeEnabled`, `setLanguageEnabled`, `setReadonly`, `setWatermark` and `setFollowPlayback`.
+- **Units & features**: `pitch` is MIDI (`60 = C4`, `REST = -1`), `duration` is quarter-note units (`1 = quarter`), `key` is semitones from C (`0 = 1=C`); barlines are derived. Optional `note.grace = { pitch }` adds a grace note; accidentals are derived from pitch vs. key (`#4` = degree 4 raised one semitone). Toggle features through `setImportEnabled`, `setExportEnabled`, `setThemeEnabled`, `setLanguageEnabled`, `setPerformExtensions`, `setZoom`, `setReadonly`, `setWatermark` and `setFollowPlayback`.
 
 Paste this into an agent before it integrates DuoScore:
 
@@ -173,7 +174,7 @@ Live site: https://duoscore.codists.space · npm: https://www.npmjs.com/package/
 
 ## Status
 
-Current release: **`0.3.3`**.
+Current release: **`0.3.4`**.
 
 - **Done** — dual staff/jianpu views over one `Score` with printed-style headers, extension dashes and continuous selection bands; core commands/history, transposition, selection and demo songs (Ode to Joy, Jingle Bells, Twinkle, Midu Mountain Song); keyboard-first editing (dual jianpu 1–7 / staff C–B input methods with Auto/Jianpu/Staff selection and optional note-entry sound, title/author, lyrics, octave buttons, multi-select copy/paste, grace notes with 1–7 degree selector, `#` sharp accidentals); AudioContext playback with loop/rate/frame-synced cursor plus external audio/instrument sync and auto-scroll; read-only mode; import JSON/MusicXML/MIDI; export JSON/MusicXML/MIDI/SVG/PNG/PDF; optional watermark; API toggles for import/export, theme/language (follow system when disabled), read-only, watermark and follow-playback; en/zh i18n and light/dark themes; landing page with persisted live demo and bilingual docs; `@duoscore/embed` Web Component & IIFE bundle; `@duoscore/react`.
 - **Not included** — OMR or image/PDF score import, live MIDI recording, tablature, chord stacks, multi-voice engraving, account/cloud storage. Full SoundFont integration remains a roadmap item (inject a custom `InstrumentSource` in the meantime).

@@ -78,6 +78,29 @@ describe('DuoScore React binding', () => {
     expect(handle.current?.getWatermark()).toMatchObject({ text: 'Confidential', enabled: true });
   });
 
+  it('syncs zoom prop and handle methods', async () => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    const handle = createRef<DuoScoreHandle>();
+    await act(async () => {
+      root.render(
+        <DuoScore
+          ref={handle}
+          score={createEmptyScore({ tracks: [{ name: 'M', notes: [createNote(60, 1)] }] })}
+          zoom={1.5}
+        />,
+      );
+    });
+    expect(handle.current?.getZoom()).toBe(1.5);
+    expect(handle.current?.getZoomPercent()).toBe(150);
+    await act(async () => {
+      handle.current?.setZoom(0.75);
+    });
+    expect(handle.current?.getZoom()).toBe(0.75);
+    expect(container.querySelector('.ds-root')?.getAttribute('data-zoom')).toBe('75');
+  });
+
   it('syncs view and loop API', async () => {
     container = document.createElement('div');
     document.body.appendChild(container);

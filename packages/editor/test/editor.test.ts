@@ -9,6 +9,7 @@ import {
   LANG_STORAGE_KEY,
   THEME_STORAGE_KEY,
   VIEW_STORAGE_KEY,
+  ZOOM_STORAGE_KEY,
   createEditor,
 } from '../src';
 
@@ -1137,12 +1138,74 @@ describe('DuoScoreEditor', () => {
     expect(root.querySelector('[data-action="lang"]')).toBeNull();
   });
 
+  it('zooms the score content through toolbar controls, shortcuts, API and persistence', () => {
+    const container = makeContainer();
+    const editor = create(container, {
+      score: createEmptyScore({ tracks: [{ name: 'M', notes: [createNote(60, 1)] }] }),
+      lang: 'en',
+      width: 800,
+    });
+    const { root, scoreEl } = mount(editor);
+    expect(editor.getZoom()).toBe(1);
+    expect(editor.getZoomPercent()).toBe(100);
+    expect(root.getAttribute('data-zoom')).toBe('100');
+    expect(scoreEl.style.width).toBe('798px');
+
+    const zoomIn = root.querySelector('[data-action="zoom-in"]') as HTMLButtonElement;
+    const zoomOut = root.querySelector('[data-action="zoom-out"]') as HTMLButtonElement;
+    const zoomSelect = root.querySelector('[data-action="zoom"]') as HTMLSelectElement;
+    expect(zoomIn).toBeTruthy();
+    expect(zoomOut).toBeTruthy();
+    expect(zoomSelect.value).toBe('1');
+
+    zoomIn.click();
+    expect(editor.getZoom()).toBe(1.25);
+    expect(editor.getZoomPercent()).toBe(125);
+    expect(root.getAttribute('data-zoom')).toBe('125');
+    expect(scoreEl.style.width).toBe(`${Math.round(798 * 1.25)}px`);
+    expect(localStorage.getItem(ZOOM_STORAGE_KEY)).toBe('1.25');
+
+    zoomOut.click();
+    expect(editor.getZoom()).toBe(1);
+    zoomSelect.value = '1.5';
+    zoomSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getZoom()).toBe(1.5);
+    expect(root.getAttribute('data-zoom')).toBe('150');
+    expect(scoreEl.style.width).toBe(`${Math.round(798 * 1.5)}px`);
+
+    press(scoreEl, '+', { ctrlKey: true });
+    expect(editor.getZoom()).toBe(1.75);
+    press(scoreEl, '0', { ctrlKey: true });
+    expect(editor.getZoom()).toBe(1);
+
+    editor.setZoom(5);
+    expect(editor.getZoom()).toBe(2);
+    expect(zoomIn.disabled).toBe(true);
+    expect(root.getAttribute('data-zoom')).toBe('200');
+    editor.setZoom(0.1);
+    expect(editor.getZoom()).toBe(0.5);
+    expect(zoomOut.disabled).toBe(true);
+    expect(root.getAttribute('data-zoom')).toBe('50');
+
+    editor.setZoom(1.1, { persist: true });
+    expect(zoomSelect.value).toBe('1.1');
+    expect(Array.from(zoomSelect.options).find((option) => option.value === '1.1')?.textContent).toBe('110%');
+
+    // Stored preference is used when no explicit zoom config is passed.
+    const restored = create(makeContainer(), { score: createEmptyScore(), lang: 'en' });
+    expect(restored.getZoom()).toBe(1.1);
+    const forced = create(makeContainer(), { score: createEmptyScore(), lang: 'en', zoom: 2 });
+    expect(forced.getZoom()).toBe(2);
+  });
+
   it('hides editing UI in readonly mode while keeping playback controls and selection', () => {
     const container = makeContainer();
     const editor = create(container, { score: createDemoScore(), readonly: true });
     const { root, scoreEl } = mount(editor);
     expect(root.querySelector('[data-action="play"]')).toBeTruthy();
     expect(root.querySelector('[data-action="loop"]')).toBeTruthy();
+    expect(root.querySelector('[data-action="zoom-in"]')).toBeTruthy();
+    expect(root.querySelector('[data-action="zoom"]')).toBeTruthy();
     expect(root.querySelector('[data-action="key"]')).toBeNull();
     expect(root.querySelector('[data-action="lyric"]')).toBeNull();
     expect(root.querySelector('[data-action="undo"]')).toBeNull();

@@ -31,6 +31,8 @@ export interface DuoScoreProps {
   inputSound?: boolean;
   /** Apply plugin performance markings during playback (default true). */
   performExtensions?: boolean;
+  /** Score zoom factor (0.5–2; 1 = 100%). */
+  zoom?: number;
   lang?: LanguageSetting;
   theme?: ThemeSetting;
   readonly?: boolean;
@@ -117,6 +119,9 @@ export interface DuoScoreHandle {
   isInputSoundEnabled(): boolean;
   setPerformExtensions(enabled: boolean): void;
   isPerformExtensionsEnabled(): boolean;
+  setZoom(zoom: number, options?: { persist?: boolean }): void;
+  getZoom(): number;
+  getZoomPercent(): number;
   setLanguage(lang: LanguageSetting): void;
   setTheme(theme: ThemeSetting): void;
   setReadonly(readonly: boolean): void;
@@ -146,6 +151,7 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       inputMethod: propsRef.current.inputMethod,
       inputSound: propsRef.current.inputSound,
       performExtensions: propsRef.current.performExtensions,
+      zoom: propsRef.current.zoom,
       lang: propsRef.current.lang,
       theme: propsRef.current.theme,
       readonly: propsRef.current.readonly,
@@ -209,6 +215,11 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
     const editor = editorRef.current;
     if (editor && props.performExtensions !== undefined) editor.setPerformExtensions(props.performExtensions);
   }, [props.performExtensions]);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && props.zoom !== undefined) editor.setZoom(props.zoom);
+  }, [props.zoom]);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -320,6 +331,9 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       isInputSoundEnabled: () => editorRef.current?.isInputSoundEnabled() ?? true,
       setPerformExtensions: (enabled) => editorRef.current?.setPerformExtensions(enabled),
       isPerformExtensionsEnabled: () => editorRef.current?.isPerformExtensionsEnabled() ?? true,
+      setZoom: (zoom, options) => editorRef.current?.setZoom(zoom, options),
+      getZoom: () => editorRef.current?.getZoom() ?? 1,
+      getZoomPercent: () => editorRef.current?.getZoomPercent() ?? 100,
       setLanguage: (lang) => editorRef.current?.setLanguage(lang),
       setTheme: (theme) => editorRef.current?.setTheme(theme),
       setReadonly: (readonly) => editorRef.current?.setReadonly(readonly),

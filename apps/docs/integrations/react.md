@@ -43,6 +43,7 @@ That is about 20 lines and covers mounting, persistence and imperative control. 
 | `inputMethod`                             | `'auto' \| 'jianpu' \| 'staff'`          | Synced via `setInputMethod` (`auto` follows the view)                     |
 | `inputSound`                              | `boolean`                                | Note-input preview sound (default `true`)                                 |
 | `performExtensions`                       | `boolean`                                | Apply plugin playback markings during playback (default `true`)           |
+| `zoom`                                    | `number` (`0.5`–`2`)                     | Score zoom factor (`1` = 100%); synced via `setZoom`                      |
 | `lang`                                    | `'auto' \| 'en' \| 'zh'`                 | Synced via `setLanguage`                                                  |
 | `theme`                                   | `'auto' \| 'light' \| 'dark'`            | Synced via `setTheme`                                                     |
 | `readonly`                                | `boolean`                                | Synced via `setReadonly`                                                  |
@@ -65,7 +66,7 @@ That is about 20 lines and covers mounting, persistence and imperative control. 
 
 ### Imperative handle (`DuoScoreHandle`)
 
-`editor`, `getScore()`, `loadScore()`, `importFile()`, `play(fromNoteIndex?)`, `pause()`, `stop()`, `setLoopRange(start, end)`, `clearLoop()`, `getLoop()`, `getSelection()`, `setSelection(sel)`, `clearSelection()`, `setView()`, `setInputMethod()`, `getInputMethod()`, `getInputMethodSetting()`, `setInputSound()`, `isInputSoundEnabled()`, `setPerformExtensions()`, `isPerformExtensionsEnabled()`, `setLanguage()`, `setTheme()`, `setReadonly()`, `undo()`, `redo()`, `getLanguage()`, `getTheme()`, `exportSVG()`, `exportPNG()`, `exportPDF()`, `downloadSVG()`, `downloadPNG()`, `downloadPDF()`, `setWatermark()`, `setWatermarkEnabled()`, `setImportEnabled()`, `setExportEnabled()`, `setThemeEnabled()`, `setLanguageEnabled()`, `setFollowPlayback()`, `scrollToNote()`, `setExternalPlayhead()`, `attachAudioElement()`, `detachAudioElement()`.
+`editor`, `getScore()`, `loadScore()`, `importFile()`, `play(fromNoteIndex?)`, `pause()`, `stop()`, `setLoopRange(start, end)`, `clearLoop()`, `getLoop()`, `getSelection()`, `setSelection(sel)`, `clearSelection()`, `setView()`, `setInputMethod()`, `getInputMethod()`, `getInputMethodSetting()`, `setInputSound()`, `isInputSoundEnabled()`, `setPerformExtensions()`, `isPerformExtensionsEnabled()`, `setZoom()`, `getZoom()`, `getZoomPercent()`, `setLanguage()`, `setTheme()`, `setReadonly()`, `undo()`, `redo()`, `getLanguage()`, `getTheme()`, `exportSVG()`, `exportPNG()`, `exportPDF()`, `downloadSVG()`, `downloadPNG()`, `downloadPDF()`, `setWatermark()`, `setWatermarkEnabled()`, `setImportEnabled()`, `setExportEnabled()`, `setThemeEnabled()`, `setLanguageEnabled()`, `setFollowPlayback()`, `scrollToNote()`, `setExternalPlayhead()`, `attachAudioElement()`, `detachAudioElement()`.
 
 ## Option 2 — direct `createEditor` in `useEffect`
 

@@ -294,6 +294,19 @@ ${themeFallbackCss('.ds-root')}
   overflow: auto;
 }
 
+.ds-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ds-zoom-select {
+  width: 72px;
+  padding: 0 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .ds-score {
   min-height: 120px;
   border-radius: 10px;

@@ -103,6 +103,16 @@ import {
   type ThemeSetting,
 } from './theme';
 import { normalizeViewMode, normalizeViewSetting, resolveView, setStoredView, type ViewSetting } from './view';
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  ZOOM_STEPS,
+  clampZoom,
+  getStoredZoom,
+  setStoredZoom,
+  stepZoom,
+  zoomToPercent,
+} from './zoom';
 
 export type ScoreExportFormat = 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf';
 export type ScoreExportOptions = PDFExportOptions | SVGExportOptions | PNGExportOptions;
@@ -145,6 +155,8 @@ export interface EditorConfig {
   inputSound?: boolean;
   /** Apply plugin playback marks during playback (ornaments, articulations, octave marks, fermata, tremolo). Defaults to `true`. */
   performExtensions?: boolean;
+  /** Score zoom factor: `0.5`–`2` (`1` = 100%). Defaults to the stored preference or `1`. */
+  zoom?: number;
   lang?: LanguageSetting;
   theme?: ThemeSetting;
   readonly?: boolean;
@@ -245,6 +257,8 @@ const ICONS = {
   sound:
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
   perform: '<span aria-hidden="true" style="font-size:14px;font-weight:700;line-height:1">♫</span>',
+  zoomOut: '<span aria-hidden="true" style="font-size:16px;font-weight:700;line-height:1">−</span>',
+  zoomIn: '<span aria-hidden="true" style="font-size:15px;font-weight:700;line-height:1">+</span>',
   muted:
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>',
   grace:
@@ -342,6 +356,7 @@ export class DuoScoreEditor {
   private readonly extensionDisposables = new Set<() => void>();
   private readonly extensionOwnedDisposers = new Map<string, Set<() => void>>();
   private performExtensions = true;
+  private zoom = 1;
   private ready = false;
 
   private score: Score;
@@ -396,6 +411,7 @@ export class DuoScoreEditor {
     const configuredInput = normalizeInputMethodSetting(config.inputMethod);
     this.inputMethodSetting = configuredInput === 'auto' ? (getStoredInputMethodSetting() ?? 'auto') : configuredInput;
     this.inputSound = config.inputSound !== undefined ? !!config.inputSound : (getStoredInputSound() ?? true);
+    this.zoom = config.zoom !== undefined ? clampZoom(config.zoom) : (getStoredZoom() ?? 1);
     this.readonlyMode = !!config.readonly;
     this.langSetting = normalizeLangSetting(config.lang);
     this.themeSetting = normalizeThemeSetting(config.theme);
@@ -549,6 +565,28 @@ export class DuoScoreEditor {
 
   isPerformExtensionsEnabled(): boolean {
     return this.performExtensions;
+  }
+
+  /** Set score zoom (`0.5`–`2`, where `1` = 100%). Does not affect SVG/PDF/PNG exports. */
+  setZoom(zoom: number, options: { persist?: boolean } = {}): void {
+    const next = clampZoom(zoom);
+    if (options.persist) setStoredZoom(next);
+    if (next === this.zoom) {
+      this.applyScoreZoom();
+      this.syncToolbar();
+      return;
+    }
+    this.zoom = next;
+    this.applyScoreZoom();
+    this.syncToolbar();
+  }
+
+  getZoom(): number {
+    return this.zoom;
+  }
+
+  getZoomPercent(): number {
+    return zoomToPercent(this.zoom);
   }
 
   private applyView(next: ViewMode): void {
@@ -1270,6 +1308,7 @@ export class DuoScoreEditor {
     this.root.setAttribute('data-duoscore-theme', this.resolvedTheme);
     this.root.style.colorScheme = this.resolvedTheme;
     this.root.setAttribute('data-view', this.view);
+    this.root.setAttribute('data-zoom', String(zoomToPercent(this.zoom)));
     this.root.setAttribute('data-readonly', String(this.readonlyMode));
     this.root.innerHTML = `
 <div class="ds-toolbar" role="toolbar" data-role="toolbar"></div>
@@ -1296,6 +1335,7 @@ export class DuoScoreEditor {
     const t = this.translator.t;
     const readonly = this.readonlyMode;
     const rateOptions = Array.from(new Set([...RATE_OPTIONS, this.rate])).sort((a, b) => a - b);
+    const zoomOptions = Array.from(new Set([...ZOOM_STEPS, this.zoom])).sort((a, b) => a - b);
     const tsString = `${this.score.timeSignature[0]}/${this.score.timeSignature[1]}`;
     const timeOptions = TIME_SIGNATURES.map(([n, d]) => `${n}/${d}`);
     if (!timeOptions.includes(tsString)) timeOptions.push(tsString);
@@ -1548,6 +1588,28 @@ export class DuoScoreEditor {
         )}</button>
       </div>`,
     );
+    parts.push(
+      `<div class="ds-zoom" role="group" aria-label="${esc(t('toolbar.zoom'))}">
+        <button type="button" class="ds-btn ds-btn-icon" data-action="zoom-out" title="${esc(
+          t('toolbar.zoomOut'),
+        )}" aria-label="${esc(t('toolbar.zoomOut'))}"${
+          this.zoom <= MIN_ZOOM + 1e-9 ? ' disabled' : ''
+        }>${ICONS.zoomOut}</button>
+        <select class="ds-select ds-zoom-select" data-action="zoom" aria-label="${esc(
+          t('toolbar.zoom'),
+        )}" title="${esc(t('toolbar.zoom'))}">${zoomOptions
+          .map(
+            (option) =>
+              `<option value="${option}"${option === this.zoom ? ' selected' : ''}>${zoomToPercent(option)}%</option>`,
+          )
+          .join('')}</select>
+        <button type="button" class="ds-btn ds-btn-icon" data-action="zoom-in" title="${esc(
+          t('toolbar.zoomIn'),
+        )}" aria-label="${esc(t('toolbar.zoomIn'))}"${this.zoom >= MAX_ZOOM - 1e-9 ? ' disabled' : ''}>${
+          ICONS.zoomIn
+        }</button>
+      </div>`,
+    );
     if (this.themeEnabled && this.themeSetting === 'auto') {
       const title = this.resolvedTheme === 'dark' ? t('switch.toLight') : t('switch.toDark');
       parts.push(
@@ -1685,19 +1747,6 @@ export class DuoScoreEditor {
         )}</span>`;
       }
 
-      const performBtn = q<HTMLButtonElement>('[data-action="perform-extensions"]');
-      if (performBtn) {
-        performBtn.setAttribute('aria-pressed', String(this.performExtensions));
-        const performHint = this.performExtensions
-          ? t('toolbar.performExtensionsOnHint')
-          : t('toolbar.performExtensionsOffHint');
-        performBtn.title = performHint;
-        performBtn.setAttribute('aria-label', performHint);
-        performBtn.innerHTML = `${ICONS.perform}<span class="ds-btn-label">${esc(
-          t('toolbar.performExtensions'),
-        )}</span>`;
-      }
-
       const dotBtn = q<HTMLButtonElement>('[data-action="dot"]');
       if (dotBtn) {
         const pressed = activeNote ? isDottedDuration(activeNote.duration) : this.inputDot;
@@ -1769,6 +1818,46 @@ export class DuoScoreEditor {
     const staffBtn = q<HTMLButtonElement>('[data-action="view-staff"]');
     if (staffBtn) staffBtn.setAttribute('aria-pressed', String(this.view === 'staff'));
 
+    const performBtn = q<HTMLButtonElement>('[data-action="perform-extensions"]');
+    if (performBtn) {
+      performBtn.setAttribute('aria-pressed', String(this.performExtensions));
+      const performHint = this.performExtensions
+        ? t('toolbar.performExtensionsOnHint')
+        : t('toolbar.performExtensionsOffHint');
+      performBtn.title = performHint;
+      performBtn.setAttribute('aria-label', performHint);
+      performBtn.innerHTML = `${ICONS.perform}<span class="ds-btn-label">${esc(t('toolbar.performExtensions'))}</span>`;
+    }
+
+    const zoomSelect = q<HTMLSelectElement>('[data-action="zoom"]');
+    if (zoomSelect) {
+      const stringZoom = String(this.zoom);
+      if (!Array.from(zoomSelect.options).some((option) => option.value === stringZoom)) {
+        const option = document.createElement('option');
+        option.value = stringZoom;
+        option.textContent = `${zoomToPercent(this.zoom)}%`;
+        zoomSelect.appendChild(option);
+        Array.from(zoomSelect.options)
+          .sort((a, b) => Number(a.value) - Number(b.value))
+          .forEach((item) => zoomSelect.appendChild(item));
+      }
+      zoomSelect.value = stringZoom;
+      zoomSelect.title = t('toolbar.zoom');
+      zoomSelect.setAttribute('aria-label', t('toolbar.zoom'));
+    }
+    const zoomOutBtn = q<HTMLButtonElement>('[data-action="zoom-out"]');
+    if (zoomOutBtn) {
+      zoomOutBtn.disabled = this.zoom <= MIN_ZOOM + 1e-9;
+      zoomOutBtn.title = t('toolbar.zoomOut');
+      zoomOutBtn.setAttribute('aria-label', t('toolbar.zoomOut'));
+    }
+    const zoomInBtn = q<HTMLButtonElement>('[data-action="zoom-in"]');
+    if (zoomInBtn) {
+      zoomInBtn.disabled = this.zoom >= MAX_ZOOM - 1e-9;
+      zoomInBtn.title = t('toolbar.zoomIn');
+      zoomInBtn.setAttribute('aria-label', t('toolbar.zoomIn'));
+    }
+
     const themeBtn = q<HTMLButtonElement>('[data-action="theme"]');
     if (themeBtn) {
       const title = this.resolvedTheme === 'dark' ? t('switch.toLight') : t('switch.toDark');
@@ -1813,8 +1902,23 @@ export class DuoScoreEditor {
   }
 
   private getWidth(): number {
-    const measured = this.scoreEl?.clientWidth || this.root?.clientWidth || this.config.width || 860;
+    let measured = 0;
+    const wrap = this.scoreEl?.parentElement as HTMLElement | null;
+    if (wrap && wrap.clientWidth > 0) {
+      const style = typeof getComputedStyle === 'function' ? getComputedStyle(wrap) : null;
+      const padX = style ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0) : 0;
+      measured = wrap.clientWidth - padX;
+    }
+    if (!measured) measured = this.scoreEl?.clientWidth || this.root?.clientWidth || this.config.width || 860;
     return Math.max(300, Math.round(measured - 2));
+  }
+
+  private applyScoreZoom(): void {
+    if (!this.scoreEl) return;
+    const scaledWidth = Math.max(1, Math.round(this.lastRenderWidth * this.zoom));
+    this.scoreEl.style.width = `${scaledWidth}px`;
+    this.scoreEl.setAttribute('data-zoom', String(zoomToPercent(this.zoom)));
+    this.root?.setAttribute('data-zoom', String(zoomToPercent(this.zoom)));
   }
 
   private getRenderExtensions(): RenderExtension[] {
@@ -1850,6 +1954,7 @@ export class DuoScoreEditor {
       extensions: extensionLayers.length > 0 ? extensionLayers : undefined,
     });
     this.scoreEl.innerHTML = svg;
+    this.applyScoreZoom();
     this.updatePlayingHighlight();
   }
 
@@ -2794,6 +2899,14 @@ export class DuoScoreEditor {
         this.setPerformExtensions(!this.performExtensions);
         this.focusScore();
         break;
+      case 'zoom-in':
+        this.setZoom(stepZoom(this.zoom, 1), { persist: true });
+        this.focusScore();
+        break;
+      case 'zoom-out':
+        this.setZoom(stepZoom(this.zoom, -1), { persist: true });
+        this.focusScore();
+        break;
       case 'grace':
         this.toggleGrace();
         this.focusScore();
@@ -2898,6 +3011,10 @@ export class DuoScoreEditor {
         break;
       case 'input-method':
         this.setInputMethod((el as HTMLSelectElement).value as InputMethodSetting, { persist: true });
+        this.focusScore();
+        break;
+      case 'zoom':
+        this.setZoom(Number((el as HTMLSelectElement).value), { persist: true });
         this.focusScore();
         break;
       case 'import-file': {
@@ -3011,6 +3128,21 @@ export class DuoScoreEditor {
       if (key === 'a') {
         event.preventDefault();
         this.selectAll();
+        return;
+      }
+      if (key === '+' || key === '=') {
+        event.preventDefault();
+        this.setZoom(stepZoom(this.zoom, 1), { persist: true });
+        return;
+      }
+      if (key === '-' || key === '_') {
+        event.preventDefault();
+        this.setZoom(stepZoom(this.zoom, -1), { persist: true });
+        return;
+      }
+      if (key === '0') {
+        event.preventDefault();
+        this.setZoom(1, { persist: true });
         return;
       }
       return;

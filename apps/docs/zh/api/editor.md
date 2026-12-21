@@ -12,6 +12,7 @@ const editor = createEditor({
   inputMethod: 'auto', // 'auto' 跟随视图 | 'jianpu'（1–7）| 'staff'（C D E F G A B，C4 = 60）
   inputSound: true, // 输入音符或改变音高时播放短提示音
   performExtensions: true, // 播放时应用插件演奏记号（装饰音、八度、延长、震音）
+  zoom: 1, // 曲谱缩放 0.5–2（1 = 100%；工具栏下拉与 −/+ 会写入 duoscore.zoom）
   lang: 'auto', // 'auto' | 'en' | 'zh' | 自定义语言码
   theme: 'auto', // 'auto' | 'light' | 'dark'
   readonly: false, // 只读：隐藏编辑 UI，保留播放与选区循环
@@ -41,23 +42,24 @@ const editor = createEditor({
 
 ### 乐谱与视图
 
-| 方法                                                                                                 | 说明                                                                                                                            |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `loadScore(input)`                                                                                   | 校验并加载乐谱，重置光标/选区/历史/播放并派发 `change`                                                                          |
-| `getScore()`                                                                                         | 返回当前乐谱深拷贝                                                                                                              |
-| `setTitle(title)`                                                                                    | 修改歌曲名称（`score.title`，空字符串清除）；可撤销并实时预览在谱面标题处                                                       |
-| `setComposer(composer)`                                                                              | 修改作者/作曲署名（`score.composer`，空字符串清除）；可撤销                                                                     |
-| `exportScore(format, options?)`                                                                      | 序列化：`'json'`/`'musicxml'`/`'svg'` 字符串、`'midi'` `Uint8Array`、`'png'`/`'pdf'` `Promise<Uint8Array>`                      |
-| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportSVG()` / `exportPNG()` / `exportPDF()` | 按格式导出；SVG/PNG/PDF 使用当前视图（PNG/PDF 经 Canvas 栅格化）                                                                |
-| `downloadScore(format, options?)`                                                                    | 触发浏览器下载（`json` / `musicxml` / `midi` / `svg` / `png` / `pdf`），只读模式同样可用                                        |
-| `downloadSVG()` / `downloadPNG()` / `downloadPDF()`                                                  | 按当前视图下载对应格式的便捷方法                                                                                                |
-| `setView(view, { persist? })` / `getView()`                                                          | `'jianpu'` ⇄ `'staff'` 切换，光标与选区下标保持不变；点击工具栏会写入 `duoscore.view`                                           |
-| `setViewSetting(setting)`                                                                            | 按 `'auto'` 或显式设置重新解析视图（见 `resolveView`）                                                                          |
-| `setInputMethod(setting, { persist? })` / `getInputMethod()`                                         | 设置输入法：`'auto'` 跟随视图，`'jianpu'` 使用 `1`–`7`，`'staff'` 使用 `C D E F G A B`；工具栏选择会写入 `duoscore.inputMethod` |
-| `getInputMethodSetting()`                                                                            | 读取配置的输入法设置（`'auto'` / `'jianpu'` / `'staff'`）                                                                       |
-| `setInputSound(enabled, { persist? })` / `isInputSoundEnabled()`                                     | 开启/关闭输入音符提示音；工具栏切换会写入 `duoscore.inputSound`（默认 `true`）                                                  |
-| `setPerformExtensions(enabled)` / `isPerformExtensionsEnabled()`                                     | 播放时是否应用插件的 `playback()` 演奏转换（默认 `true`）；存在播放类扩展时工具栏显示**插件演奏**开关                           |
-| `setReadonly(bool)` / `isReadonly()`                                                                 | 动态切换只读                                                                                                                    |
+| 方法                                                                                                 | 说明                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `loadScore(input)`                                                                                   | 校验并加载乐谱，重置光标/选区/历史/播放并派发 `change`                                                                                   |
+| `getScore()`                                                                                         | 返回当前乐谱深拷贝                                                                                                                       |
+| `setTitle(title)`                                                                                    | 修改歌曲名称（`score.title`，空字符串清除）；可撤销并实时预览在谱面标题处                                                                |
+| `setComposer(composer)`                                                                              | 修改作者/作曲署名（`score.composer`，空字符串清除）；可撤销                                                                              |
+| `exportScore(format, options?)`                                                                      | 序列化：`'json'`/`'musicxml'`/`'svg'` 字符串、`'midi'` `Uint8Array`、`'png'`/`'pdf'` `Promise<Uint8Array>`                               |
+| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportSVG()` / `exportPNG()` / `exportPDF()` | 按格式导出；SVG/PNG/PDF 使用当前视图（PNG/PDF 经 Canvas 栅格化）                                                                         |
+| `downloadScore(format, options?)`                                                                    | 触发浏览器下载（`json` / `musicxml` / `midi` / `svg` / `png` / `pdf`），只读模式同样可用                                                 |
+| `downloadSVG()` / `downloadPNG()` / `downloadPDF()`                                                  | 按当前视图下载对应格式的便捷方法                                                                                                         |
+| `setView(view, { persist? })` / `getView()`                                                          | `'jianpu'` ⇄ `'staff'` 切换，光标与选区下标保持不变；点击工具栏会写入 `duoscore.view`                                                    |
+| `setViewSetting(setting)`                                                                            | 按 `'auto'` 或显式设置重新解析视图（见 `resolveView`）                                                                                   |
+| `setInputMethod(setting, { persist? })` / `getInputMethod()`                                         | 设置输入法：`'auto'` 跟随视图，`'jianpu'` 使用 `1`–`7`，`'staff'` 使用 `C D E F G A B`；工具栏选择会写入 `duoscore.inputMethod`          |
+| `getInputMethodSetting()`                                                                            | 读取配置的输入法设置（`'auto'` / `'jianpu'` / `'staff'`）                                                                                |
+| `setInputSound(enabled, { persist? })` / `isInputSoundEnabled()`                                     | 开启/关闭输入音符提示音；工具栏切换会写入 `duoscore.inputSound`（默认 `true`）                                                           |
+| `setPerformExtensions(enabled)` / `isPerformExtensionsEnabled()`                                     | 播放时是否应用插件的 `playback()` 演奏转换（默认 `true`）；存在播放类扩展时工具栏显示**插件演奏**开关                                    |
+| `setZoom(zoom, { persist? })` / `getZoom()` / `getZoomPercent()`                                     | 缩放编辑器中的曲谱显示（`0.5`–`2`，`1` = 100%；支持 Ctrl/⌘ +/−/0 快捷键）；工具栏操作会写入 `duoscore.zoom`；不影响 SVG/PNG/PDF 导出尺寸 |
+| `setReadonly(bool)` / `isReadonly()`                                                                 | 动态切换只读                                                                                                                             |
 
 ### 配置
 

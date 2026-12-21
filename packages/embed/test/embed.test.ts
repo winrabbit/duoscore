@@ -177,6 +177,23 @@ describe('<duoscore-editor>', () => {
     expect(muted.isInputSoundEnabled()).toBe(false);
   });
 
+  it('supports zoom attributes and methods', () => {
+    const el = makeElement({ zoom: '1.5', lang: 'en' });
+    const root = el.shadowRoot?.querySelector('.ds-root') as HTMLElement;
+    expect(el.getZoom()).toBe(1.5);
+    expect(el.getZoomPercent()).toBe(150);
+    expect(root.getAttribute('data-zoom')).toBe('150');
+
+    el.setAttribute('zoom', '0.75');
+    expect(el.getZoom()).toBe(0.75);
+    expect(el.getZoomPercent()).toBe(75);
+    expect(root.getAttribute('data-zoom')).toBe('75');
+
+    el.setZoom(2);
+    expect(el.getZoom()).toBe(2);
+    expect(root.getAttribute('data-zoom')).toBe('200');
+  });
+
   it('reflects attributes including readonly and theme', () => {
     const el = makeElement({ readonly: 'true', theme: 'dark', lang: 'zh', view: 'staff' });
     const root = el.shadowRoot?.querySelector('.ds-root') as HTMLElement;

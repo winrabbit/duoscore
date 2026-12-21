@@ -18,6 +18,7 @@
 | `input-method`       | `auto` \| `jianpu` \| `staff` | `auto`（跟随视图）             | `jianpu` 用 1–7；`staff` 用 C D E F G A B（C4 = 60）；工具栏选择会持久化            |
 | `input-sound`        | `true` \| `false`             | `true`（或已存偏好）           | 输入音符或改变音高时播放短提示音                                                    |
 | `perform-extensions` | `true` \| `false`             | `true`                         | 播放时应用插件演奏转换（装饰音、八度、延长、震音）                                  |
+| `zoom`               | 数字 `0.5`–`2`                | `1`（或已存偏好）              | 曲谱缩放倍数（`1` = 100%）；连接后修改实时生效                                      |
 | `lang`               | `auto` \| `en` \| `zh`        | `auto`                         | `auto` 允许工具栏切换并记忆                                                         |
 | `theme`              | `auto` \| `light` \| `dark`   | `auto`                         | 显式值强制生效并隐藏切换按钮                                                        |
 | `readonly`           | `true`/`false`/布尔属性       | `false`                        | `readonly=""` 或 `readonly="true"` 开启，`readonly="false"` 关闭                    |
@@ -81,6 +82,7 @@ el.setInputMethod('staff'); el.setInputMethod('auto'); // 'auto' | 'jianpu' | 's
 el.getInputMethod(); el.getInputMethodSetting();       // 当前生效输入法 / 配置值
 el.setInputSound(false); el.isInputSoundEnabled();      // 开关输入音符提示音
 el.setPerformExtensions(false); el.isPerformExtensionsEnabled(); // 播放时忽略插件演奏记号
+el.setZoom(1.25); el.getZoom(); el.getZoomPercent();    // 缩放曲谱（0.5–2，1 = 100%）
 el.setLang('zh'); el.setLanguage('zh');
 el.setTheme('dark');
 el.setReadonly(true);

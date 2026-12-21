@@ -77,6 +77,31 @@ test.describe('landing page', () => {
     expect(metrics.langVisible).toBe(true);
   });
 
+  test('zooms the score content from toolbar controls and remembers the preference', async ({ page }) => {
+    await page.goto('/');
+    const score = page.locator('.demo-editor .ds-score');
+    const root = page.locator('.demo-editor .ds-root');
+    await expect(root).toHaveAttribute('data-zoom', '100');
+    const before = await score.boundingBox();
+    const beforeSvg = await score.locator('svg').boundingBox();
+    expect(before && beforeSvg).toBeTruthy();
+
+    await page.locator('.demo-editor [data-action="zoom-in"]').click();
+    await expect(root).toHaveAttribute('data-zoom', '125');
+    await expect(page.locator('.demo-editor [data-action="zoom"]')).toHaveValue('1.25');
+    const after = await score.boundingBox();
+    const afterSvg = await score.locator('svg').boundingBox();
+    expect(after && afterSvg).toBeTruthy();
+    expect(after!.width).toBeGreaterThan(before!.width * 1.2);
+    expect(afterSvg!.width).toBeGreaterThan(beforeSvg!.width * 1.2);
+    expect(afterSvg!.height).toBeGreaterThan(beforeSvg!.height * 1.2);
+
+    await page.reload();
+    await expect(page.locator('.demo-editor .ds-root')).toHaveAttribute('data-zoom', '125');
+    await page.locator('.demo-editor [data-action="zoom"]').selectOption('1');
+    await expect(page.locator('.demo-editor .ds-root')).toHaveAttribute('data-zoom', '100');
+  });
+
   test('defaults to staff view and remembers a jianpu selection for the next visit', async ({ page }) => {
     await page.goto('/');
     // Default: staff notation

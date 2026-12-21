@@ -18,6 +18,7 @@ When loaded as an ES module, the package also exports `DuoScoreElement`, `define
 | `input-method`       | `auto` \| `jianpu` \| `staff`        | `auto` (follows view)               | `jianpu` uses 1–7; `staff` uses C D E F G A B (C4 = 60); toolbar selection persists           |
 | `input-sound`        | `true` \| `false`                    | `true` (or stored preference)       | Play a short preview sound when entering/repitching notes                                     |
 | `perform-extensions` | `true` \| `false`                    | `true`                              | Apply plugin playback transforms (ornaments, octave marks, fermata, tremolo)                  |
+| `zoom`               | number `0.5`–`2`                     | `1` (or stored preference)          | Score zoom factor (`1` = 100%); changing it after mount updates the live editor               |
 | `lang`               | `auto` \| `en` \| `zh`               | `auto`                              | `auto` lets the visitor switch from the toolbar and remembers via localStorage                |
 | `theme`              | `auto` \| `light` \| `dark`          | `auto`                              | Explicit values force the theme and hide the toggle                                           |
 | `readonly`           | `true` / `false` / boolean attribute | `false`                             | `readonly=""` or `readonly="true"` enables; `readonly="false"` disables                       |
@@ -33,7 +34,7 @@ When loaded as an ES module, the package also exports `DuoScoreElement`, `define
 | `theme-enabled`      | `true` \| `false`                    | `true`                              | Enable light/dark switching; when `false` follows system color scheme                         |
 | `language-enabled`   | `true` \| `false`                    | `true`                              | Enable language switching; when `false` follows browser/system language                       |
 
-Changing `view`, `input-method`, `input-sound`, `perform-extensions`, `lang`, `theme`, `readonly`, `rate`, `src`, `watermark`, `watermark-enabled`, `import-enabled`, `export-enabled`, `theme-enabled` or `language-enabled` after connection updates the live editor.
+Changing `view`, `input-method`, `input-sound`, `perform-extensions`, `zoom`, `lang`, `theme`, `readonly`, `rate`, `src`, `watermark`, `watermark-enabled`, `import-enabled`, `export-enabled`, `theme-enabled` or `language-enabled` after connection updates the live editor.
 
 ## Methods
 
@@ -83,6 +84,7 @@ el.setInputMethod('staff'); el.setInputMethod('auto'); // 'auto' | 'jianpu' | 's
 el.getInputMethod(); el.getInputMethodSetting();       // effective method / configured setting
 el.setInputSound(false); el.isInputSoundEnabled();      // toggle note-input preview sound
 el.setPerformExtensions(false); el.isPerformExtensionsEnabled(); // ignore plugin playback marks
+el.setZoom(1.25); el.getZoom(); el.getZoomPercent();   // zoom score surface (0.5–2, 1 = 100%)
 el.setLang('zh'); el.setLanguage('zh');
 el.setTheme('dark');
 el.setReadonly(true);

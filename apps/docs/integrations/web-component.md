@@ -73,7 +73,7 @@ All methods and events are documented in the [@duoscore/embed API reference](../
 
 ## Attributes
 
-`view`, `input-method`, `input-sound`, `perform-extensions`, `lang`, `theme`, `readonly`, `src`, `rate`, `width`, `shadow`, `autofocus`, `watermark`, `watermark-enabled`, `import-enabled`, `export-enabled`, `theme-enabled`, `language-enabled`. They are observed: changing them after mount updates the live editor (except `shadow`, read once at connect). `input-method` accepts `auto` (follows view), `jianpu` (1–7) or `staff` (C D E F G A B); `input-sound="false"` mutes note-input preview tones; `perform-extensions="false"` ignores plugin performance marks during playback.
+`view`, `input-method`, `input-sound`, `perform-extensions`, `zoom`, `lang`, `theme`, `readonly`, `src`, `rate`, `width`, `shadow`, `autofocus`, `watermark`, `watermark-enabled`, `import-enabled`, `export-enabled`, `theme-enabled`, `language-enabled`. They are observed: changing them after mount updates the live editor (except `shadow`, read once at connect). `input-method` accepts `auto` (follows view), `jianpu` (1–7) or `staff` (C D E F G A B); `input-sound="false"` mutes note-input preview tones; `perform-extensions="false"` ignores plugin performance marks during playback; `zoom` accepts `0.5`–`2` (`1` = 100%).
 
 ## Style isolation and branding
 

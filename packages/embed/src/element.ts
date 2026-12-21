@@ -29,6 +29,7 @@ export type DuoScoreElementAttribute =
   | 'input-method'
   | 'input-sound'
   | 'perform-extensions'
+  | 'zoom'
   | 'lang'
   | 'theme'
   | 'readonly'
@@ -67,7 +68,7 @@ type ElementEvent = (typeof ELEMENT_EVENTS)[number];
 /**
  * <duoscore-editor> Web Component.
  *
- * Attributes: view, input-method, input-sound, perform-extensions, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled, import-enabled, export-enabled, theme-enabled, language-enabled.
+ * Attributes: view, input-method, input-sound, perform-extensions, zoom, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled, import-enabled, export-enabled, theme-enabled, language-enabled.
  * Events (bubbling CustomEvent): change, selectionChange, play, pause, stop, end,
  * loop, playStateChange, loopChange, viewChange, themeChange, languageChange,
  * cursorChange, playhead, rateChange.
@@ -79,6 +80,7 @@ export class DuoScoreElement extends HTMLElement {
       'input-method',
       'input-sound',
       'perform-extensions',
+      'zoom',
       'lang',
       'theme',
       'readonly',
@@ -134,6 +136,11 @@ export class DuoScoreElement extends HTMLElement {
       case 'perform-extensions':
         this.editor.setPerformExtensions(newValue !== 'false');
         break;
+      case 'zoom': {
+        const zoom = Number(newValue);
+        if (Number.isFinite(zoom) && zoom > 0) this.editor.setZoom(zoom);
+        break;
+      }
       case 'lang':
         this.editor.setLanguage((newValue || 'auto') as LanguageSetting);
         break;
@@ -390,6 +397,20 @@ export class DuoScoreElement extends HTMLElement {
     return this.editor?.isPerformExtensionsEnabled() ?? this.getAttribute('perform-extensions') !== 'false';
   }
 
+  setZoom(zoom: number, options?: { persist?: boolean }): void {
+    this.editor?.setZoom(zoom, options);
+  }
+
+  getZoom(): number {
+    if (this.editor) return this.editor.getZoom();
+    const attr = Number(this.getAttribute('zoom'));
+    return Number.isFinite(attr) && attr > 0 ? attr : 1;
+  }
+
+  getZoomPercent(): number {
+    return this.editor?.getZoomPercent() ?? Math.round(this.getZoom() * 100);
+  }
+
   setLang(lang: LanguageSetting): void {
     this.editor?.setLanguage(lang);
   }
@@ -481,6 +502,10 @@ export class DuoScoreElement extends HTMLElement {
       performExtensions: this.hasAttribute('perform-extensions')
         ? this.getAttribute('perform-extensions') !== 'false'
         : undefined,
+      zoom:
+        this.hasAttribute('zoom') && Number.isFinite(Number(this.getAttribute('zoom')))
+          ? Number(this.getAttribute('zoom'))
+          : undefined,
       lang: (this.getAttribute('lang') || 'auto') as LanguageSetting,
       theme: (this.getAttribute('theme') || 'auto') as ThemeSetting,
       readonly: this.isReadonlyAttribute(),
