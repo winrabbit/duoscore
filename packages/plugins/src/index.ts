@@ -297,7 +297,8 @@ export function resolvePluginEntry(manifest: PluginManifest, registryUrl?: strin
 }
 
 export async function fetchPluginRegistry(registryUrl: string, fetcher: typeof fetch = fetch): Promise<PluginRegistry> {
-  const response = await fetcher(registryUrl);
+  // Always revalidate the registry so stale cached manifests never pair with a newer plugin bundle hash.
+  const response = await fetcher(registryUrl, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Failed to load plugin registry (HTTP ${response.status})`);
   return validatePluginRegistry(await response.json());
 }
@@ -328,7 +329,7 @@ export async function loadPluginModule(
   if (options.importModule) return options.importModule(url);
   if (!options.sha256) return dynamicImport(url);
   const fetcher = options.fetcher ?? fetch;
-  const response = await fetcher(url);
+  const response = await fetcher(url, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Failed to download plugin (HTTP ${response.status})`);
   const bytes = await response.arrayBuffer();
   if (!(await verifyPluginSha256(bytes, options.sha256))) {

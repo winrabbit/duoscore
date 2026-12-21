@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,8 +18,10 @@ async function copyPlugin(packageName, pluginId) {
   } catch {
     throw new Error(`Missing ${distFile}. Build @duoscore packages before building the marketplace.`);
   }
-  const entry = `./${pluginId}/index.js`;
-  const targetDir = resolve(publicDir, 'plugins', pluginId);
+  const version = String(manifest.version);
+  // Versioned entry URLs prevent browsers/CDNs from mixing a cached plugin bundle with a newer manifest hash.
+  const entry = `./${pluginId}/${version}/index.js`;
+  const targetDir = resolve(publicDir, 'plugins', pluginId, version);
   await mkdir(targetDir, { recursive: true });
   await writeFile(resolve(targetDir, 'index.js'), bytes);
   const sha256 = createHash('sha256').update(bytes).digest('hex');
@@ -27,6 +29,7 @@ async function copyPlugin(packageName, pluginId) {
 }
 
 async function main() {
+  await rm(resolve(publicDir, 'plugins'), { recursive: true, force: true });
   const plugins = [
     await copyPlugin('plugin-ornaments', 'duoscore.ornaments'),
     await copyPlugin('plugin-pitch', 'duoscore.pitch'),
