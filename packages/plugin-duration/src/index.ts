@@ -1,5 +1,6 @@
 import type { Note, Score, Selection } from '@duoscore/core';
 import type { EditorExtension, EditorExtensionApi } from '@duoscore/editor';
+import type { PlaybackContext, PlaybackEvent } from '@duoscore/player';
 import type { MeasureBox, NoteBox, RenderExtensionContext } from '@duoscore/render';
 
 export const PLUGIN_ID = 'duoscore.duration';
@@ -334,6 +335,49 @@ function renderOverlay(context: RenderExtensionContext): string {
   return parts.join('');
 }
 
+function playbackDuration(events: PlaybackEvent[], context: PlaybackContext): PlaybackEvent[] {
+  const notes = (context.score.tracks[context.trackIndex] ?? context.score.tracks[0])?.notes ?? [];
+  const transformed: PlaybackEvent[] = [];
+  for (const event of events) {
+    const data = readNoteData(notes[event.noteIndex]);
+    if (!data.fermata && !data.tremolo) {
+      transformed.push(event);
+      continue;
+    }
+    const durationBeats = data.fermata ? event.durationBeats * 1.5 : event.durationBeats;
+    const base: PlaybackEvent = {
+      ...event,
+      noteIndices: [...event.noteIndices],
+      durationBeats,
+      endBeat: event.startBeat + durationBeats,
+    };
+    if (!data.tremolo) {
+      transformed.push(base);
+      continue;
+    }
+    const subdivision = data.tremolo === 1 ? 0.5 : data.tremolo === 2 ? 0.25 : 0.125;
+    const count = Math.max(2, Math.round(durationBeats / subdivision));
+    const actual = durationBeats / count;
+    for (let i = 0; i < count; i++) {
+      const piece: PlaybackEvent = {
+        noteIndex: base.noteIndex,
+        noteIndices: [...base.noteIndices],
+        pitch: base.pitch,
+        startBeat: base.startBeat + i * actual,
+        durationBeats: actual * 0.9,
+        endBeat: base.startBeat + (i + 1) * actual,
+        velocity: base.velocity ?? 0.8,
+      };
+      if (i === 0 && base.gracePitch !== undefined) {
+        piece.gracePitch = base.gracePitch;
+        if (base.graceDurationBeats !== undefined) piece.graceDurationBeats = base.graceDurationBeats;
+      }
+      transformed.push(piece);
+    }
+  }
+  return transformed.sort((a, b) => a.startBeat - b.startBeat || a.noteIndex - b.noteIndex);
+}
+
 function panelStyles(): string {
   return `
 .ds-duration-panel[hidden] { display: none; }
@@ -421,6 +465,7 @@ export function createExtension(): EditorExtension {
       };
     },
     render: renderOverlay,
+    playback: playbackDuration,
   };
 }
 

@@ -59,9 +59,9 @@ const COPY = {
     demoEyebrow: 'LIVE DEMO',
     demoTitle: '在编辑器中试用插件',
     demoLead:
-      '点击上方“安装并试用”后，插件会立即加载到下面的编辑器。选中音符或拖动选择一段，然后通过工具栏中的插件按钮打开面板；切换五线谱 / 简谱查看两种记谱效果。',
+      '点击上方“安装并试用”后，插件会立即加载到下面的编辑器。选中音符或拖动选择一段，通过工具栏中的插件按钮打开面板；切换五线谱 / 简谱查看两种记谱效果，点击播放即可听到插件记号自动生效。',
     demoNotInstalled: '尚未安装插件：点击“安装并试用”后即可体验。',
-    demoInstalled: '插件已加载：试试添加断奏、重音、颤音或连音线。',
+    demoInstalled: '插件已加载：试试添加断奏、重音、颤音或连音线，再点击播放聆听插件演奏效果。',
     roadmapTitle: '路线图',
     roadmapLead: '后续官方插件将覆盖更多记谱领域。',
     roadmap: [
@@ -110,9 +110,10 @@ const COPY = {
     demoEyebrow: 'LIVE DEMO',
     demoTitle: 'Try the plugin in the editor',
     demoLead:
-      'Click “Install & try” above to load the plugin into the editor below. Select a note or drag across notes, then open the plugin panel from the toolbar; switch between Staff and Jianpu to see both notations.',
+      'Click “Install & try” above to load the plugin into the editor below. Select a note or drag across notes, then open the plugin panel from the toolbar; switch between Staff and Jianpu to see both notations, and press Play to hear plugin marks performed.',
     demoNotInstalled: 'No plugin installed yet — click “Install & try” to enable it.',
-    demoInstalled: 'Plugin loaded: try adding staccato, accents, trills or a slur.',
+    demoInstalled:
+      'Plugin loaded: try adding staccato, accents, trills or a slur, then press Play to hear the plugin performance.',
     roadmapTitle: 'Roadmap',
     roadmapLead: 'Upcoming official plugins cover more notation areas.',
     roadmap: [
@@ -240,7 +241,7 @@ export function App() {
       editor,
       registryUrl: registryUrl(),
       storage: window.localStorage,
-      editorVersion: '0.3.2',
+      editorVersion: '0.3.3',
       onError: (error) => {
         console.warn('[duoscore marketplace]', error);
       },

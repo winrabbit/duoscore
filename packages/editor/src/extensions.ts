@@ -1,4 +1,5 @@
 import type { Command, Selection, Score, ViewMode } from '@duoscore/core';
+import type { PlaybackContext, PlaybackEvent } from '@duoscore/player';
 import type { RenderExtensionContext } from '@duoscore/render';
 import type { DuoScoreEditor } from './editor';
 
@@ -75,10 +76,15 @@ export interface EditorExtension {
   activate(api: EditorExtensionApi): void | (() => void);
   /** Optional SVG overlay layer rendered after core notation in both staff and jianpu views. */
   render?(context: RenderExtensionContext): string;
+  /**
+   * Optional playback transformer: receives base sounding events and returns performed events
+   * (e.g. ornaments, articulations, octave marks, fermata, tremolo).
+   */
+  playback?(events: PlaybackEvent[], context: PlaybackContext): PlaybackEvent[];
 }
 
 export interface ExtensionErrorDetail {
   extensionId: string;
-  phase: 'activate' | 'toolbar' | 'panel' | 'update' | 'dispose' | 'render';
+  phase: 'activate' | 'toolbar' | 'panel' | 'update' | 'dispose' | 'render' | 'playback';
   error: unknown;
 }

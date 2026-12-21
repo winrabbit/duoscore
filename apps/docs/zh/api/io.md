@@ -67,10 +67,14 @@ const parsed = importJSON(json); // 非法数据抛 ScoreFormatError（带路径
 - 第 0 轨写入曲名、速度（`FF 51`）、拍号（`FF 58`）、调号（`FF 59`）；
 - 每条乐谱轨对应一个 `MTrk`，含轨道名、钢琴音色切换与 `noteOn`/`noteOff` 事件，尾部带结束事件；
 - 同音高连续连音线音符会合并为一个持续音；
-- 末尾休止通过结束事件时间保留。
+- 末尾休止通过结束事件时间保留；
+- `options.playbackTransformers` 可传入插件播放转换器（与 `EditorExtension.playback` / `PlaybackTransformer` 相同结构），将装饰音、演奏法、八度记号、延长记号与震音按实际演奏事件及力度写入 MIDI。
 
 ```ts
 const bytes = exportMIDI(score); // Uint8Array
+const performed = exportMIDI(score, {
+  playbackTransformers: [{ id: 'up', transform: (events) => events.map((e) => ({ ...e, pitch: e.pitch + 12 })) }],
+});
 const blob = new Blob([bytes], { type: 'audio/midi' });
 ```
 

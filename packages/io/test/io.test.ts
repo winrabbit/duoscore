@@ -203,6 +203,30 @@ describe('MIDI io', () => {
     expect(parsed.tracks[1].notes[0].duration).toBe(3);
   });
 
+  it('applies playback transformers when exporting MIDI', () => {
+    const score = createEmptyScore({
+      tracks: [{ name: 'Lead', notes: [createNote(60, 1), createNote(62, 1)] }],
+    });
+    const bytes = exportMIDI(score, {
+      playbackTransformers: [
+        {
+          id: 'up-octave-and-hold',
+          transform: (events) =>
+            events.map((event) => ({
+              ...event,
+              pitch: event.pitch + 12,
+              startBeat: event.startBeat * 2,
+              durationBeats: event.durationBeats * 2,
+              endBeat: event.startBeat * 2 + event.durationBeats * 2,
+            })),
+        },
+      ],
+    });
+    const parsed = importMIDI(bytes);
+    expect(parsed.tracks[0].notes.map((note) => note.pitch)).toEqual([72, 74]);
+    expect(parsed.tracks[0].notes.map((note) => note.duration)).toEqual([2, 2]);
+  });
+
   it('rejects invalid MIDI data', () => {
     expect(() => importMIDI(new Uint8Array([1, 2, 3]))).toThrow(/MIDI/);
     expect(() => importMIDI(Uint8Array.from([0x4e, 0x4f, 0x50, 0x45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toThrow(/MThd/);

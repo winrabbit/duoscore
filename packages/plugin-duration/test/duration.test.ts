@@ -116,6 +116,47 @@ describe('duration marks plugin', () => {
     expect(editor!.getScore().tracks[0].notes[0].extensions?.[PLUGIN_ID]).toBeDefined();
   });
 
+  it('applies fermata and tremolo during playback and can be disabled', () => {
+    const { root } = setup('staff');
+    const toolbarButton = root.querySelector(`[data-action="ext:${PLUGIN_ID}:open"]`) as HTMLButtonElement;
+    toolbarButton.click();
+    editor!.setSelection({ trackIndex: 0, start: 0, end: 3 });
+    (root.querySelector('[data-duration-button="fermata"]') as HTMLButtonElement).click();
+    let events = editor!.getPlayer().getTimeline().events;
+    expect(events.map((event) => event.durationBeats)).toEqual([1.5, 0.75, 0.75, 1]);
+
+    (root.querySelector('[data-duration-button="tremolo:2"]') as HTMLButtonElement).click();
+    events = editor!.getPlayer().getTimeline().events;
+    const note0 = events.filter((event) => event.noteIndex === 0);
+    expect(note0).toHaveLength(6);
+    expect(note0.every((event) => event.pitch === 64)).toBe(true);
+    expect(events.filter((event) => event.noteIndex === 1)).toHaveLength(3);
+
+    editor!.setPerformExtensions(false);
+    events = editor!.getPlayer().getTimeline().events;
+    expect(events).toHaveLength(4);
+    expect(events.map((event) => event.durationBeats)).toEqual([1, 0.5, 0.5, 1]);
+
+    editor!.setPerformExtensions(true);
+    expect(
+      editor!
+        .getPlayer()
+        .getTimeline()
+        .events.filter((event) => event.noteIndex === 0),
+    ).toHaveLength(6);
+  });
+
+  it('holds a fermata on the final note beyond the notated duration', () => {
+    const { root } = setup('staff');
+    const toolbarButton = root.querySelector(`[data-action="ext:${PLUGIN_ID}:open"]`) as HTMLButtonElement;
+    toolbarButton.click();
+    editor!.setSelection({ trackIndex: 0, start: 3, end: 4 });
+    (root.querySelector('[data-duration-button="fermata"]') as HTMLButtonElement).click();
+    const timeline = editor!.getPlayer().getTimeline();
+    expect(timeline.events[3].durationBeats).toBe(1.5);
+    expect(timeline.totalBeats).toBe(3.5);
+  });
+
   it('uses Chinese labels when the editor language is zh', () => {
     const { root } = setup('staff');
     editor!.setLanguage('zh');

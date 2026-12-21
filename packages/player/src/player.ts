@@ -5,6 +5,7 @@ import {
   buildTimeline,
   normalizeLoopRange,
   noteIndexAtTimelineBeat,
+  type PlaybackTransformer,
   type Timeline,
 } from './timeline';
 
@@ -40,6 +41,8 @@ export interface PlayerOptions {
   lookaheadMs?: number;
   intervalMs?: number;
   leadInMs?: number;
+  /** Optional plugin playback transformers applied after base timeline construction. */
+  playbackTransformers?: PlaybackTransformer[];
 }
 
 const EMPTY_TIMELINE: Timeline = { notes: [], events: [], totalBeats: 0, tempo: 100 };
@@ -72,6 +75,7 @@ export class ScorePlayer {
 
   private score: Score | null = null;
   private trackIndex: number;
+  private playbackTransformers: PlaybackTransformer[];
   private timeline: Timeline = EMPTY_TIMELINE;
   private rate: number;
   private loop: InternalLoop | null = null;
@@ -91,6 +95,7 @@ export class ScorePlayer {
     this.options = options;
     this.trackIndex = options.trackIndex ?? 0;
     this.rate = clampRate(options.rate ?? 1);
+    this.playbackTransformers = [...(options.playbackTransformers ?? [])];
   }
 
   // ---------------------------------------------------------------------------
@@ -101,7 +106,7 @@ export class ScorePlayer {
     if (this.playing) this.haltWithoutEvents();
     this.score = score;
     this.trackIndex = trackIndex;
-    this.timeline = buildTimeline(score, trackIndex);
+    this.timeline = buildTimeline(score, trackIndex, this.playbackTransformers);
     this.positionBeat = 0;
     this.lastCursor = undefined;
     if (this.loop) {
@@ -109,6 +114,23 @@ export class ScorePlayer {
       this.loop = normalized ? this.makeInternalLoop(normalized) : null;
       this.emit('loopChange', this.getLoop());
     }
+  }
+
+  /** Replace plugin playback transformers and rebuild the current timeline. */
+  setPlaybackTransformers(transformers: PlaybackTransformer[]): void {
+    this.playbackTransformers = [...transformers];
+    if (!this.score) return;
+    const wasPlaying = this.playing;
+    const beat = wasPlaying ? this.currentTimelineBeatNow() : this.positionBeat;
+    if (wasPlaying) this.pause();
+    this.timeline = buildTimeline(this.score, this.trackIndex, this.playbackTransformers);
+    this.positionBeat = Math.min(beat, this.timeline.totalBeats);
+    this.lastCursor = undefined;
+    if (this.loop) {
+      const normalized = normalizeLoopRange(this.timeline.notes, this.loop);
+      this.loop = normalized ? this.makeInternalLoop(normalized) : null;
+    }
+    if (wasPlaying) this.play();
   }
 
   getScore(): Score | null {
@@ -119,7 +141,7 @@ export class ScorePlayer {
     if (index === this.trackIndex) return;
     this.trackIndex = index;
     if (this.score) {
-      this.timeline = buildTimeline(this.score, this.trackIndex);
+      this.timeline = buildTimeline(this.score, this.trackIndex, this.playbackTransformers);
       this.positionBeat = 0;
       this.lastCursor = undefined;
     }
@@ -426,7 +448,7 @@ export class ScorePlayer {
             const graceWhen = Math.max(mainWhen - graceDuration, now + 0.001);
             source.noteOn(ev.gracePitch, graceWhen, Math.max(0.02, mainWhen - graceWhen), 0.65);
           }
-          source.noteOn(ev.pitch, mainWhen, duration, 0.8);
+          source.noteOn(ev.pitch, mainWhen, duration, ev.velocity ?? 0.8);
           occurrence += len;
         }
       }
@@ -444,7 +466,7 @@ export class ScorePlayer {
           const graceWhen = Math.max(mainWhen - graceDuration, now + 0.001);
           source.noteOn(ev.gracePitch, graceWhen, Math.max(0.02, mainWhen - graceWhen), 0.65);
         }
-        source.noteOn(ev.pitch, mainWhen, duration, 0.8);
+        source.noteOn(ev.pitch, mainWhen, duration, ev.velocity ?? 0.8);
       }
     }
     this.scheduledThroughU = windowEnd;

@@ -21,14 +21,15 @@ interface RecordedNote {
   pitch: number;
   when: number;
   duration: number;
+  velocity: number;
 }
 
 function createFakeSource() {
   const notes: RecordedNote[] = [];
   let allOffCalls = 0;
   const source: InstrumentSource = {
-    noteOn(pitch, when, duration) {
-      notes.push({ pitch, when, duration });
+    noteOn(pitch, when, duration, velocity = 0.8) {
+      notes.push({ pitch, when, duration, velocity });
     },
     allNotesOff() {
       allOffCalls++;
@@ -128,6 +129,48 @@ describe('ScorePlayer scheduling', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('applies plugin playback transformers, uses velocity and isolates failures', () => {
+    const { fake, player } = setup();
+    player.setPlaybackTransformers([
+      {
+        id: 'transpose',
+        transform: (events) => events.map((event) => ({ ...event, pitch: event.pitch + 12, velocity: 0.3 })),
+      },
+      {
+        id: 'double',
+        transform: (events) =>
+          events.flatMap((event) => [
+            event,
+            {
+              ...event,
+              pitch: event.pitch - 2,
+              startBeat: event.startBeat + event.durationBeats / 2,
+              durationBeats: event.durationBeats / 2,
+              endBeat: event.startBeat + event.durationBeats,
+            },
+          ]),
+      },
+      {
+        id: 'broken',
+        transform: () => {
+          throw new Error('boom');
+        },
+      },
+    ]);
+    expect(player.getTimeline().events).toHaveLength(8);
+    expect(player.getTimeline().events[0].pitch).toBe(72);
+    expect(player.getTimeline().events[0].velocity).toBe(0.3);
+    player.play();
+    expect(fake.notes[0].pitch).toBe(72);
+    expect(fake.notes[0].velocity).toBe(0.3);
+
+    // Invalid transformer output is discarded instead of breaking playback.
+    player.setPlaybackTransformers([
+      { id: 'invalid', transform: () => [{ pitch: Number.NaN, startBeat: 0, durationBeats: 1 } as never] },
+    ]);
+    expect(player.getTimeline().events).toHaveLength(4);
   });
 
   it('previews a single note without changing transport state', () => {

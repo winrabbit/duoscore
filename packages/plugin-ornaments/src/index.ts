@@ -1,5 +1,6 @@
 import type { Note, Score, Selection, ViewMode } from '@duoscore/core';
 import type { EditorExtension, EditorExtensionApi } from '@duoscore/editor';
+import type { PlaybackContext, PlaybackEvent } from '@duoscore/player';
 import type { MeasureBox, NoteBox, RenderExtensionContext } from '@duoscore/render';
 
 export const PLUGIN_ID = 'duoscore.ornaments';
@@ -418,6 +419,223 @@ function renderOverlay(context: RenderExtensionContext): string {
   return `<g class="ds-ornaments-overlay">${parts.join('')}</g>`;
 }
 
+const SCALE_SEMITONES = [0, 2, 4, 5, 7, 9, 11] as const;
+const SPELLING_ACCIDENTAL_OFFSET: Record<string, number> = { '': 0, n: 0, '#': 1, b: -1, '##': 2, bb: -2 };
+
+function mod12(value: number): number {
+  return ((value % 12) + 12) % 12;
+}
+
+function scalePcsFor(key: number): Set<number> {
+  const k = mod12(Math.round(key));
+  return new Set(SCALE_SEMITONES.map((semi) => mod12(k + semi)));
+}
+
+function walkScalePitch(start: number, scalePcs: Set<number>, direction: 1 | -1): number {
+  let current = start + direction;
+  for (let step = 0; step < 12; step++) {
+    if (current >= 0 && current <= 127 && scalePcs.has(mod12(current))) return current;
+    current += direction;
+  }
+  return start;
+}
+
+function scaleNeighborPitch(note: Note | undefined, pitch: number, key: number, direction: 1 | -1): number {
+  const scalePcs = scalePcsFor(key);
+  const spelling = note?.spelling;
+  if (spelling) {
+    const degreeIndex = Math.min(6, Math.max(0, Math.round(spelling.degree) - 1));
+    const accidentalOffset = SPELLING_ACCIDENTAL_OFFSET[spelling.accidental] ?? 0;
+    let neighborDegree = degreeIndex + direction;
+    let octave = spelling.octave;
+    if (neighborDegree > 6) {
+      neighborDegree = 0;
+      octave += 1;
+    } else if (neighborDegree < 0) {
+      neighborDegree = 6;
+      octave -= 1;
+    }
+    const k = mod12(Math.round(key));
+    const natural = 60 + k + octave * 12 + SCALE_SEMITONES[neighborDegree] + accidentalOffset;
+    if (natural >= 0 && natural <= 127) return natural;
+  }
+
+  const pc = mod12(pitch);
+  if (scalePcs.has(pc)) {
+    return walkScalePitch(pitch, scalePcs, direction);
+  }
+  // Chromatic note (temporary accidental): keep the neighbor diatonic to its
+  // resolved scale degree, preserving the sharp/flat alteration.
+  const naturalBelow = pitch - 1;
+  const naturalAbove = pitch + 1;
+  if (scalePcs.has(mod12(naturalBelow))) {
+    const base = naturalBelow;
+    if (direction === 1) return walkScalePitch(base, scalePcs, 1) + 1;
+    return walkScalePitch(base, scalePcs, -1);
+  }
+  if (scalePcs.has(mod12(naturalAbove))) {
+    const base = naturalAbove;
+    if (direction === -1) return walkScalePitch(base, scalePcs, -1) - 1;
+    return walkScalePitch(base, scalePcs, 1);
+  }
+  return walkScalePitch(pitch, scalePcs, direction);
+}
+
+function slurNoteIndices(notes: Note[]): Set<number> {
+  const indices = new Set<number>();
+  let start = -1;
+  for (let i = 0; i < notes.length; i++) {
+    const data = readNoteData(notes[i]);
+    if (data.slurStart) start = i;
+    if (start >= 0 && data.slurEnd && i > start) {
+      for (let index = start; index <= i; index++) indices.add(index);
+      start = -1;
+    }
+  }
+  return indices;
+}
+
+function clampPitch(pitch: number): number {
+  return Math.min(127, Math.max(0, pitch));
+}
+
+function ornamentPlaybackEvents(
+  event: PlaybackEvent,
+  note: Note | undefined,
+  kind: OrnamentKind,
+  durationBeats: number,
+  velocity: number,
+  key: number,
+): PlaybackEvent[] {
+  const main = event.pitch;
+  const upper = scaleNeighborPitch(note, main, key, 1);
+  const lower = scaleNeighborPitch(note, main, key, -1);
+  const makePiece = (
+    pitch: number,
+    offset: number,
+    duration: number,
+    pieceVelocity: number,
+    first: boolean,
+  ): PlaybackEvent => {
+    const piece: PlaybackEvent = {
+      noteIndex: event.noteIndex,
+      noteIndices: [...event.noteIndices],
+      pitch: clampPitch(pitch),
+      startBeat: event.startBeat + offset,
+      durationBeats: Math.max(0.02, duration),
+      endBeat: event.startBeat + offset + Math.max(0.02, duration),
+      velocity: pieceVelocity,
+    };
+    if (first && event.gracePitch !== undefined) {
+      piece.gracePitch = event.gracePitch;
+      if (event.graceDurationBeats !== undefined) piece.graceDurationBeats = event.graceDurationBeats;
+    }
+    return piece;
+  };
+  const pieces: PlaybackEvent[] = [];
+
+  if (kind === 'trill') {
+    const unit = Math.max(0.05, Math.min(0.125, durationBeats / 6));
+    const count = Math.max(2, Math.ceil(durationBeats / unit));
+    const actual = durationBeats / count;
+    for (let i = 0; i < count; i++) {
+      const pitch = i % 2 === 0 ? main : upper;
+      const pieceVelocity = i % 2 === 0 ? velocity : Math.min(1, velocity * 0.9);
+      pieces.push(makePiece(pitch, i * actual, actual * 0.94, pieceVelocity, i === 0));
+    }
+    return pieces;
+  }
+
+  if (kind === 'mordent') {
+    const pieceDuration = Math.min(0.11, Math.max(0.03, durationBeats / 4));
+    const remaining = Math.max(0.04, durationBeats - pieceDuration * 2);
+    const pattern: Array<[number, number]> = [
+      [main, pieceDuration],
+      [upper, pieceDuration],
+      [main, remaining],
+    ];
+    let offset = 0;
+    pattern.forEach(([pitch, duration], index) => {
+      pieces.push(
+        makePiece(pitch, offset, duration, index === 2 ? velocity : Math.min(1, velocity * 0.92), index === 0),
+      );
+      offset += duration;
+    });
+    return pieces;
+  }
+
+  // turn: upper -> main -> lower -> main
+  const pieceDuration = Math.min(0.09, Math.max(0.03, durationBeats / 5));
+  const remaining = Math.max(0.04, durationBeats - pieceDuration * 3);
+  const pattern: Array<[number, number]> = [
+    [upper, pieceDuration],
+    [main, pieceDuration],
+    [lower, pieceDuration],
+    [main, remaining],
+  ];
+  let offset = 0;
+  pattern.forEach(([pitch, duration], index) => {
+    pieces.push(makePiece(pitch, offset, duration, index === 3 ? velocity : Math.min(1, velocity * 0.9), index === 0));
+    offset += duration;
+  });
+  return pieces;
+}
+
+function playbackOrnaments(events: PlaybackEvent[], context: PlaybackContext): PlaybackEvent[] {
+  const notes = (context.score.tracks[context.trackIndex] ?? context.score.tracks[0])?.notes ?? [];
+  const slurIndices = slurNoteIndices(notes);
+  const transformed: PlaybackEvent[] = [];
+  for (const event of events) {
+    const note = notes[event.noteIndex];
+    const data = readNoteData(note);
+    const inSlur = event.noteIndices.some((index) => slurIndices.has(index));
+    if (!inSlur && isEmptyData(data)) {
+      transformed.push(event);
+      continue;
+    }
+    const initialVelocity = event.velocity ?? 0.8;
+    let velocity = initialVelocity;
+    let durationBeats = event.durationBeats;
+    const articulations = data.articulations ?? [];
+    const staccato = articulations.includes('staccato');
+    const marcato = articulations.includes('marcato');
+    if (staccato) {
+      durationBeats = Math.max(0.05, durationBeats * 0.5);
+    } else if (marcato) {
+      durationBeats = Math.max(0.05, durationBeats * 0.72);
+    } else if (inSlur && !data.ornament) {
+      // Legato slur: connect into the next note with a small overlap.
+      durationBeats += Math.min(0.08, Math.max(0.02, durationBeats * 0.05));
+    }
+    if (articulations.includes('accent')) velocity = Math.min(1, velocity + 0.15);
+    if (marcato) velocity = Math.min(1, velocity + 0.25);
+    if (articulations.includes('tenuto') && !staccato && !marcato) velocity = Math.min(1, velocity + 0.04);
+
+    if (data.ornament) {
+      transformed.push(
+        ...ornamentPlaybackEvents(
+          { ...event, velocity },
+          note,
+          data.ornament,
+          durationBeats,
+          velocity,
+          context.score.key,
+        ),
+      );
+    } else if (durationBeats !== event.durationBeats || velocity !== initialVelocity) {
+      transformed.push({
+        ...event,
+        durationBeats,
+        endBeat: event.startBeat + durationBeats,
+        velocity,
+      });
+    } else {
+      transformed.push(event);
+    }
+  }
+  return transformed.sort((a, b) => a.startBeat - b.startBeat || a.noteIndex - b.noteIndex);
+}
+
 function panelStyles(): string {
   return `
 .ds-orn-panel[hidden] {
@@ -515,6 +733,7 @@ export function createExtension(): EditorExtension {
       };
     },
     render: renderOverlay,
+    playback: playbackOrnaments,
   };
 }
 

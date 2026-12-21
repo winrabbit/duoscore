@@ -150,7 +150,7 @@ editor.destroy();
 当浏览器 Agent 必须操作真实界面时：
 
 - **选择器**：挂载根 `.ds-root`、工具栏 `.ds-toolbar`、谱面 `.ds-score`。
-- **工具栏动作**：`[data-action="play"]`、`stop`、`loop`、`rate`、`key`、`time`、`tempo`、`duration`、`dot`、`rest`、`tie`、`sharp`（切换升号变音记号）、`octave-down`、`octave-up`、`undo`、`redo`、`copy`、`paste`、`delete`、`transpose-down`、`transpose-up`、`title`、`composer`、`lyric`、`export`、`import`、`import-file`（隐藏文件选择框）、`grace`（切换倚音）、`grace-degree`（选择 `无` / `1`–`7`）、`input-method`（选择 `auto` / `jianpu` / `staff`）、`input-sound`（切换输入音符提示音）、`view-jianpu`、`view-staff`、`theme`、`lang`。
+- **工具栏动作**：`[data-action="play"]`、`stop`、`loop`、`rate`、`key`、`time`、`tempo`、`duration`、`dot`、`rest`、`tie`、`sharp`（切换升号变音记号）、`octave-down`、`octave-up`、`undo`、`redo`、`copy`、`paste`、`delete`、`transpose-down`、`transpose-up`、`title`、`composer`、`lyric`、`export`、`import`、`import-file`（隐藏文件选择框）、`grace`（切换倚音）、`grace-degree`（选择 `无` / `1`–`7`）、`input-method`（选择 `auto` / `jianpu` / `staff`）、`input-sound`（切换输入音符提示音）、`perform-extensions`（切换插件演奏记号）、`view-jianpu`、`view-staff`、`theme`、`lang`。
 - **音符**：`[data-note-index="N"] .ds-note-hit` 用于点击或拖选；活跃音符带 `.is-active`，正在播放的音符带 `.is-playing`。
 - **键盘**（聚焦 `.ds-score`；输入法默认跟随视图）：**简谱输入法**下 `1`–`7` 输入音级、`G` 切换倚音；**五线谱输入法**下 `C D E F G A B` 输入自然音（C4 = 60；单独的 `G` 输入 G 音，`Shift+G` 切换倚音）。两种输入法均支持 `0` 休止、`.` 附点、`#` 切换升号（♯ 变音记号）、`←`/`→` 移动光标、`↑`/`↓` 八度、`-`/`=` 时值、`T` 连音、`L` 歌词输入、`Space` 播放/暂停、`Backspace`/`Delete` 删除、`Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z` 或 `Ctrl/Cmd+Y` 重做、`Ctrl/Cmd+C`/`V` 复制粘贴、`Ctrl/Cmd+A` 全选、`Escape` 清空选区。
 - **只读模式**（`readonly` 属性或 `readonly: true`）隐藏编辑控件并忽略编辑按键，但保留播放、点击定位与拖选循环。

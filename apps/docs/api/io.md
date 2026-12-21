@@ -76,9 +76,13 @@ Writes a Standard MIDI File (format 1):
 - Each score track becomes its own `MTrk` with a track-name meta event, acoustic grand piano program change, `noteOn`/`noteOff` events and an end-of-track event.
 - Consecutive tied notes of the same pitch are merged into one sustained note.
 - Trailing rests are preserved through the end-of-track timing.
+- `options.playbackTransformers` accepts plugin transformers (the same shape as `EditorExtension.playback` / `PlaybackTransformer`), so ornaments, articulations, octave marks, fermatas and tremolo are written as performed events and note velocities.
 
 ```ts
 const bytes = exportMIDI(score); // Uint8Array
+const performed = exportMIDI(score, {
+  playbackTransformers: [{ id: 'up', transform: (events) => events.map((e) => ({ ...e, pitch: e.pitch + 12 })) }],
+});
 const blob = new Blob([bytes], { type: 'audio/midi' });
 ```
 

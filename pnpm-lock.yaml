@@ -379,6 +379,9 @@ importers:
       '@duoscore/core':
         specifier: workspace:^
         version: link:../core
+      '@duoscore/player':
+        specifier: workspace:^
+        version: link:../player
       '@duoscore/render':
         specifier: workspace:^
         version: link:../render

@@ -1,6 +1,6 @@
 {
   "name": "@duoscore/plugin-pitch",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Official duoscore plugin for accidentals, octave markings and pitch spelling",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",

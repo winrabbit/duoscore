@@ -19,10 +19,25 @@ export interface PlaybackEvent {
   startBeat: number;
   durationBeats: number;
   endBeat: number;
+  /** Optional velocity (0–1); defaults to 0.8. */
+  velocity?: number;
   /** Optional grace note pitch (倚音) leading into this event. */
   gracePitch?: number;
   /** Grace note duration hint in quarter-note beats (defaults to 0.125). */
   graceDurationBeats?: number;
+}
+
+export interface PlaybackContext {
+  score: Score;
+  trackIndex: number;
+  tempo: number;
+  totalBeats: number;
+}
+
+/** Plugin playback transformer: receives base sounding events and returns performed events. */
+export interface PlaybackTransformer {
+  id: string;
+  transform(events: PlaybackEvent[], context: PlaybackContext): PlaybackEvent[];
 }
 
 export interface Timeline {
@@ -58,8 +73,92 @@ export function normalizeLoopRange(
   return expanded;
 }
 
+function clonePlaybackEvent(event: PlaybackEvent): PlaybackEvent {
+  const copy: PlaybackEvent = {
+    noteIndex: event.noteIndex,
+    noteIndices: [...event.noteIndices],
+    pitch: event.pitch,
+    startBeat: event.startBeat,
+    durationBeats: event.durationBeats,
+    endBeat: event.endBeat,
+  };
+  if (event.velocity !== undefined) copy.velocity = event.velocity;
+  if (event.gracePitch !== undefined) {
+    copy.gracePitch = event.gracePitch;
+    if (event.graceDurationBeats !== undefined) copy.graceDurationBeats = event.graceDurationBeats;
+  }
+  return copy;
+}
+
+function normalizePlaybackEvent(value: unknown): PlaybackEvent | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const raw = value as Partial<PlaybackEvent>;
+  if (typeof raw.pitch !== 'number' || !Number.isFinite(raw.pitch) || raw.pitch < 0 || raw.pitch > 127) return null;
+  if (typeof raw.startBeat !== 'number' || !Number.isFinite(raw.startBeat) || raw.startBeat < 0) return null;
+  if (typeof raw.durationBeats !== 'number' || !Number.isFinite(raw.durationBeats) || raw.durationBeats <= 0) {
+    return null;
+  }
+  const noteIndex =
+    typeof raw.noteIndex === 'number' && Number.isFinite(raw.noteIndex) ? Math.max(0, Math.trunc(raw.noteIndex)) : 0;
+  const noteIndices = Array.isArray(raw.noteIndices)
+    ? raw.noteIndices.filter((item): item is number => typeof item === 'number' && Number.isFinite(item))
+    : [];
+  const event: PlaybackEvent = {
+    noteIndex,
+    noteIndices: noteIndices.length > 0 ? noteIndices.map((item) => Math.max(0, Math.trunc(item))) : [noteIndex],
+    pitch: raw.pitch,
+    startBeat: raw.startBeat,
+    durationBeats: raw.durationBeats,
+    endBeat: raw.startBeat + raw.durationBeats,
+  };
+  if (typeof raw.velocity === 'number' && Number.isFinite(raw.velocity)) {
+    event.velocity = Math.min(1, Math.max(0, raw.velocity));
+  }
+  if (
+    typeof raw.gracePitch === 'number' &&
+    Number.isFinite(raw.gracePitch) &&
+    raw.gracePitch >= 0 &&
+    raw.gracePitch <= 127
+  ) {
+    event.gracePitch = raw.gracePitch;
+    if (
+      typeof raw.graceDurationBeats === 'number' &&
+      Number.isFinite(raw.graceDurationBeats) &&
+      raw.graceDurationBeats > 0
+    ) {
+      event.graceDurationBeats = raw.graceDurationBeats;
+    }
+  }
+  return event;
+}
+
+/** Apply plugin playback transformers in order, isolating invalid output or exceptions. */
+export function applyPlaybackTransformers(
+  events: PlaybackEvent[],
+  context: PlaybackContext,
+  transformers: PlaybackTransformer[],
+): PlaybackEvent[] {
+  let current = events;
+  for (const transformer of transformers) {
+    try {
+      const transformed = transformer.transform(current.map(clonePlaybackEvent), context);
+      if (!Array.isArray(transformed)) continue;
+      const normalized: PlaybackEvent[] = [];
+      for (const item of transformed) {
+        const event = normalizePlaybackEvent(item);
+        if (event) normalized.push(event);
+      }
+      if (normalized.length === 0 && transformed.length > 0) continue;
+      current = normalized;
+    } catch {
+      /* isolate broken playback transformer */
+    }
+  }
+  return current;
+}
+
 /** Convert a score into an absolute timeline measured in quarter-note beats. */
-export function buildTimeline(score: Score, trackIndex = 0): Timeline {
+export function buildTimeline(score: Score, trackIndex = 0, transformers: PlaybackTransformer[] = []): Timeline {
   const track = score.tracks[trackIndex] ?? score.tracks[0];
   const trackNotes = track?.notes ?? [];
   const notes: TimelineNote[] = [];
@@ -116,10 +215,17 @@ export function buildTimeline(score: Score, trackIndex = 0): Timeline {
     i = j;
   }
 
+  const total = totalBeats(trackNotes);
+  const transformedEvents =
+    transformers.length > 0
+      ? applyPlaybackTransformers(events, { score, trackIndex, tempo: score.tempo, totalBeats: total }, transformers)
+      : events;
+  // A transformer (e.g. fermata) may hold the final note beyond the notated duration.
+  const performedTotal = transformedEvents.reduce((max, event) => Math.max(max, event.endBeat), total);
   return {
     notes,
-    events,
-    totalBeats: totalBeats(trackNotes),
+    events: transformedEvents,
+    totalBeats: performedTotal,
     tempo: score.tempo,
   };
 }

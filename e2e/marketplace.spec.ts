@@ -15,6 +15,14 @@ test.describe('plugin marketplace', () => {
     await expect(pluginButton).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.demo-editor .ds-orn-panel')).toBeVisible();
 
+    // Installed playback-capable plugins expose the Ext. playback toggle.
+    const performButton = page.locator('.demo-editor [data-action="perform-extensions"]');
+    await expect(performButton).toHaveAttribute('aria-pressed', 'true');
+    await performButton.click();
+    await expect(performButton).toHaveAttribute('aria-pressed', 'false');
+    await performButton.click();
+    await expect(performButton).toHaveAttribute('aria-pressed', 'true');
+
     // The demo preselects the first phrase; adding staccato marks all four notes.
     await page.locator('.demo-editor [data-orn-button="articulation:staccato"]').click();
     await expect(page.locator('.demo-editor .ds-orn-articulation')).toHaveCount(4);
@@ -38,6 +46,7 @@ test.describe('plugin marketplace', () => {
     await pluginCard.getByRole('button', { name: /Uninstall|卸载/ }).click();
     await expect(page.locator('.demo-editor [data-action="ext:duoscore.ornaments:open"]')).toHaveCount(0);
     await expect(page.locator('.demo-editor .ds-ornaments-overlay')).toHaveCount(0);
+    await expect(page.locator('.demo-editor [data-action="perform-extensions"]')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 

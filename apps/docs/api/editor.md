@@ -15,6 +15,7 @@ const editor = createEditor({
   view: 'auto', // 'auto' | 'jianpu' | 'staff' (auto: saved choice, default staff)
   inputMethod: 'auto', // 'auto' follows view | 'jianpu' (1–7) | 'staff' (C D E F G A B, C4 = 60)
   inputSound: true, // play a short preview tone when entering or repitching notes
+  performExtensions: true, // apply plugin playback marks (ornaments, octave marks, fermata, tremolo)
   lang: 'auto', // 'auto' | 'en' | 'zh' | code with a matching catalogue
   theme: 'auto', // 'auto' | 'light' | 'dark'
   readonly: false, // hide editing UI; keeps playback + loop selection
@@ -61,6 +62,7 @@ const editor = createEditor({
 | `setInputMethod(setting, { persist? })` / `getInputMethod()`                                         | Set input method: `'auto'` follows the view, `'jianpu'` uses `1`–`7`, `'staff'` uses `C D E F G A B`; toolbar selections persist to `duoscore.inputMethod` |
 | `getInputMethodSetting()`                                                                            | Read the configured setting (`'auto'` / `'jianpu'` / `'staff'`)                                                                                            |
 | `setInputSound(enabled, { persist? })` / `isInputSoundEnabled()`                                     | Enable/disable note-input preview sound; toolbar toggle persists to `duoscore.inputSound` (default `true`)                                                 |
+| `setPerformExtensions(enabled)` / `isPerformExtensionsEnabled()`                                     | Apply plugin `playback()` transformers during playback (default `true`); toolbar **Ext. playback** toggle appears when playback extensions are active      |
 | `setReadonly(bool)` / `isReadonly()`                                                                 | Toggle read-only mode in place                                                                                                                             |
 
 ### Configuration

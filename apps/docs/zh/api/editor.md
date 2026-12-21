@@ -11,6 +11,7 @@ const editor = createEditor({
   view: 'auto', // 'auto' | 'jianpu' | 'staff'（auto：读取已存偏好，默认五线谱）
   inputMethod: 'auto', // 'auto' 跟随视图 | 'jianpu'（1–7）| 'staff'（C D E F G A B，C4 = 60）
   inputSound: true, // 输入音符或改变音高时播放短提示音
+  performExtensions: true, // 播放时应用插件演奏记号（装饰音、八度、延长、震音）
   lang: 'auto', // 'auto' | 'en' | 'zh' | 自定义语言码
   theme: 'auto', // 'auto' | 'light' | 'dark'
   readonly: false, // 只读：隐藏编辑 UI，保留播放与选区循环
@@ -55,6 +56,7 @@ const editor = createEditor({
 | `setInputMethod(setting, { persist? })` / `getInputMethod()`                                         | 设置输入法：`'auto'` 跟随视图，`'jianpu'` 使用 `1`–`7`，`'staff'` 使用 `C D E F G A B`；工具栏选择会写入 `duoscore.inputMethod` |
 | `getInputMethodSetting()`                                                                            | 读取配置的输入法设置（`'auto'` / `'jianpu'` / `'staff'`）                                                                       |
 | `setInputSound(enabled, { persist? })` / `isInputSoundEnabled()`                                     | 开启/关闭输入音符提示音；工具栏切换会写入 `duoscore.inputSound`（默认 `true`）                                                  |
+| `setPerformExtensions(enabled)` / `isPerformExtensionsEnabled()`                                     | 播放时是否应用插件的 `playback()` 演奏转换（默认 `true`）；存在播放类扩展时工具栏显示**插件演奏**开关                           |
 | `setReadonly(bool)` / `isReadonly()`                                                                 | 动态切换只读                                                                                                                    |
 
 ### 配置

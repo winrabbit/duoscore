@@ -28,6 +28,7 @@ export type DuoScoreElementAttribute =
   | 'view'
   | 'input-method'
   | 'input-sound'
+  | 'perform-extensions'
   | 'lang'
   | 'theme'
   | 'readonly'
@@ -66,7 +67,7 @@ type ElementEvent = (typeof ELEMENT_EVENTS)[number];
 /**
  * <duoscore-editor> Web Component.
  *
- * Attributes: view, input-method, input-sound, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled, import-enabled, export-enabled, theme-enabled, language-enabled.
+ * Attributes: view, input-method, input-sound, perform-extensions, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled, import-enabled, export-enabled, theme-enabled, language-enabled.
  * Events (bubbling CustomEvent): change, selectionChange, play, pause, stop, end,
  * loop, playStateChange, loopChange, viewChange, themeChange, languageChange,
  * cursorChange, playhead, rateChange.
@@ -77,6 +78,7 @@ export class DuoScoreElement extends HTMLElement {
       'view',
       'input-method',
       'input-sound',
+      'perform-extensions',
       'lang',
       'theme',
       'readonly',
@@ -128,6 +130,9 @@ export class DuoScoreElement extends HTMLElement {
         break;
       case 'input-sound':
         this.editor.setInputSound(newValue !== 'false');
+        break;
+      case 'perform-extensions':
+        this.editor.setPerformExtensions(newValue !== 'false');
         break;
       case 'lang':
         this.editor.setLanguage((newValue || 'auto') as LanguageSetting);
@@ -377,6 +382,14 @@ export class DuoScoreElement extends HTMLElement {
     return this.editor?.isInputSoundEnabled() ?? this.getAttribute('input-sound') !== 'false';
   }
 
+  setPerformExtensions(enabled: boolean): void {
+    this.editor?.setPerformExtensions(enabled);
+  }
+
+  isPerformExtensionsEnabled(): boolean {
+    return this.editor?.isPerformExtensionsEnabled() ?? this.getAttribute('perform-extensions') !== 'false';
+  }
+
   setLang(lang: LanguageSetting): void {
     this.editor?.setLanguage(lang);
   }
@@ -465,6 +478,9 @@ export class DuoScoreElement extends HTMLElement {
         ? (this.getAttribute('input-method') as InputMethodSetting)
         : undefined,
       inputSound: this.hasAttribute('input-sound') ? this.getAttribute('input-sound') !== 'false' : undefined,
+      performExtensions: this.hasAttribute('perform-extensions')
+        ? this.getAttribute('perform-extensions') !== 'false'
+        : undefined,
       lang: (this.getAttribute('lang') || 'auto') as LanguageSetting,
       theme: (this.getAttribute('theme') || 'auto') as ThemeSetting,
       readonly: this.isReadonlyAttribute(),

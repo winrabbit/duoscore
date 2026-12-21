@@ -56,7 +56,14 @@ import {
   type PNGExportOptions,
   type SVGExportOptions,
 } from '@duoscore/io';
-import { ScorePlayer, noteIndexAtTimelineBeat, type LoopRange } from '@duoscore/player';
+import {
+  ScorePlayer,
+  noteIndexAtTimelineBeat,
+  type LoopRange,
+  type PlaybackContext,
+  type PlaybackEvent,
+  type PlaybackTransformer,
+} from '@duoscore/player';
 import { renderScore, type RenderExtension, type WatermarkOptions, type WatermarkSetting } from '@duoscore/render';
 import {
   createTranslator,
@@ -136,6 +143,8 @@ export interface EditorConfig {
   inputMethod?: InputMethodSetting;
   /** Play a short preview sound when inserting notes or changing pitch. Defaults to `true` (or the stored preference). */
   inputSound?: boolean;
+  /** Apply plugin playback marks during playback (ornaments, articulations, octave marks, fermata, tremolo). Defaults to `true`. */
+  performExtensions?: boolean;
   lang?: LanguageSetting;
   theme?: ThemeSetting;
   readonly?: boolean;
@@ -235,6 +244,7 @@ const ICONS = {
   sharp: '<span aria-hidden="true" style="font-size:16px;font-weight:700;line-height:1;letter-spacing:-0.5px">♯</span>',
   sound:
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  perform: '<span aria-hidden="true" style="font-size:14px;font-weight:700;line-height:1">♫</span>',
   muted:
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>',
   grace:
@@ -331,6 +341,7 @@ export class DuoScoreEditor {
   >();
   private readonly extensionDisposables = new Set<() => void>();
   private readonly extensionOwnedDisposers = new Map<string, Set<() => void>>();
+  private performExtensions = true;
   private ready = false;
 
   private score: Score;
@@ -394,6 +405,7 @@ export class DuoScoreEditor {
     this.translator = createTranslator(this.resolveEffectiveLanguage(), config.catalogs);
     this.resolvedTheme = this.resolveEffectiveTheme();
     this.followPlayback = config.followPlayback !== false;
+    this.performExtensions = config.performExtensions !== false;
     this.importEnabled = config.importEnabled !== false;
     this.exportEnabled = config.exportEnabled !== false;
     this.applyWatermarkSetting(config.watermark);
@@ -421,9 +433,11 @@ export class DuoScoreEditor {
     this.player = new ScorePlayer({ rate: config.rate ?? 1, intervalMs: 25, lookaheadMs: 200, leadInMs: 40 });
     this.rate = this.player.getRate();
     this.bindPlayer();
-    this.player.setScore(this.score, 0);
 
     this.activateConfiguredExtensions(config.extensions);
+    this.syncPlaybackTransformers();
+    this.player.setScore(this.score, 0);
+
     this.renderToolbar();
     this.renderScore();
 
@@ -519,6 +533,22 @@ export class DuoScoreEditor {
 
   isInputSoundEnabled(): boolean {
     return this.inputSound;
+  }
+
+  /** Enable/disable applying plugin playback marks (ornaments, articulations, octave marks, fermata, tremolo). */
+  setPerformExtensions(enabled: boolean): void {
+    const next = !!enabled;
+    if (next === this.performExtensions) {
+      this.syncToolbar();
+      return;
+    }
+    this.performExtensions = next;
+    this.syncPlaybackTransformers();
+    this.syncToolbar();
+  }
+
+  isPerformExtensionsEnabled(): boolean {
+    return this.performExtensions;
   }
 
   private applyView(next: ViewMode): void {
@@ -777,7 +807,10 @@ export class DuoScoreEditor {
     options: ScoreExportOptions = {},
   ): string | Uint8Array | Promise<Uint8Array> {
     if (format === 'musicxml') return scoreToMusicXML(this.score);
-    if (format === 'midi') return scoreToMIDI(this.score);
+    if (format === 'midi') {
+      const transformers = this.playbackTransformers();
+      return scoreToMIDI(this.score, transformers.length > 0 ? { playbackTransformers: transformers } : {});
+    }
     if (format === 'svg') return this.exportSVG(options as SVGExportOptions);
     if (format === 'pdf') return this.exportPDF(options as PDFExportOptions);
     if (format === 'png') return this.exportPNG(options as PNGExportOptions);
@@ -841,11 +874,12 @@ export class DuoScoreEditor {
     if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
       return;
     }
+    const midiTransformers = format === 'midi' ? this.playbackTransformers() : [];
     const data =
       format === 'musicxml'
         ? scoreToMusicXML(this.score)
         : format === 'midi'
-          ? scoreToMIDI(this.score)
+          ? scoreToMIDI(this.score, midiTransformers.length > 0 ? { playbackTransformers: midiTransformers } : {})
           : scoreToJSON(this.score, true);
     const extension = format === 'musicxml' ? 'musicxml' : format === 'midi' ? 'mid' : 'json';
     const mime =
@@ -1492,6 +1526,18 @@ export class DuoScoreEditor {
         )}</span></button>`,
       );
     }
+    if (this.hasPlaybackExtensions()) {
+      const performHint = this.performExtensions
+        ? t('toolbar.performExtensionsOnHint')
+        : t('toolbar.performExtensionsOffHint');
+      parts.push(
+        `<button type="button" class="ds-btn" data-action="perform-extensions" aria-pressed="${this.performExtensions}" title="${esc(
+          performHint,
+        )}" aria-label="${esc(performHint)}">${ICONS.perform}<span class="ds-btn-label">${esc(
+          t('toolbar.performExtensions'),
+        )}</span></button>`,
+      );
+    }
     parts.push(
       `<div class="ds-segmented" role="group" aria-label="${esc(t('toolbar.view'))}">
         <button type="button" class="ds-seg-btn" data-action="view-staff" aria-pressed="${this.view === 'staff'}">${esc(
@@ -1636,6 +1682,19 @@ export class DuoScoreEditor {
         inputSoundBtn.setAttribute('aria-label', soundHint);
         inputSoundBtn.innerHTML = `${this.inputSound ? ICONS.sound : ICONS.muted}<span class="ds-btn-label">${esc(
           t('toolbar.inputSound'),
+        )}</span>`;
+      }
+
+      const performBtn = q<HTMLButtonElement>('[data-action="perform-extensions"]');
+      if (performBtn) {
+        performBtn.setAttribute('aria-pressed', String(this.performExtensions));
+        const performHint = this.performExtensions
+          ? t('toolbar.performExtensionsOnHint')
+          : t('toolbar.performExtensionsOffHint');
+        performBtn.title = performHint;
+        performBtn.setAttribute('aria-label', performHint);
+        performBtn.innerHTML = `${ICONS.perform}<span class="ds-btn-label">${esc(
+          t('toolbar.performExtensions'),
         )}</span>`;
       }
 
@@ -1883,6 +1942,7 @@ export class DuoScoreEditor {
     if (this.destroyed) throw new Error('Editor has been destroyed');
     this.activateExtension(extension);
     if (!this.extensionApis.has(extension.id)) return () => undefined;
+    this.syncPlaybackTransformers();
     if (this.ready) {
       this.renderToolbar();
       this.renderScore();
@@ -1899,6 +1959,7 @@ export class DuoScoreEditor {
     const index = this.activeExtensions.findIndex((extension) => extension.id === extensionId);
     if (index >= 0) this.activeExtensions.splice(index, 1);
     this.extensionApis.delete(extensionId);
+    this.syncPlaybackTransformers();
     if (this.ready && !this.destroyed) {
       this.renderToolbar();
       this.renderScore();
@@ -1936,6 +1997,36 @@ export class DuoScoreEditor {
       const index = this.activeExtensions.findIndex((item) => item.id === extension.id);
       if (index >= 0) this.activeExtensions.splice(index, 1);
     }
+    this.syncPlaybackTransformers();
+  }
+
+  private hasPlaybackExtensions(): boolean {
+    return this.activeExtensions.some((extension) => typeof extension.playback === 'function');
+  }
+
+  private activePlaybackTransformers(): PlaybackTransformer[] {
+    return this.activeExtensions
+      .filter((extension) => typeof extension.playback === 'function')
+      .map((extension) => ({
+        id: extension.id,
+        transform: (events: PlaybackEvent[], context: PlaybackContext) => {
+          try {
+            return extension.playback!(events, context);
+          } catch (error) {
+            this.emitExtensionError(extension.id, 'playback', error);
+            return events;
+          }
+        },
+      }));
+  }
+
+  private playbackTransformers(): PlaybackTransformer[] {
+    return this.performExtensions ? this.activePlaybackTransformers() : [];
+  }
+
+  private syncPlaybackTransformers(): void {
+    if (!this.player) return;
+    this.player.setPlaybackTransformers(this.playbackTransformers());
   }
 
   private cleanupExtensionRegistrations(extensionId: string): void {
@@ -2697,6 +2788,10 @@ export class DuoScoreEditor {
         break;
       case 'input-sound':
         this.setInputSound(!this.inputSound, { persist: true });
+        this.focusScore();
+        break;
+      case 'perform-extensions':
+        this.setPerformExtensions(!this.performExtensions);
         this.focusScore();
         break;
       case 'grace':

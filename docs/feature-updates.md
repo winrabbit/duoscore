@@ -265,3 +265,15 @@ editor.downloadPDF();
 - **发布**：基础包与 `@duoscore/plugins` 版本升至 `0.3.1`；新增 `@duoscore/plugin-pitch@0.1.0`、`@duoscore/plugin-duration@0.1.0` 首次发布。
 - **发布**：基础包与 `@duoscore/plugins` 版本升至 `0.3.2`（包含 `editor@0.3.2` 补发），官方插件 `@duoscore/plugin-ornaments@0.1.1`、`@duoscore/plugin-pitch@0.1.1`、`@duoscore/plugin-duration@0.1.1` 发布，共 11 个 `@duoscore/*` 包。
 - **插件记号防遮挡**：当存在扩展叠加层时，简谱/五线谱自动增加行上下留白；`15mb` / `8vb` 等低八度记号移到歌词下方绘制并限制在行内，`8va` / 延长记号 / 装饰音 / 连线在简谱中改到音符上方留白区域，避免与歌词、八度点或相邻行重叠。
+
+## 28. 插件记号播放生效
+
+- **通用播放转换钩子**：`PlaybackEvent` 新增可选 `velocity`；`@duoscore/player` 新增 `PlaybackContext`、`PlaybackTransformer` 与 `applyPlaybackTransformers()`，在 `buildTimeline()` 生成基础事件后按顺序应用转换器，保留 `noteIndex` / `noteIndices` 以保证高亮、滚动、循环跟练对齐；异常或非法输出被隔离并回退到转换前事件；转换后的延长音（如延长记号）会扩展时间轴总时长。
+- **`EditorExtension.playback`**：编辑器扩展可提供 `playback(events, context)` 转换器；`DuoScoreEditor` 自动把当前活动扩展传入 `ScorePlayer`，运行时注册/卸载时同步更新；新增 `performExtensions` 配置（默认 `true`）、`setPerformExtensions(enabled)` / `isPerformExtensionsEnabled()` 与工具栏**插件演奏 / Ext. playback**开关（存在播放类扩展时显示，只读模式也可切换）；`<duoscore-editor>` 新增 `perform-extensions` 属性与同名方法，React 新增 `performExtensions` prop 与 ref 方法。
+- **官方插件演奏**：
+  - `duoscore.ornaments`：断奏缩短时值、重音/强重音力度、保持音饱满时值、连音线连奏（少量重叠），颤音/波音/回音展开并按当前调号与临时变音/显式拼写选择上下辅助音；
+  - `duoscore.pitch`：`8va` / `8vb` / `15ma` / `15mb` 播放时移高/移低八度（含倚音，限制在 MIDI 0–127）；
+  - `duoscore.duration`：延长记号按 1.5 倍延长时值（末音可延长到时间轴末尾之后），震音按 1–3 道斜线展开为对应细分重复音。
+- **MIDI 导出同步**：`exportMIDI(score, { playbackTransformers })` 按演奏事件（音高、时值、力度、倚音）写入 MIDI；编辑器 `exportMIDI()` / `exportScore('midi')` / 下载 MIDI 自动使用当前启用插件转换，MusicXML 仍保留记谱数据。
+- **面板与元数据**：三个官方插件版本升至 `0.1.2`，manifest 增加 `playback` 能力与 `editor >=0.3.3` 兼容要求；基础包与 `@duoscore/plugins` 版本升至 `0.3.3`。
+- **测试与文档**：新增播放器转换隔离/力度测试、编辑器运行时扩展播放与开关测试、三个插件播放测试、MIDI 转换导出测试（共 142 项单元测试）；同步扩展、Editor/IO/Embed/React API、Web Component、AI Agent 文档、`AGENTS.md`、中英文 README 与落地页特性文案。

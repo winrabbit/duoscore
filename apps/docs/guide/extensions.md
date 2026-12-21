@@ -187,12 +187,13 @@ const editor = createEditor({
 
 ### `EditorExtension`
 
-| Field              | Description                                                                        |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `id`               | Namespace id validated with `isValidExtensionNamespace`; must be unique per editor |
-| `name` / `version` | Optional metadata for host UI and diagnostics                                      |
-| `activate(api)`    | Called once when attached; may return a cleanup function                           |
-| `render(context)`  | Optional SVG overlay renderer, same context as render extensions                   |
+| Field                       | Description                                                                                                                                                                                                                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                        | Namespace id validated with `isValidExtensionNamespace`; must be unique per editor                                                                                                                                                                                          |
+| `name` / `version`          | Optional metadata for host UI and diagnostics                                                                                                                                                                                                                               |
+| `activate(api)`             | Called once when attached; may return a cleanup function                                                                                                                                                                                                                    |
+| `render(context)`           | Optional SVG overlay renderer, same context as render extensions                                                                                                                                                                                                            |
+| `playback(events, context)` | Optional playback transformer: receives base sounding events (`noteIndex`, `noteIndices`, `pitch`, `startBeat`, `durationBeats`, `endBeat`, optional `velocity`, `gracePitch`) and returns performed events. Errors are isolated via `extensionError` (`phase: 'playback'`) |
 
 ### `EditorExtensionApi`
 
@@ -282,4 +283,4 @@ Official plugins:
 - `@duoscore/plugin-pitch` (`duoscore.pitch`) — accidentals (sharp, flat, natural, double sharp, double flat), octave markings (8va, 8vb, 15ma, 15mb) and explicit pitch spelling via `note.spelling`, stored under `note.extensions['duoscore.pitch']`.
 - `@duoscore/plugin-duration` (`duoscore.duration`) — double dots, fermatas, tremolo slashes and tie controls, stored under `note.extensions['duoscore.duration']`.
 
-All three render in both staff and jianpu views and include reversible toolbar/panel actions.
+All three render in both staff and jianpu views and include reversible toolbar/panel actions. Their performance markings are also applied during playback (`EditorExtension.playback`): articulations (staccato/tenuto/accent/marcato), ornaments (trill/mordent/turn using the current key and accidentals), legato slurs, octave marks (`8va`/`8vb`/`15ma`/`15mb`), fermatas and tremolo. Disable this with `performExtensions: false`, `editor.setPerformExtensions(false)`, or the toolbar **Ext. playback** toggle when playback transformers are present. MIDI export follows the same enabled performance transform, while MusicXML keeps the notated score data.

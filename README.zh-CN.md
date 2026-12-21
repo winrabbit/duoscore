@@ -19,7 +19,7 @@
 - **六种格式导入导出**：工具栏或 `importFile()` 可导入 JSON、MusicXML、MIDI；编辑器、Web Component 与 React ref 可导出 JSON、MusicXML、MIDI、SVG、PNG、PDF（支持水印）。
 - **随处嵌入，API 可控**：复制 `dist` CDN 单文件接入 Shadow DOM 隔离的 `<duoscore-editor>`，或通过 npm 在 React / Vue / 原生 JS 中使用，亦提供 iframe `postMessage` 桥接。导入导出、明暗模式/语言、水印与只读模式均可通过属性或运行时 API 开关；关闭明暗或语言开关后自动跟随系统配色与浏览器语言。
 - **默认双语与明暗主题**：内置中英文案，自动检测浏览器语言并记忆；明暗主题由 CSS 变量驱动，可覆盖品牌色。
-- **Open-core 扩展 API 与插件市场**：`Score.extensions` / `Track.extensions` / `Note.extensions` 按命名空间保留带版本号的 JSON 扩展数据；提供渲染叠加层钩子（`RenderExtension`、小节盒）与编辑器扩展（`EditorExtension` 工具栏动作、面板、样式、可撤销乐谱更新）。插件通过 `@duoscore/plugins` 运行时安装（manifest 校验、注册表加载、SHA-256 校验、版本兼容检查），官方[插件市场](https://duoscore.codists.space/marketplace/)提供装饰音与演奏法插件等。商业 Studio 能力可作为独立协议包发布，详见[扩展机制与 `Score.extensions`](./apps/docs/zh/guide/extensions.md)。
+- **Open-core 扩展 API 与插件市场**：`Score.extensions` / `Track.extensions` / `Note.extensions` 按命名空间保留带版本号的 JSON 扩展数据；提供渲染叠加层钩子（`RenderExtension`、小节盒）、编辑器扩展（`EditorExtension` 工具栏动作、面板、样式、可撤销乐谱更新）与播放转换钩子（`playback(events, context)`）。已安装插件的记号会在播放时自动生效——演奏法（断奏/保持音/重音/强重音）、装饰音（颤音/波音/回音，按当前调号与临时变音选择辅助音）、连音线连奏、八度记号（`8va`/`8vb`/`15ma`/`15mb`）、延长记号与震音——MIDI 导出同步应用演奏转换；可通过 `performExtensions: false`、`setPerformExtensions()` 或工具栏**插件演奏**开关切换。插件通过 `@duoscore/plugins` 运行时安装（manifest 校验、注册表加载、SHA-256 校验、版本兼容检查），官方[插件市场](https://duoscore.codists.space/marketplace/)提供装饰音、音高与时值类插件。商业 Studio 能力可作为独立协议包发布，详见[扩展机制与 `Score.extensions`](./apps/docs/zh/guide/extensions.md)。
 
 ## 快速开始
 
@@ -39,6 +39,7 @@ const editor = createEditor({
   view: 'auto', // 'staff' | 'jianpu' | 'auto'（记住上次选择）
   inputMethod: 'auto', // 'auto' 跟随视图 | 'jianpu'（1–7）| 'staff'（C D E F G A B）
   inputSound: true, // 输入音符或改变音高时播放短提示音
+  performExtensions: true, // 播放时应用插件演奏记号（装饰音、八度、延长、震音）
   lang: 'auto', // auto | en | zh
   theme: 'auto', // auto | light | dark
   importEnabled: true,
@@ -53,7 +54,7 @@ editor.attachAudioElement(audioEl); // 可选：跟随外部音频时钟
 editor.play();
 ```
 
-工具栏导入导出与自动化 API：`await editor.importFile(file)` 支持 `.json` / `.musicxml` / `.xml` / `.mid` / `.midi`；`editor.downloadScore('svg' | 'png' | 'pdf' | 'musicxml' | 'midi' | 'json')` 触发浏览器下载并携带当前水印；运行时开关包括 `setImportEnabled()`、`setExportEnabled()`、`setThemeEnabled()`、`setLanguageEnabled()`、`setReadonly()`、`setWatermarkEnabled()` 与 `setFollowPlayback()`。
+工具栏导入导出与自动化 API：`await editor.importFile(file)` 支持 `.json` / `.musicxml` / `.xml` / `.mid` / `.midi`；`editor.downloadScore('svg' | 'png' | 'pdf' | 'musicxml' | 'midi' | 'json')` 触发浏览器下载并携带当前水印；运行时开关包括 `setImportEnabled()`、`setExportEnabled()`、`setThemeEnabled()`、`setLanguageEnabled()`、`setPerformExtensions()`、`setReadonly()`、`setWatermarkEnabled()` 与 `setFollowPlayback()`；无头导出可通过 `exportMIDI(score, { playbackTransformers })` 应用同样的演奏转换。
 
 ### 一条脚本标签（CDN / Web Component）
 
@@ -71,7 +72,7 @@ el.addEventListener('change', (e) => save(e.detail.score));
 el.addEventListener('selectionChange', (e) => console.log(e.detail.selection));
 ```
 
-元素属性包括 `view`、`lang`、`theme`、`readonly`、`import-enabled`、`export-enabled`、`theme-enabled`、`language-enabled`、`watermark` 与 `watermark-enabled`；方法镜像编辑器 API（`importFile`、`exportSVG`、`exportPNG`、`exportPDF`、`setWatermark`、`setExternalPlayhead`、`attachAudioElement` 等）。
+元素属性包括 `view`、`input-method`、`input-sound`、`perform-extensions`、`lang`、`theme`、`readonly`、`import-enabled`、`export-enabled`、`theme-enabled`、`language-enabled`、`watermark` 与 `watermark-enabled`；方法镜像编辑器 API（`importFile`、`exportSVG`、`exportPNG`、`exportPDF`、`setWatermark`、`setPerformExtensions`、`setExternalPlayhead`、`attachAudioElement` 等）。
 
 ### React
 
@@ -118,9 +119,9 @@ Read AGENTS.md first. Use @duoscore/core for score data, @duoscore/io for JSON/M
 | [`@duoscore/editor`](./packages/editor)                     | 框架无关编辑器、工具栏、导入导出、水印、只读、外部同步、i18n/主题开关     |
 | [`@duoscore/io`](./packages/io)                             | JSON、MusicXML、MIDI、SVG、PNG 与 PDF 导入导出                            |
 | [`@duoscore/plugins`](./packages/plugins)                   | 插件 manifest 校验、注册表加载、SHA-256 校验与运行时插件管理器            |
-| [`@duoscore/plugin-ornaments`](./packages/plugin-ornaments) | 官方插件：装饰音、演奏法与连音线（五线谱 + 简谱）                         |
-| [`@duoscore/plugin-pitch`](./packages/plugin-pitch)         | 官方插件：变音记号、八度记号与显式音高拼写                                |
-| [`@duoscore/plugin-duration`](./packages/plugin-duration)   | 官方插件：复附点、延长记号、震音与延音线控制                              |
+| [`@duoscore/plugin-ornaments`](./packages/plugin-ornaments) | 官方插件：装饰音、演奏法与连音线（五线谱 + 简谱，支持播放演奏）           |
+| [`@duoscore/plugin-pitch`](./packages/plugin-pitch)         | 官方插件：变音记号、八度记号/播放移调与显式音高拼写                       |
+| [`@duoscore/plugin-duration`](./packages/plugin-duration)   | 官方插件：复附点、延长记号/震音播放与延音线控制                           |
 | [`@duoscore/embed`](./packages/embed)                       | `<duoscore-editor>` Web Component、`attachIframeBridge`、IIFE 单文件      |
 | [`@duoscore/react`](./packages/react)                       | React 绑定组件与 ref API                                                  |
 
@@ -172,7 +173,7 @@ pnpm deploy:npm    # 仅发布 npm 包（按依赖顺序）
 
 ## 当前进度
 
-当前发布版本：**`0.3.2`**。
+当前发布版本：**`0.3.3`**。
 
 - **已完成**：简谱/五线谱双视图共享一个 `Score`，带印刷谱头部、增时线与连续选区色带；core Command/历史栈、移调、选区与示例曲（欢乐颂 / 铃儿响叮当 / 小星星 / 弥渡山歌）；键盘优先编辑（简谱 1–7 / 五线谱 C–B 双输入法与自动/简谱/五线谱切换、可选输入音效、歌曲名称/作者、歌词、高低八度按钮、多选复制粘贴、带 1–7 音级下拉的倚音、`#` 升号变音记号）；AudioContext 播放、循环、变速、帧同步光标，以及外部音频/乐器同步与自动滚动；只读模式；导入 JSON/MusicXML/MIDI；导出 JSON/MusicXML/MIDI/SVG/PNG/PDF；可选水印；导入导出、明暗/语言（关闭后跟随系统）、只读、水印与自动滚动 API 开关；中英 i18n 与明暗主题；落地页（本地持久化在线 Demo）与双语文档站；`@duoscore/embed` Web Component / IIFE 产物与 `@duoscore/react`。
 - **暂未包含**：OMR 或图片/PDF 曲谱导入、MIDI 实时录制、六线谱、和弦堆叠、多声部精细排版、账号与云存储；SoundFont 完整采样接入仍在路线图中（当前可注入自定义 `InstrumentSource`）。

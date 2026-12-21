@@ -1,6 +1,6 @@
 {
   "name": "@duoscore/io",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Import and export helpers for duoscore: JSON, MusicXML, MIDI, SVG, PNG and PDF",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",
@@ -34,6 +34,7 @@
   },
   "dependencies": {
     "@duoscore/core": "workspace:^",
+    "@duoscore/player": "workspace:^",
     "@duoscore/render": "workspace:^"
   },
   "keywords": [

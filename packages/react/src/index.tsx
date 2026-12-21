@@ -29,6 +29,8 @@ export interface DuoScoreProps {
   inputMethod?: InputMethodSetting;
   /** Play a short preview sound when entering/repitching notes (default true). */
   inputSound?: boolean;
+  /** Apply plugin performance markings during playback (default true). */
+  performExtensions?: boolean;
   lang?: LanguageSetting;
   theme?: ThemeSetting;
   readonly?: boolean;
@@ -113,6 +115,8 @@ export interface DuoScoreHandle {
   getInputMethodSetting(): InputMethodSetting;
   setInputSound(enabled: boolean, options?: { persist?: boolean }): void;
   isInputSoundEnabled(): boolean;
+  setPerformExtensions(enabled: boolean): void;
+  isPerformExtensionsEnabled(): boolean;
   setLanguage(lang: LanguageSetting): void;
   setTheme(theme: ThemeSetting): void;
   setReadonly(readonly: boolean): void;
@@ -141,6 +145,7 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       view: propsRef.current.view,
       inputMethod: propsRef.current.inputMethod,
       inputSound: propsRef.current.inputSound,
+      performExtensions: propsRef.current.performExtensions,
       lang: propsRef.current.lang,
       theme: propsRef.current.theme,
       readonly: propsRef.current.readonly,
@@ -199,6 +204,11 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
     const editor = editorRef.current;
     if (editor && props.inputSound !== undefined) editor.setInputSound(props.inputSound);
   }, [props.inputSound]);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && props.performExtensions !== undefined) editor.setPerformExtensions(props.performExtensions);
+  }, [props.performExtensions]);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -308,6 +318,8 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       getInputMethodSetting: () => editorRef.current?.getInputMethodSetting() ?? 'auto',
       setInputSound: (enabled, options) => editorRef.current?.setInputSound(enabled, options),
       isInputSoundEnabled: () => editorRef.current?.isInputSoundEnabled() ?? true,
+      setPerformExtensions: (enabled) => editorRef.current?.setPerformExtensions(enabled),
+      isPerformExtensionsEnabled: () => editorRef.current?.isPerformExtensionsEnabled() ?? true,
       setLanguage: (lang) => editorRef.current?.setLanguage(lang),
       setTheme: (theme) => editorRef.current?.setTheme(theme),
       setReadonly: (readonly) => editorRef.current?.setReadonly(readonly),

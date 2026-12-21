@@ -1,5 +1,6 @@
 import type { Note, NoteAccidental, Score, Selection } from '@duoscore/core';
 import type { EditorExtension, EditorExtensionApi } from '@duoscore/editor';
+import type { PlaybackContext, PlaybackEvent } from '@duoscore/player';
 import type { MeasureBox, NoteBox, RenderExtensionContext } from '@duoscore/render';
 
 export const PLUGIN_ID = 'duoscore.pitch';
@@ -28,6 +29,12 @@ const ACCIDENTAL_SYMBOL: Record<AccidentalKind, NoteAccidental> = {
   natural: 'n',
   'double-sharp': '##',
   'double-flat': 'bb',
+};
+const OTTAVA_OFFSET: Record<OttavaKind, number> = {
+  '8va': 12,
+  '8vb': -12,
+  '15ma': 24,
+  '15mb': -24,
 };
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11] as const;
 
@@ -335,6 +342,27 @@ function renderOttava(context: RenderExtensionContext): string {
   return parts.join('');
 }
 
+function playbackPitch(events: PlaybackEvent[], context: PlaybackContext): PlaybackEvent[] {
+  const notes = (context.score.tracks[context.trackIndex] ?? context.score.tracks[0])?.notes ?? [];
+  return events.map((event) => {
+    const data = readNoteData(notes[event.noteIndex]);
+    if (!data.ottava) return event;
+    const offset = OTTAVA_OFFSET[data.ottava];
+    const pitch = clamp(event.pitch + offset, 0, 127);
+    if (pitch === event.pitch) return event;
+    const shifted: PlaybackEvent = {
+      ...event,
+      noteIndices: [...event.noteIndices],
+      pitch,
+      endBeat: event.startBeat + event.durationBeats,
+    };
+    if (event.gracePitch !== undefined) {
+      shifted.gracePitch = clamp(event.gracePitch + offset, 0, 127);
+    }
+    return shifted;
+  });
+}
+
 function panelStyles(): string {
   return `
 .ds-pitch-panel[hidden] { display: none; }
@@ -422,6 +450,7 @@ export function createExtension(): EditorExtension {
       };
     },
     render: renderOttava,
+    playback: playbackPitch,
   };
 }
 

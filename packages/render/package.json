@@ -1,6 +1,6 @@
 {
   "name": "@duoscore/render",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Pure-function SVG rendering for duoscore (jianpu and staff views)",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",

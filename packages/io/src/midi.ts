@@ -1,4 +1,5 @@
-import { REST, createEmptyScore, createNote, createRest, normalizeKey, type Note, type Score } from '@duoscore/core';
+import { createEmptyScore, createNote, createRest, normalizeKey, type Note, type Score } from '@duoscore/core';
+import { buildTimeline, type PlaybackTransformer } from '@duoscore/player';
 
 const DEFAULT_DIVISION = 480;
 
@@ -104,72 +105,66 @@ function metaTrack(score: Score): number[] {
   return renderTrack(events, 0);
 }
 
-function noteTrack(track: { name: string; notes: Note[] }, division: number): number[] {
+function noteTrack(
+  score: Score,
+  trackIndex: number,
+  track: { name: string },
+  division: number,
+  playbackTransformers: PlaybackTransformer[],
+): number[] {
   const events: MidiEvent[] = [];
   const name = track.name || 'Track';
   const nameBytes = textBytes(name);
   events.push({ tick: 0, order: 0, bytes: [0xff, 0x03, ...encodeVLQ(nameBytes.length), ...nameBytes] });
   events.push({ tick: 0, order: 0, bytes: [0xc0, 0x00] }); // acoustic grand piano
 
-  // Precompute start beats so tied notes can skip their followers cleanly.
-  const starts: number[] = [];
-  let beat = 0;
-  for (const note of track.notes) {
-    starts.push(beat);
-    beat += note.duration;
-  }
-  const totalBeats = beat;
-
+  const timeline = buildTimeline(score, trackIndex, playbackTransformers);
   let maxTick = 0;
-  for (let i = 0; i < track.notes.length; i++) {
-    const note = track.notes[i];
-    if (note.pitch === REST) continue;
-    let durationBeats = note.duration;
-    let tie = !!note.tie;
-    let j = i;
-    while (tie && j + 1 < track.notes.length) {
-      const next = track.notes[j + 1];
-      if (next.pitch !== note.pitch || next.pitch === REST) break;
-      durationBeats += next.duration;
-      tie = !!next.tie;
-      j++;
-    }
-    const startTick = Math.round(starts[i] * division);
-    const endTick = Math.max(startTick + 1, Math.round((starts[i] + durationBeats) * division));
-    if (note.grace && note.grace.pitch !== REST) {
-      const graceTicks = Math.max(1, Math.round(division * (note.grace.duration ?? 0.125)));
+  for (const event of timeline.events) {
+    const startTick = Math.round(event.startBeat * division);
+    const endTick = Math.max(startTick + 1, Math.round(event.endBeat * division));
+    if (event.gracePitch !== undefined) {
+      const graceTicks = Math.max(1, Math.round(division * (event.graceDurationBeats ?? 0.125)));
       const graceStart = Math.max(0, startTick - graceTicks);
       const graceEnd = Math.max(graceStart + 1, startTick);
-      const gracePitch = Math.max(0, Math.min(127, Math.round(note.grace.pitch)));
+      const gracePitch = Math.max(0, Math.min(127, Math.round(event.gracePitch)));
       events.push({ tick: graceStart, order: 3, bytes: [0x90, gracePitch, 72] });
       events.push({ tick: graceEnd, order: 1, bytes: [0x80, gracePitch, 0] });
       maxTick = Math.max(maxTick, graceEnd);
     }
-    const pitch = Math.max(0, Math.min(127, Math.round(note.pitch)));
-    events.push({ tick: startTick, order: 2, bytes: [0x90, pitch, 88] });
+    const pitch = Math.max(0, Math.min(127, Math.round(event.pitch)));
+    const velocity = event.velocity === undefined ? 88 : Math.max(1, Math.min(127, Math.round(event.velocity * 127)));
+    events.push({ tick: startTick, order: 2, bytes: [0x90, pitch, velocity] });
     events.push({ tick: endTick, order: 1, bytes: [0x80, pitch, 0] });
     maxTick = Math.max(maxTick, endTick);
-    i = j;
   }
   // Include trailing rests in the end-of-track tick so silence can round-trip.
-  const trackEnd = Math.max(maxTick, Math.round(totalBeats * division));
+  const trackEnd = Math.max(maxTick, Math.round(timeline.totalBeats * division));
   return renderTrack(events, trackEnd);
 }
 
 export interface MidiExportOptions {
   /** Ticks per quarter note (default 480). */
   ticksPerQuarter?: number;
+  /** Optional plugin playback transformers (ornaments, octave marks, fermatas, tremolo). */
+  playbackTransformers?: PlaybackTransformer[];
 }
 
 /**
  * Export a score to a Standard MIDI File (format 1) as bytes.
  * The first track stores tempo, time signature and key signature; each score
  * track becomes its own MIDI track. Tied notes of the same pitch are merged.
+ * When `playbackTransformers` are provided, performed events (ornaments,
+ * articulations, octave marks, fermatas, tremolo) are written to the file.
  */
 export function exportMIDI(score: Score, options: MidiExportOptions = {}): Uint8Array {
   const division = Math.max(24, Math.min(0x7fff, Math.round(options.ticksPerQuarter ?? DEFAULT_DIVISION)));
   const tracks = score.tracks.length > 0 ? score.tracks : [{ name: 'Melody', notes: [] }];
-  const chunks: number[][] = [metaTrack(score), ...tracks.map((track) => noteTrack(track, division))];
+  const transformers = options.playbackTransformers ?? [];
+  const chunks: number[][] = [
+    metaTrack(score),
+    ...tracks.map((track, index) => noteTrack(score, index, track, division, transformers)),
+  ];
   const header = chunk('MThd', [...uint16(1), ...uint16(chunks.length), ...uint16(division)]);
   const bytes: number[] = [...header];
   for (const trackChunk of chunks) bytes.push(...trackChunk);

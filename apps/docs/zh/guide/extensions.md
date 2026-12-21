@@ -187,12 +187,13 @@ const editor = createEditor({
 
 ### `EditorExtension`
 
-| 字段               | 说明                                                                     |
-| ------------------ | ------------------------------------------------------------------------ |
-| `id`               | 命名空间 ID，使用 `isValidExtensionNamespace` 校验；同一编辑器内不可重复 |
-| `name` / `version` | 可选元数据，供宿主 UI 与诊断使用                                         |
-| `activate(api)`    | 挂载时调用一次，可返回清理函数                                           |
-| `render(context)`  | 可选 SVG 叠加层渲染函数，上下文与渲染扩展一致                            |
+| 字段                        | 说明                                                                                                                                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                        | 命名空间 ID，使用 `isValidExtensionNamespace` 校验；同一编辑器内不可重复                                                                                                                                                  |
+| `name` / `version`          | 可选元数据，供宿主 UI 与诊断使用                                                                                                                                                                                          |
+| `activate(api)`             | 挂载时调用一次，可返回清理函数                                                                                                                                                                                            |
+| `render(context)`           | 可选 SVG 叠加层渲染函数，上下文与渲染扩展一致                                                                                                                                                                             |
+| `playback(events, context)` | 可选播放转换函数：接收基础发声事件（`noteIndex`、`noteIndices`、`pitch`、`startBeat`、`durationBeats`、`endBeat`，可选 `velocity`、`gracePitch`）并返回实际演奏事件；异常通过 `extensionError`（`phase: 'playback'`）隔离 |
 
 ### `EditorExtensionApi`
 
@@ -282,4 +283,4 @@ plugins.destroy();
 - `@duoscore/plugin-pitch`（`duoscore.pitch`）——临时变音记号（升号、降号、还原号、重升、重降）、八度记号（8va、8vb、15ma、15mb）与显式音高拼写（`note.spelling`），数据保存在 `note.extensions['duoscore.pitch']`。
 - `@duoscore/plugin-duration`（`duoscore.duration`）——复附点、延长记号、震音斜线与延音线控制，数据保存在 `note.extensions['duoscore.duration']`。
 
-三个插件均同时支持五线谱与简谱渲染，并提供可撤销的工具栏与面板操作。
+三个插件均同时支持五线谱与简谱渲染，并提供可撤销的工具栏与面板操作。插件的演奏记号也会在播放时生效（`EditorExtension.playback`）：演奏法（断奏/保持音/重音/强重音）、装饰音（颤音/波音/回音，辅助音按当前调号与临时变音选择）、连音线连奏、八度记号（`8va`/`8vb`/`15ma`/`15mb`）、延长记号与震音。可通过 `performExtensions: false`、`editor.setPerformExtensions(false)` 或工具栏的**插件演奏**开关关闭；关闭后按基础谱面播放。MIDI 导出同步应用当前启用的演奏转换，MusicXML 保留记谱数据。

@@ -12,25 +12,26 @@
 
 ## 属性
 
-| 属性                | 取值                          | 默认                           | 说明                                                                                |
-| ------------------- | ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------------- |
-| `view`              | `auto` \| `jianpu` \| `staff` | `auto`（已存偏好，否则五线谱） | 动态生效；工具栏切换会持久化到 `localStorage`                                       |
-| `input-method`      | `auto` \| `jianpu` \| `staff` | `auto`（跟随视图）             | `jianpu` 用 1–7；`staff` 用 C D E F G A B（C4 = 60）；工具栏选择会持久化            |
-| `input-sound`       | `true` \| `false`             | `true`（或已存偏好）           | 输入音符或改变音高时播放短提示音                                                    |
-| `lang`              | `auto` \| `en` \| `zh`        | `auto`                         | `auto` 允许工具栏切换并记忆                                                         |
-| `theme`             | `auto` \| `light` \| `dark`   | `auto`                         | 显式值强制生效并隐藏切换按钮                                                        |
-| `readonly`          | `true`/`false`/布尔属性       | `false`                        | `readonly=""` 或 `readonly="true"` 开启，`readonly="false"` 关闭                    |
-| `src`               | URL                           | —                              | 拉取 JSON 并 `loadScore`；成功派发 `load`，失败设置 `data-error` 并派发 `loaderror` |
-| `rate`              | number                        | `1`                            | 播放倍率                                                                            |
-| `width`             | number                        | 自动测量                       | 回退排版宽度                                                                        |
-| `shadow`            | `true` \| `false`             | `true`                         | 连接时读取一次；`false` 使用带 `.ds-` 前缀的 light DOM                              |
-| `autofocus`         | 布尔属性                      | 关                             | 挂载后聚焦谱面                                                                      |
-| `watermark`         | 文本                          | —                              | 可选水印文字，省略即关闭                                                            |
-| `watermark-enabled` | `true` \| `false`             | `true`                         | 独立开启/关闭已配置的水印                                                           |
-| `import-enabled`    | `true` \| `false`             | `true`                         | 显示/隐藏导入按钮，并启用/禁用 `importFile()`                                       |
-| `export-enabled`    | `true` \| `false`             | `true`                         | 显示/隐藏导出菜单，并启用/禁用浏览器下载                                            |
-| `theme-enabled`     | `true` \| `false`             | `true`                         | 启用明暗切换；为 `false` 时跟随系统配色                                             |
-| `language-enabled`  | `true` \| `false`             | `true`                         | 启用语言切换；为 `false` 时跟随浏览器/系统语言                                      |
+| 属性                 | 取值                          | 默认                           | 说明                                                                                |
+| -------------------- | ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------------- |
+| `view`               | `auto` \| `jianpu` \| `staff` | `auto`（已存偏好，否则五线谱） | 动态生效；工具栏切换会持久化到 `localStorage`                                       |
+| `input-method`       | `auto` \| `jianpu` \| `staff` | `auto`（跟随视图）             | `jianpu` 用 1–7；`staff` 用 C D E F G A B（C4 = 60）；工具栏选择会持久化            |
+| `input-sound`        | `true` \| `false`             | `true`（或已存偏好）           | 输入音符或改变音高时播放短提示音                                                    |
+| `perform-extensions` | `true` \| `false`             | `true`                         | 播放时应用插件演奏转换（装饰音、八度、延长、震音）                                  |
+| `lang`               | `auto` \| `en` \| `zh`        | `auto`                         | `auto` 允许工具栏切换并记忆                                                         |
+| `theme`              | `auto` \| `light` \| `dark`   | `auto`                         | 显式值强制生效并隐藏切换按钮                                                        |
+| `readonly`           | `true`/`false`/布尔属性       | `false`                        | `readonly=""` 或 `readonly="true"` 开启，`readonly="false"` 关闭                    |
+| `src`                | URL                           | —                              | 拉取 JSON 并 `loadScore`；成功派发 `load`，失败设置 `data-error` 并派发 `loaderror` |
+| `rate`               | number                        | `1`                            | 播放倍率                                                                            |
+| `width`              | number                        | 自动测量                       | 回退排版宽度                                                                        |
+| `shadow`             | `true` \| `false`             | `true`                         | 连接时读取一次；`false` 使用带 `.ds-` 前缀的 light DOM                              |
+| `autofocus`          | 布尔属性                      | 关                             | 挂载后聚焦谱面                                                                      |
+| `watermark`          | 文本                          | —                              | 可选水印文字，省略即关闭                                                            |
+| `watermark-enabled`  | `true` \| `false`             | `true`                         | 独立开启/关闭已配置的水印                                                           |
+| `import-enabled`     | `true` \| `false`             | `true`                         | 显示/隐藏导入按钮，并启用/禁用 `importFile()`                                       |
+| `export-enabled`     | `true` \| `false`             | `true`                         | 显示/隐藏导出菜单，并启用/禁用浏览器下载                                            |
+| `theme-enabled`      | `true` \| `false`             | `true`                         | 启用明暗切换；为 `false` 时跟随系统配色                                             |
+| `language-enabled`   | `true` \| `false`             | `true`                         | 启用语言切换；为 `false` 时跟随浏览器/系统语言                                      |
 
 ## 方法
 
@@ -79,6 +80,7 @@ el.setView('staff'); el.getView();
 el.setInputMethod('staff'); el.setInputMethod('auto'); // 'auto' | 'jianpu' | 'staff'
 el.getInputMethod(); el.getInputMethodSetting();       // 当前生效输入法 / 配置值
 el.setInputSound(false); el.isInputSoundEnabled();      // 开关输入音符提示音
+el.setPerformExtensions(false); el.isPerformExtensionsEnabled(); // 播放时忽略插件演奏记号
 el.setLang('zh'); el.setLanguage('zh');
 el.setTheme('dark');
 el.setReadonly(true);

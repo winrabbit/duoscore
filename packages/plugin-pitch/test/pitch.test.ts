@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createEmptyScore, createNote } from '@duoscore/core';
 import { createEditor, type DuoScoreEditor } from '@duoscore/editor';
+import { importMIDI } from '@duoscore/io';
 import { PLUGIN_ID, createExtension } from '../src';
 
 describe('pitch marks plugin', () => {
@@ -141,6 +142,34 @@ describe('pitch marks plugin', () => {
 
     editor!.undo();
     expect(editor!.getScore().tracks[0].notes[0].extensions?.[PLUGIN_ID]).toBeDefined();
+  });
+
+  it('applies accidentals and octave marks during playback and can be disabled', () => {
+    const { root } = setup('staff');
+    const toolbarButton = root.querySelector(`[data-action="ext:${PLUGIN_ID}:open"]`) as HTMLButtonElement;
+    toolbarButton.click();
+    editor!.setSelection({ trackIndex: 0, start: 0, end: 3 });
+    (root.querySelector('[data-pitch-button="accidental:flat"]') as HTMLButtonElement).click();
+    expect(editor!.getPlayer().getTimeline().events[0].pitch).toBe(63);
+
+    (root.querySelector('[data-pitch-button="ottava:8va"]') as HTMLButtonElement).click();
+    let events = editor!.getPlayer().getTimeline().events;
+    expect(events[0].pitch).toBe(75);
+    expect(events[3].pitch).toBe(60);
+
+    editor!.setPerformExtensions(false);
+    events = editor!.getPlayer().getTimeline().events;
+    expect(events[0].pitch).toBe(63); // accidental pitch still applies; only octave mark ignored
+    expect(events[3].pitch).toBe(60);
+
+    editor!.setPerformExtensions(true);
+    (root.querySelector('[data-pitch-button="ottava:15mb"]') as HTMLButtonElement).click();
+    expect(editor!.getPlayer().getTimeline().events[0].pitch).toBe(39);
+
+    // MIDI export follows the same performed octave pitch and can be toggled off.
+    expect(importMIDI(editor!.exportMIDI()).tracks[0].notes[0].pitch).toBe(39);
+    editor!.setPerformExtensions(false);
+    expect(importMIDI(editor!.exportMIDI()).tracks[0].notes[0].pitch).toBe(63);
   });
 
   it('uses Chinese labels when the editor language is zh', () => {

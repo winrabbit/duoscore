@@ -559,7 +559,10 @@ describe('DuoScoreEditor', () => {
 
   it('registers and unregisters runtime extensions and includes overlays in exports', () => {
     const container = makeContainer();
-    const editor = create(container, { score: createEmptyScore(), lang: 'en' });
+    const editor = create(container, {
+      score: createEmptyScore({ tracks: [{ name: 'M', notes: [createNote(60, 1)] }] }),
+      lang: 'en',
+    });
     const { root, scoreEl } = mount(editor);
     const extension: EditorExtension = {
       id: 'runtime.layer',
@@ -567,14 +570,27 @@ describe('DuoScoreEditor', () => {
         api.registerToolbarAction({ id: 'say', label: 'Runtime', onActivate: () => undefined });
       },
       render: () => '<text class="runtime-layer">runtime</text>',
+      playback: (events) => events.map((event) => ({ ...event, pitch: event.pitch + 1 })),
     };
     expect(editor.getExtensions()).toEqual([]);
+    expect(root.querySelector('[data-action="perform-extensions"]')).toBeNull();
+    expect(editor.getPlayer().getTimeline().events[0].pitch).toBe(60);
     const uninstall = editor.registerExtension(extension);
     expect(editor.getExtensions()).toEqual(['runtime.layer']);
     expect(root.querySelector('[data-action="ext:runtime.layer:say"]')).toBeTruthy();
     expect(scoreEl.querySelector('.runtime-layer')).toBeTruthy();
     expect(editor.exportSVG()).toContain('runtime-layer');
     expect(editor.exportSVG({ view: 'jianpu' })).toContain('runtime-layer');
+    expect(editor.getPlayer().getTimeline().events[0].pitch).toBe(61);
+    const performBtn = root.querySelector('[data-action="perform-extensions"]') as HTMLButtonElement;
+    expect(performBtn).toBeTruthy();
+    expect(performBtn.getAttribute('aria-pressed')).toBe('true');
+    performBtn.click();
+    expect(editor.isPerformExtensionsEnabled()).toBe(false);
+    expect(editor.getPlayer().getTimeline().events[0].pitch).toBe(60);
+    expect(performBtn.getAttribute('aria-pressed')).toBe('false');
+    editor.setPerformExtensions(true);
+    expect(editor.getPlayer().getTimeline().events[0].pitch).toBe(61);
 
     expect(editor.unregisterExtension('runtime.layer')).toBe(true);
     expect(editor.unregisterExtension('runtime.layer')).toBe(false);
@@ -582,6 +598,8 @@ describe('DuoScoreEditor', () => {
     expect(root.querySelector('[data-action="ext:runtime.layer:say"]')).toBeNull();
     expect(scoreEl.querySelector('.runtime-layer')).toBeNull();
     expect(editor.exportSVG()).not.toContain('runtime-layer');
+    expect(root.querySelector('[data-action="perform-extensions"]')).toBeNull();
+    expect(editor.getPlayer().getTimeline().events[0].pitch).toBe(60);
 
     // Calling the returned uninstall function is idempotent.
     const uninstallAgain = editor.registerExtension(extension);
