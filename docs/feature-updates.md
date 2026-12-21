@@ -226,3 +226,4 @@ editor.downloadPDF();
 - **输入反馈音**：输入音符（简谱 1–7 / 五线谱 C–B）以及改变音高（升号、八度）时，通过 `ScorePlayer.previewNote()` 播放短提示音；休止符不发声，不改变时间轴、光标或播放状态。默认开启。
 - **开关与持久化**：工具栏新增**音效 / Sound**按钮（`data-action="input-sound"`，`aria-pressed` 反映状态），切换后写入 `localStorage` 键 `duoscore.inputSound`；新增 `inputSound` 配置项与 `setInputSound(enabled, { persist? })` / `isInputSoundEnabled()`，并导出 `INPUT_SOUND_STORAGE_KEY`、`getStoredInputSound()`、`setStoredInputSound()`。
 - **封装同步**：`<duoscore-editor>` 新增 `input-sound` 属性与 `setInputSound()` / `isInputSoundEnabled()`；`@duoscore/react` 新增 `inputSound` prop 与 ref 方法；中英文 API / 集成 / 入门 / AI Agent 文档、`AGENTS.md`、README 与落地页特性说明同步更新。
+- **发布**：npm 包版本升至 `0.2.3` 并发布全部 7 个 `@duoscore/*` 包。

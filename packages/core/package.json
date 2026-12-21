@@ -1,6 +1,6 @@
 {
   "name": "@duoscore/core",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Core data model, commands, history and music theory helpers for duoscore",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",
