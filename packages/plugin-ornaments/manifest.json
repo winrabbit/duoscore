@@ -11,12 +11,17 @@
   "entry": "./duoscore.ornaments/index.js",
   "capabilities": ["score:read", "score:write", "render:overlay", "ui:toolbar", "ui:panel", "styles"],
   "tags": ["notation", "articulations", "ornaments", "slurs"],
-  "price": { "type": "free" },
+  "price": {
+    "type": "free"
+  },
   "status": "available",
   "locales": {
     "zh": {
       "name": "装饰音与演奏法记号",
       "description": "为音符添加断奏、保持音、重音、强重音、连音线，以及颤音、波音、回音等装饰音；同时支持五线谱与简谱显示。"
     }
+  },
+  "compatibility": {
+    "editor": ">=0.3.0"
   }
 }

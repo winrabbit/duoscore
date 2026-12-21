@@ -1,6 +1,6 @@
 {
   "name": "@duoscore/react",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "React bindings for the duoscore score editor",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://duoscore.codists.space",

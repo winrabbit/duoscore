@@ -170,7 +170,7 @@ Live site: https://duoscore.codists.space · npm: https://www.npmjs.com/package/
 
 ## Status
 
-Current release: **`0.2.1`**.
+Current release: **`0.3.0`**.
 
 - **Done** — dual staff/jianpu views over one `Score` with printed-style headers, extension dashes and continuous selection bands; core commands/history, transposition, selection and demo songs (Ode to Joy, Jingle Bells, Twinkle, Midu Mountain Song); keyboard-first editing (dual jianpu 1–7 / staff C–B input methods with Auto/Jianpu/Staff selection and optional note-entry sound, title/author, lyrics, octave buttons, multi-select copy/paste, grace notes with 1–7 degree selector, `#` sharp accidentals); AudioContext playback with loop/rate/frame-synced cursor plus external audio/instrument sync and auto-scroll; read-only mode; import JSON/MusicXML/MIDI; export JSON/MusicXML/MIDI/SVG/PNG/PDF; optional watermark; API toggles for import/export, theme/language (follow system when disabled), read-only, watermark and follow-playback; en/zh i18n and light/dark themes; landing page with persisted live demo and bilingual docs; `@duoscore/embed` Web Component & IIFE bundle; `@duoscore/react`.
 - **Not included** — OMR or image/PDF score import, live MIDI recording, tablature, chord stacks, multi-voice engraving, account/cloud storage. Full SoundFont integration remains a roadmap item (inject a custom `InstrumentSource` in the meantime).

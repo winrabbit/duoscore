@@ -240,7 +240,7 @@ export function App() {
       editor,
       registryUrl: registryUrl(),
       storage: window.localStorage,
-      editorVersion: '0.2.3',
+      editorVersion: '0.3.0',
       onError: (error) => {
         console.warn('[duoscore marketplace]', error);
       },
