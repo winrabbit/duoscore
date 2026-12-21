@@ -262,3 +262,4 @@ editor.downloadPDF();
 - **官方插件 `@duoscore/plugin-pitch`（`duoscore.pitch`）**：提供升号、降号、还原号、重升、重降与八度记号（`8va` / `8vb` / `15ma` / `15mb`），支持多选批量应用与清除；工具栏按钮 + 面板，中英文界面；扩展数据保存在 `note.extensions['duoscore.pitch']`，五线谱/简谱与导出同步渲染。
 - **官方插件 `@duoscore/plugin-duration`（`duoscore.duration`）**：提供复附点（时值 ×1.75 与双附点渲染）、延长记号（fermata）、震音（1–3 道斜线）与延音线控制，支持多选批量应用与清除；工具栏按钮 + 面板，中英文界面；扩展数据保存在 `note.extensions['duoscore.duration']`，五线谱/简谱与导出同步渲染。
 - **插件市场同步**：`apps/marketplace` 注册表现包含装饰音、音高类记号、时值类记号三个官方插件；落地页特性卡片、README、数据模型与扩展文档同步更新。
+- **发布**：基础包与 `@duoscore/plugins` 版本升至 `0.3.1`；新增 `@duoscore/plugin-pitch@0.1.0`、`@duoscore/plugin-duration@0.1.0` 首次发布。

@@ -11,9 +11,13 @@
   "entry": "./duoscore.duration/index.js",
   "capabilities": ["score:read", "score:write", "render:overlay", "ui:toolbar", "ui:panel", "styles"],
   "tags": ["notation", "duration", "fermata", "tremolo", "double-dot"],
-  "price": { "type": "free" },
+  "price": {
+    "type": "free"
+  },
   "status": "available",
-  "compatibility": { "editor": ">=0.3.0" },
+  "compatibility": {
+    "editor": ">=0.3.1"
+  },
   "locales": {
     "zh": {
       "name": "时值类记号",

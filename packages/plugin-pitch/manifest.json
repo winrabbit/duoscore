@@ -11,9 +11,13 @@
   "entry": "./duoscore.pitch/index.js",
   "capabilities": ["score:read", "score:write", "render:overlay", "ui:toolbar", "ui:panel", "styles"],
   "tags": ["notation", "pitch", "accidentals", "ottava"],
-  "price": { "type": "free" },
+  "price": {
+    "type": "free"
+  },
   "status": "available",
-  "compatibility": { "editor": ">=0.3.0" },
+  "compatibility": {
+    "editor": ">=0.3.1"
+  },
   "locales": {
     "zh": {
       "name": "音高类记号",
