@@ -469,9 +469,7 @@ export function App() {
       <header className="site-header">
         <div className="container header-inner">
           <a className="brand" href="#top" aria-label="DuoScore">
-            <span className="brand-mark" aria-hidden="true">
-              𝄞
-            </span>
+            <img className="brand-mark" src="/favicon-48.png" alt="" width={34} height={34} />
             <span className="brand-name">DuoScore</span>
             <span className="brand-version">v{__DUOSCORE_VERSION__}</span>
           </a>
@@ -743,9 +741,7 @@ export function App() {
         </div>
         <div className="container footer-main">
           <div className="footer-brand">
-            <span className="brand-mark" aria-hidden="true">
-              𝄞
-            </span>
+            <img className="brand-mark" src="/favicon-48.png" alt="" width={42} height={42} />
             <p className="footer-tagline">{t('site.footer.tagline')}</p>
           </div>
           <nav className="footer-links" aria-label="Footer">

@@ -91,15 +91,13 @@ input {
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 32px;
   height: 32px;
+  padding: 0;
   border-radius: 9px;
-  background: linear-gradient(135deg, #f97316, #c2410c);
-  color: #fffaf5;
-  font-family: 'Bravura', 'Noto Music', 'Apple Symbols', 'Segoe UI Symbol', serif;
-  font-size: 21px;
+  object-fit: cover;
+  background: transparent;
   box-shadow: 0 6px 18px -8px rgba(194, 65, 12, 0.7);
 }
 

@@ -331,9 +331,7 @@ export function App() {
       <header className="site-header">
         <div className="container header-inner">
           <a className="brand" href="#top" aria-label={copy.brand}>
-            <span className="brand-mark" aria-hidden="true">
-              𝄞
-            </span>
+            <img className="brand-mark" src="./favicon-48.png" alt="" width={32} height={32} />
             <span className="brand-name">{copy.brand}</span>
           </a>
           <nav className="nav-links" aria-label="Primary">

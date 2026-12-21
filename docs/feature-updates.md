@@ -244,3 +244,9 @@ editor.downloadPDF();
 - **市场与主站语言 / 主题同步**：插件市场与落地页共用 `duoscore.lang` / `duoscore.theme` 本地存储键与系统默认解析（`resolveLanguage('auto')` / `resolveTheme('auto')`、`watchSystemTheme`），切换时写回同一偏好；两端均监听 `storage` 事件，跨标签页切换语言或明暗模式会实时同步，市场编辑器也随站点语言 / 主题更新。
 - **文档站语言 / 主题同步**：文档站（VitePress）同样读取 `duoscore.lang` / `duoscore.theme`：主题在首屏脚本与挂载时应用，VitePress 外观切换写回 `duoscore.theme`；语言在加载时按已存偏好跳转到对应 `/docs/` 或 `/docs/zh/` 等价页面，语言菜单切换写回 `duoscore.lang`；主站或市场通过 `storage` 事件切换时文档站会实时切换主题并跳转到等价语言页面。
 - **发布**：基础包与 `@duoscore/plugins` 版本升至 `0.3.0`，官方插件 `@duoscore/plugin-ornaments@0.1.0` 首次发布，共发布 9 个 `@duoscore/*` 包。
+
+## 25. 网站 Logo 与 Favicon 更新
+
+- 使用新的「五线谱 + 1 2 3 连音符」橙色圆角图标替换旧的高音谱号 `𝄞` 品牌标识。
+- 落地页、文档站与插件市场统一部署 `favicon.ico`、`favicon-16/32/48/192/512.png`、`apple-touch-icon.png` 与 `site.webmanifest`，并更新各站 `<link rel="icon">` / `apple-touch-icon` / manifest 声明。
+- 落地页头部与页脚、插件市场头部品牌图标改为新 logo 图片；文档站 VitePress logo 与 favicon 同步替换。
