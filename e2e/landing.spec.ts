@@ -170,11 +170,27 @@ test.describe('landing page', () => {
     await expect(page.locator('.demo-editor [data-note-index]')).toHaveCount(33);
   });
 
-  test('supports keyboard jianpu input, lyrics, clear/reset and localStorage persistence', async ({ page }) => {
+  test('supports staff and jianpu keyboard input, lyrics, clear/reset and localStorage persistence', async ({
+    page,
+  }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Clear' }).click();
+    const inputSelect = page.locator('.demo-editor [data-action="input-method"]');
+    await expect(inputSelect).toHaveValue('auto');
+    await expect(page.locator('.demo-editor .ds-hints-main')).toContainText('C D E F G A B note');
 
+    // Default staff view follows the staff letter-name input method.
+    await page.getByRole('button', { name: 'Clear' }).click();
     const scoreEl = page.locator('.demo-editor .ds-score');
+    await scoreEl.focus();
+    for (const key of ['c', 'd', 'e', 'f', 'g', 'a', 'b']) await page.keyboard.press(key);
+    await expect(page.locator('.demo-editor [data-note-index]')).toHaveCount(7);
+    const staffStored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), DEMO_KEY);
+    expect(staffStored.tracks[0].notes.map((n: { pitch: number }) => n.pitch)).toEqual([60, 62, 64, 65, 67, 69, 71]);
+
+    // Switching to jianpu view follows with digit input (1–7).
+    await page.getByRole('button', { name: 'Clear' }).click();
+    await page.locator('.demo-editor [data-action="view-jianpu"]').click();
+    await expect(page.locator('.demo-editor .ds-hints-main')).toContainText('1–7 note');
     await scoreEl.focus();
     await page.keyboard.press('3');
     await page.keyboard.press('.');
@@ -189,7 +205,7 @@ test.describe('landing page', () => {
     expect(stored.tracks[0].notes[1].pitch).toBe(62);
     expect(stored.tracks[0].notes[2].pitch).toBe(-1);
 
-    // Persistence across reloads
+    // Persistence across reloads (both view and edited notes)
     await page.reload();
     await expect(page.locator('.demo-editor [data-note-index]')).toHaveCount(3);
     stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), DEMO_KEY);

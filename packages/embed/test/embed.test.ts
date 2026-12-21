@@ -146,6 +146,26 @@ describe('<duoscore-editor>', () => {
     expect(el.isLanguageEnabled()).toBe(true);
   });
 
+  it('honors input-method attribute and API', () => {
+    const el = makeElement({ view: 'staff', 'input-method': 'jianpu', lang: 'en' });
+    expect(el.getInputMethodSetting()).toBe('jianpu');
+    expect(el.getInputMethod()).toBe('jianpu');
+    expect(el.shadowRoot?.querySelector('[data-action="input-method"]')).toBeTruthy();
+    expect((el.shadowRoot?.querySelector('[data-action="input-method"]') as HTMLSelectElement).value).toBe('jianpu');
+
+    el.setInputMethod('staff');
+    expect(el.getInputMethodSetting()).toBe('staff');
+    expect(el.getInputMethod()).toBe('staff');
+
+    el.setAttribute('input-method', 'auto');
+    expect(el.getInputMethodSetting()).toBe('auto');
+    expect(el.getInputMethod()).toBe('staff');
+    el.setAttribute('view', 'jianpu');
+    expect(el.getInputMethod()).toBe('jianpu');
+    el.setAttribute('view', 'staff');
+    expect(el.getInputMethod()).toBe('staff');
+  });
+
   it('reflects attributes including readonly and theme', () => {
     const el = makeElement({ readonly: 'true', theme: 'dark', lang: 'zh', view: 'staff' });
     const root = el.shadowRoot?.querySelector('.ds-root') as HTMLElement;

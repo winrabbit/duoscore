@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildDemoScore, createDemoScore, createEmptyScore, createNote, degreeFromPitch } from '@duoscore/core';
-import { DuoScoreEditor, LANG_STORAGE_KEY, THEME_STORAGE_KEY, VIEW_STORAGE_KEY, createEditor } from '../src';
+import {
+  DuoScoreEditor,
+  INPUT_METHOD_STORAGE_KEY,
+  LANG_STORAGE_KEY,
+  THEME_STORAGE_KEY,
+  VIEW_STORAGE_KEY,
+  createEditor,
+} from '../src';
 
 function mount(editor: DuoScoreEditor): { scoreEl: HTMLElement; root: HTMLElement } {
   const scoreEl = editor.getPlayer()
@@ -234,6 +241,94 @@ describe('DuoScoreEditor', () => {
     expect(root.querySelector('[data-action="grace"]')).toBeNull();
   });
 
+  it('supports staff letter-name input and input method switching', () => {
+    const container = makeContainer();
+    const editor = create(container, { score: createEmptyScore(), lang: 'en' });
+    const { root, scoreEl } = mount(editor);
+    const inputSelect = () => root.querySelector('[data-action="input-method"]') as HTMLSelectElement;
+    expect(inputSelect()).toBeTruthy();
+    expect(inputSelect().value).toBe('auto');
+    expect(editor.getInputMethodSetting()).toBe('auto');
+    expect(editor.getInputMethod()).toBe('staff'); // auto follows the default staff view
+    expect(root.getAttribute('data-input-method')).toBe('staff');
+    expect(root.querySelector('[data-role="hints-main"]')?.textContent).toContain('C D E F G A B note');
+
+    editor.focusScore();
+    press(scoreEl, 'c');
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(60);
+    press(scoreEl, '#');
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(61);
+    expect(scoreEl.querySelector('[data-note-index="0"] .ds-accidental')?.textContent).toBe('#');
+    press(scoreEl, '#');
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(60);
+    press(scoreEl, 'd');
+    press(scoreEl, 'e');
+    press(scoreEl, 'f');
+    press(scoreEl, 'g');
+    press(scoreEl, 'a');
+    press(scoreEl, 'b');
+    expect(editor.getScore().tracks[0].notes.map((n) => n.pitch)).toEqual([60, 62, 64, 65, 67, 69, 71]);
+    // Plain G inserts a G note; Shift+G toggles the grace note in staff input mode.
+    expect(editor.getScore().tracks[0].notes[4].grace).toBeUndefined();
+    press(scoreEl, 'g', { shiftKey: true });
+    expect(editor.getScore().tracks[0].notes[6].grace).toBeTruthy();
+    press(scoreEl, 'z', { ctrlKey: true });
+    expect(editor.getScore().tracks[0].notes[6].grace).toBeUndefined();
+
+    // Staff octave is scientific pitch (C4 = 60) and arrows adjust the next input octave at cursor 0.
+    editor.loadScore(createEmptyScore());
+    editor.focusScore();
+    press(scoreEl, 'ArrowUp');
+    press(scoreEl, 'c');
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(72);
+    editor.loadScore(createEmptyScore());
+    editor.focusScore();
+    press(scoreEl, 'ArrowDown');
+    press(scoreEl, 'c');
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(48);
+    editor.loadScore(createEmptyScore());
+    editor.focusScore();
+    press(scoreEl, '0');
+    expect(editor.getScore().tracks[0].notes[0].pitch).toBe(-1);
+
+    // Manual switch to jianpu input works even while the view stays staff.
+    let select = inputSelect();
+    select.value = 'jianpu';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getInputMethod()).toBe('jianpu');
+    expect(editor.getInputMethodSetting()).toBe('jianpu');
+    expect(localStorage.getItem(INPUT_METHOD_STORAGE_KEY)).toBe('jianpu');
+    expect(root.getAttribute('data-input-method')).toBe('jianpu');
+    expect(root.querySelector('[data-role="hints-main"]')?.textContent).toContain('1–7 note');
+    press(scoreEl, '1');
+    press(scoreEl, '2');
+    expect(editor.getScore().tracks[0].notes.map((n) => n.pitch)).toEqual([-1, 60, 62]);
+
+    // Auto follows the view; staff override remains effective across views.
+    select = inputSelect();
+    select.value = 'auto';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getInputMethod()).toBe('staff');
+    editor.setView('jianpu');
+    expect(editor.getInputMethod()).toBe('jianpu');
+    expect(root.querySelector('[data-role="hints-main"]')?.textContent).toContain('1–7 note');
+    editor.setView('staff');
+    expect(editor.getInputMethod()).toBe('staff');
+    editor.setInputMethod('jianpu');
+    editor.setView('jianpu');
+    expect(editor.getInputMethod()).toBe('jianpu');
+    editor.setInputMethod('staff');
+    expect(editor.getInputMethod()).toBe('staff');
+    expect(root.getAttribute('data-input-method')).toBe('staff');
+
+    // A persisted manual choice is restored when the editor starts with inputMethod auto.
+    localStorage.setItem(INPUT_METHOD_STORAGE_KEY, 'staff');
+    const container2 = makeContainer();
+    const editor2 = create(container2, { score: createEmptyScore(), view: 'jianpu', lang: 'en' });
+    expect(editor2.getInputMethodSetting()).toBe('staff');
+    expect(editor2.getInputMethod()).toBe('staff');
+  });
+
   it('toggles sharp accidentals with the toolbar button and # shortcut', () => {
     const container = makeContainer();
     const editor = create(container, {
@@ -337,7 +432,7 @@ describe('DuoScoreEditor', () => {
 
   it('supports keyboard jianpu input, dots, rests, octave and cursor movement', () => {
     const container = makeContainer();
-    const editor = create(container, { score: createEmptyScore() });
+    const editor = create(container, { score: createEmptyScore(), inputMethod: 'jianpu' });
     const { scoreEl } = mount(editor);
     editor.focusScore();
 
@@ -363,7 +458,7 @@ describe('DuoScoreEditor', () => {
 
   it('supports duration keys, backspace/delete, undo and redo', () => {
     const container = makeContainer();
-    const editor = create(container, { score: createEmptyScore() });
+    const editor = create(container, { score: createEmptyScore(), inputMethod: 'jianpu' });
     const { scoreEl } = mount(editor);
     editor.focusScore();
 
@@ -384,7 +479,7 @@ describe('DuoScoreEditor', () => {
 
   it('edits lyrics per note with coalesced undo and Enter advances to the next note', () => {
     const container = makeContainer();
-    const editor = create(container, { score: createEmptyScore() });
+    const editor = create(container, { score: createEmptyScore(), inputMethod: 'jianpu' });
     const { root, scoreEl } = mount(editor);
     press(scoreEl, '1');
     press(scoreEl, '2');
@@ -411,7 +506,7 @@ describe('DuoScoreEditor', () => {
 
   it('changes key, time signature and tempo through the toolbar', () => {
     const container = makeContainer();
-    const editor = create(container, { score: createEmptyScore() });
+    const editor = create(container, { score: createEmptyScore(), inputMethod: 'jianpu' });
     const { root, scoreEl } = mount(editor);
     press(scoreEl, '1');
     press(scoreEl, '2');
@@ -1002,7 +1097,7 @@ describe('DuoScoreEditor', () => {
   it('emits root-level change callback', () => {
     const container = makeContainer();
     const onChange = vi.fn();
-    const editor = create(container, { score: createEmptyScore(), onChange });
+    const editor = create(container, { score: createEmptyScore(), inputMethod: 'jianpu', onChange });
     const { scoreEl } = mount(editor);
     press(scoreEl, '3');
     expect(onChange).toHaveBeenCalledTimes(1);

@@ -73,7 +73,7 @@ All methods and events are documented in the [@duoscore/embed API reference](../
 
 ## Attributes
 
-`view`, `lang`, `theme`, `readonly`, `src`, `rate`, `width`, `shadow`, `autofocus`. They are observed: changing them after mount updates the live editor (except `shadow`, read once at connect).
+`view`, `input-method`, `lang`, `theme`, `readonly`, `src`, `rate`, `width`, `shadow`, `autofocus`, `watermark`, `watermark-enabled`, `import-enabled`, `export-enabled`, `theme-enabled`, `language-enabled`. They are observed: changing them after mount updates the live editor (except `shadow`, read once at connect). `input-method` accepts `auto` (follows view), `jianpu` (1–7) or `staff` (C D E F G A B).
 
 ## Style isolation and branding
 
@@ -106,7 +106,7 @@ In this mode the editor appends scoped `.ds-*` markup directly to the element an
 
 ## Preferences & SSR notes
 
-- `lang="auto"` and `theme="auto"` follow the visitor's stored choice (`localStorage` keys `duoscore.lang` / `duoscore.theme`), then browser language / `prefers-color-scheme`.
+- `lang="auto"` and `theme="auto"` follow the visitor's stored choice (`localStorage` keys `duoscore.lang` / `duoscore.theme`), then browser language / `prefers-color-scheme`; `view="auto"` and `input-method="auto"` follow stored `duoscore.view` / `duoscore.inputMethod` choices, with input method defaulting to the active view.
 - The bundle is browser-only; it must be loaded on the client.
 - Size: the minified IIFE bundle (all runtime included, no external requests) is well under the 150 KB gzip target.
 

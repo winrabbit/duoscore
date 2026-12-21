@@ -61,7 +61,7 @@ el.addEventListener('playhead', (event) => console.log(event.detail.noteIndex));
 
 ## 属性
 
-`view`、`lang`、`theme`、`readonly`、`src`、`rate`、`width`、`shadow`、`autofocus`。除 `shadow` 仅连接时读取外，其余属性变化都会实时更新编辑器。
+`view`、`input-method`、`lang`、`theme`、`readonly`、`src`、`rate`、`width`、`shadow`、`autofocus`、`watermark`、`watermark-enabled`、`import-enabled`、`export-enabled`、`theme-enabled`、`language-enabled`。除 `shadow` 仅连接时读取外，其余属性变化都会实时更新编辑器。`input-method` 可取 `auto`（跟随视图）、`jianpu`（1–7）或 `staff`（C D E F G A B）。
 
 ## 样式隔离与品牌色
 
@@ -92,7 +92,7 @@ duoscore-editor {
 
 ## 偏好与体积
 
-- `lang="auto"` / `theme="auto"` 依次读取 `localStorage`（`duoscore.lang` / `duoscore.theme`）、浏览器语言与 `prefers-color-scheme`；
+- `lang="auto"` / `theme="auto"` 依次读取 `localStorage`（`duoscore.lang` / `duoscore.theme`）、浏览器语言与 `prefers-color-scheme`；`view="auto"` 与 `input-method="auto"` 会读取 `duoscore.view` / `duoscore.inputMethod` 已存偏好，输入法默认跟随当前视图；
 - 产物仅限浏览器，需在客户端加载；
 - 压缩后的 IIFE 自包含全部运行时代码，无外部请求，gzip 体积远低于 150KB 目标。
 

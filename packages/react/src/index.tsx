@@ -7,6 +7,8 @@ import {
   type EditorEvents,
   type ExternalPlayheadState,
   type ExternalSyncOptions,
+  type InputMethod,
+  type InputMethodSetting,
   type KnownLanguage,
   type LanguageSetting,
   type PDFExportOptions,
@@ -23,6 +25,8 @@ import {
 export interface DuoScoreProps {
   score?: Score | string | unknown;
   view?: ViewSetting;
+  /** Input method: 'auto' follows view; 'jianpu' uses 1–7; 'staff' uses C D E F G A B. */
+  inputMethod?: InputMethodSetting;
   lang?: LanguageSetting;
   theme?: ThemeSetting;
   readonly?: boolean;
@@ -102,6 +106,9 @@ export interface DuoScoreHandle {
   setSelection(selection: Selection | null): void;
   clearSelection(): void;
   setView(view: ViewMode): void;
+  setInputMethod(setting: InputMethodSetting, options?: { persist?: boolean }): void;
+  getInputMethod(): InputMethod;
+  getInputMethodSetting(): InputMethodSetting;
   setLanguage(lang: LanguageSetting): void;
   setTheme(theme: ThemeSetting): void;
   setReadonly(readonly: boolean): void;
@@ -128,6 +135,7 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       container: containerRef.current,
       score: propsRef.current.score,
       view: propsRef.current.view,
+      inputMethod: propsRef.current.inputMethod,
       lang: propsRef.current.lang,
       theme: propsRef.current.theme,
       readonly: propsRef.current.readonly,
@@ -176,6 +184,11 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
     const editor = editorRef.current;
     if (editor && props.view) editor.setViewSetting(props.view);
   }, [props.view]);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && props.inputMethod !== undefined) editor.setInputMethod(props.inputMethod);
+  }, [props.inputMethod]);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -280,6 +293,9 @@ export const DuoScore = forwardRef<DuoScoreHandle, DuoScoreProps>(function DuoSc
       setSelection: (selection) => editorRef.current?.setSelection(selection),
       clearSelection: () => editorRef.current?.clearSelection(),
       setView: (view) => editorRef.current?.setView(view),
+      setInputMethod: (setting, options) => editorRef.current?.setInputMethod(setting, options),
+      getInputMethod: () => editorRef.current?.getInputMethod() ?? 'staff',
+      getInputMethodSetting: () => editorRef.current?.getInputMethodSetting() ?? 'auto',
       setLanguage: (lang) => editorRef.current?.setLanguage(lang),
       setTheme: (theme) => editorRef.current?.setTheme(theme),
       setReadonly: (readonly) => editorRef.current?.setReadonly(readonly),

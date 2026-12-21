@@ -9,6 +9,7 @@ const editor = createEditor({
   container: document.querySelector('#score')!,
   score, // Score 对象或 JSON 字符串；默认空谱
   view: 'auto', // 'auto' | 'jianpu' | 'staff'（auto：读取已存偏好，默认五线谱）
+  inputMethod: 'auto', // 'auto' 跟随视图 | 'jianpu'（1–7）| 'staff'（C D E F G A B，C4 = 60）
   lang: 'auto', // 'auto' | 'en' | 'zh' | 自定义语言码
   theme: 'auto', // 'auto' | 'light' | 'dark'
   readonly: false, // 只读：隐藏编辑 UI，保留播放与选区循环
@@ -37,19 +38,21 @@ const editor = createEditor({
 
 ### 乐谱与视图
 
-| 方法                                                                                                 | 说明                                                                                                       |
-| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `loadScore(input)`                                                                                   | 校验并加载乐谱，重置光标/选区/历史/播放并派发 `change`                                                     |
-| `getScore()`                                                                                         | 返回当前乐谱深拷贝                                                                                         |
-| `setTitle(title)`                                                                                    | 修改歌曲名称（`score.title`，空字符串清除）；可撤销并实时预览在谱面标题处                                  |
-| `setComposer(composer)`                                                                              | 修改作者/作曲署名（`score.composer`，空字符串清除）；可撤销                                                |
-| `exportScore(format, options?)`                                                                      | 序列化：`'json'`/`'musicxml'`/`'svg'` 字符串、`'midi'` `Uint8Array`、`'png'`/`'pdf'` `Promise<Uint8Array>` |
-| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportSVG()` / `exportPNG()` / `exportPDF()` | 按格式导出；SVG/PNG/PDF 使用当前视图（PNG/PDF 经 Canvas 栅格化）                                           |
-| `downloadScore(format, options?)`                                                                    | 触发浏览器下载（`json` / `musicxml` / `midi` / `svg` / `png` / `pdf`），只读模式同样可用                   |
-| `downloadSVG()` / `downloadPNG()` / `downloadPDF()`                                                  | 按当前视图下载对应格式的便捷方法                                                                           |
-| `setView(view, { persist? })` / `getView()`                                                          | `'jianpu'` ⇄ `'staff'` 切换，光标与选区下标保持不变；点击工具栏会写入 `duoscore.view`                      |
-| `setViewSetting(setting)`                                                                            | 按 `'auto'` 或显式设置重新解析视图（见 `resolveView`）                                                     |
-| `setReadonly(bool)` / `isReadonly()`                                                                 | 动态切换只读                                                                                               |
+| 方法                                                                                                 | 说明                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `loadScore(input)`                                                                                   | 校验并加载乐谱，重置光标/选区/历史/播放并派发 `change`                                                                          |
+| `getScore()`                                                                                         | 返回当前乐谱深拷贝                                                                                                              |
+| `setTitle(title)`                                                                                    | 修改歌曲名称（`score.title`，空字符串清除）；可撤销并实时预览在谱面标题处                                                       |
+| `setComposer(composer)`                                                                              | 修改作者/作曲署名（`score.composer`，空字符串清除）；可撤销                                                                     |
+| `exportScore(format, options?)`                                                                      | 序列化：`'json'`/`'musicxml'`/`'svg'` 字符串、`'midi'` `Uint8Array`、`'png'`/`'pdf'` `Promise<Uint8Array>`                      |
+| `exportJSON()` / `exportMusicXML()` / `exportMIDI()` / `exportSVG()` / `exportPNG()` / `exportPDF()` | 按格式导出；SVG/PNG/PDF 使用当前视图（PNG/PDF 经 Canvas 栅格化）                                                                |
+| `downloadScore(format, options?)`                                                                    | 触发浏览器下载（`json` / `musicxml` / `midi` / `svg` / `png` / `pdf`），只读模式同样可用                                        |
+| `downloadSVG()` / `downloadPNG()` / `downloadPDF()`                                                  | 按当前视图下载对应格式的便捷方法                                                                                                |
+| `setView(view, { persist? })` / `getView()`                                                          | `'jianpu'` ⇄ `'staff'` 切换，光标与选区下标保持不变；点击工具栏会写入 `duoscore.view`                                           |
+| `setViewSetting(setting)`                                                                            | 按 `'auto'` 或显式设置重新解析视图（见 `resolveView`）                                                                          |
+| `setInputMethod(setting, { persist? })` / `getInputMethod()`                                         | 设置输入法：`'auto'` 跟随视图，`'jianpu'` 使用 `1`–`7`，`'staff'` 使用 `C D E F G A B`；工具栏选择会写入 `duoscore.inputMethod` |
+| `getInputMethodSetting()`                                                                            | 读取配置的输入法设置（`'auto'` / `'jianpu'` / `'staff'`）                                                                       |
+| `setReadonly(bool)` / `isReadonly()`                                                                 | 动态切换只读                                                                                                                    |
 
 ### 配置
 
@@ -147,24 +150,27 @@ editor.scrollToNote(4, 'smooth'); // 手动滚动到指定音符
 
 ### 键盘快捷键（谱面聚焦时）
 
-| 按键                                           | 作用                                                                                        |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `1`–`7`                                        | 按当前调号输入音级                                                                          |
-| `0`                                            | 输入休止符                                                                                  |
-| `.`                                            | 当前音符附点开关；无当前音符时切换下次输入附点                                              |
-| `←` / `→`                                      | 移动插入光标                                                                                |
-| `↑` / `↓`                                      | 当前音符升降八度并同步输入八度；与工具栏**高音 / 低音**按钮作用相同（无有效音符时按钮禁用） |
-| `-` / `_` 与 `=` / `+`                         | 后续输入音符时值变短/变长（全→二分→四分→八分→十六分）                                       |
-| `Backspace`                                    | 删除选区，否则删除光标前音符                                                                |
-| `Delete`                                       | 删除选区，否则删除光标处音符                                                                |
-| `T`                                            | 切换当前音符连音线                                                                          |
-| `#`                                            | 切换当前音符的升号（♯ 变音记号）；音高升降一个半音，并在简谱数字前与五线谱上显示 `#`        |
-| `G`                                            | 为当前音符添加/移除倚音（和弦音记号）；新建倚音使用当前所选的倚音音级（默认 `1`）           |
-| `L`                                            | 聚焦歌词输入；`Enter` 提交并移至下一音符，`Escape` 返回谱面                                 |
-| `空格`                                         | 播放 / 暂停                                                                                 |
-| `Escape`                                       | 清除选区                                                                                    |
-| `Ctrl/Cmd+Z`、`Ctrl/Cmd+Shift+Z`、`Ctrl/Cmd+Y` | 撤销 / 重做                                                                                 |
-| `Ctrl/Cmd+C`、`Ctrl/Cmd+V`、`Ctrl/Cmd+A`       | 复制、粘贴、全选（开启循环）                                                                |
+输入法默认为 `auto`，跟随当前视图：**五线谱**视图使用字母音名 `C D E F G A B`，**简谱**视图使用音级 `1`–`7`。可通过工具栏 **输入法 / Input** 下拉（`自动` / `简谱` / `五线谱`，写入 `duoscore.inputMethod`）或 `setInputMethod()` 在任意视图下手动覆盖。
+
+| 按键                                           | 作用                                                                                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `1`–`7`                                        | 简谱输入法：按当前调号输入音级                                                                                                         |
+| `C D E F G A B`                                | 五线谱输入法：按音名输入自然音（`C4 = 60`、`D4 = 62` … `B4 = 71`）；八度跟随 `↑` / `↓` 与当前音符                                      |
+| `0`                                            | 输入休止符                                                                                                                             |
+| `.`                                            | 当前音符附点开关；无当前音符时切换下次输入附点                                                                                         |
+| `←` / `→`                                      | 移动插入光标                                                                                                                           |
+| `↑` / `↓`                                      | 当前音符升降八度并同步输入八度；与工具栏**高音 / 低音**按钮作用相同（无有效音符时按钮禁用）                                            |
+| `-` / `_` 与 `=` / `+`                         | 后续输入音符时值变短/变长（全→二分→四分→八分→十六分）                                                                                  |
+| `Backspace`                                    | 删除选区，否则删除光标前音符                                                                                                           |
+| `Delete`                                       | 删除选区，否则删除光标处音符                                                                                                           |
+| `T`                                            | 切换当前音符连音线                                                                                                                     |
+| `#`                                            | 切换当前音符的升号（♯ 变音记号）；音高升降一个半音，并在简谱数字前与五线谱上显示 `#`                                                   |
+| `G`                                            | 简谱输入法：使用所选倚音音级为当前音符添加/移除倚音（和弦音记号）；五线谱输入法下用 `Shift+G` 或工具栏（因为单独的 `G` 用于输入 G 音） |
+| `L`                                            | 聚焦歌词输入；`Enter` 提交并移至下一音符，`Escape` 返回谱面                                                                            |
+| `空格`                                         | 播放 / 暂停                                                                                                                            |
+| `Escape`                                       | 清除选区                                                                                                                               |
+| `Ctrl/Cmd+Z`、`Ctrl/Cmd+Shift+Z`、`Ctrl/Cmd+Y` | 撤销 / 重做                                                                                                                            |
+| `Ctrl/Cmd+C`、`Ctrl/Cmd+V`、`Ctrl/Cmd+A`       | 复制、粘贴、全选（开启循环）                                                                                                           |
 
 只读模式下禁用编辑快捷键；播放快捷键、点击跳转与拖选循环仍可用。
 
@@ -176,7 +182,7 @@ editor.scrollToNote(4, 'smooth'); // 手动滚动到指定音符
 - **复制 / 粘贴**：工具栏按钮或 `Ctrl/Cmd+C`、`Ctrl/Cmd+V` 复制选区或当前音符（含歌词、连音线与时值）并在光标处插入；`Delete`/`Backspace` 删除整个选区且可一步撤销；`getSelectedIndices()` 返回选中音符下标列表。
 - **双击音符**：选中所在整小节用于循环。
 - **点击谱面空白**：清除选区。
-- **工具栏**：第一行是**歌曲名称**与**作者**输入框，对应 `score.title` / `score.composer`，输入实时更新谱面标题与署名，连续输入合并为一步撤销，失焦时自动去首尾空格，只读模式下隐藏。下方依次为播放/暂停、停止、循环、速度（0.5×–2×）、调号（`1=C` 起）、拍号、速度 BPM、下一个音符时值、附点、休止、连音线、升号（♯）、倚音（和弦音记号）及音级下拉（`无` / `1`–`7`）、撤销/重做、复制/粘贴/删除、升降半音、歌词输入、导入（JSON/MusicXML/MIDI）、视图切换、主题切换（auto 时）、语言切换（auto 时）。**升号**按钮与 `#` 快捷键可为当前音符切换升号变音记号（例如 `4` → `#4`）；音符处于升号状态时按钮 `aria-pressed="true"`，休止符或没有有效音符时禁用。**倚音**按钮与 `G` 快捷键使用所选音级添加/移除当前音符的倚音；在音级下拉中选择 `2`、`3`、`4` 等可直接替换倚音音高，可撤销重做，并实时反映到简谱/五线谱与所有导出格式。`importEnabled: false` 隐藏导入按钮且 `importFile()` 返回 `false`；`exportEnabled: false` 隐藏导出菜单并禁用浏览器下载方法（原始序列化 API 仍可供宿主代码调用）；两者均可在运行时通过 `setImportEnabled()` / `setExportEnabled()` 切换。`themeEnabled: false` 时隐藏主题切换、忽略 `setTheme()` 并实时跟踪系统明暗模式；`languageEnabled: false` 时隐藏语言切换、忽略 `setLanguage()` 并实时跟踪浏览器/系统语言变化（`languagechange`）；重新开启后恢复配置/已存设置。
+- **工具栏**：第一行是**歌曲名称**与**作者**输入框，对应 `score.title` / `score.composer`，输入实时更新谱面标题与署名，连续输入合并为一步撤销，失焦时自动去首尾空格，只读模式下隐藏。下方依次为播放/暂停、停止、循环、速度（0.5×–2×）、调号（`1=C` 起）、拍号、速度 BPM、下一个音符时值、附点、休止、连音线、升号（♯）、倚音（和弦音记号）及音级下拉（`无` / `1`–`7`）、撤销/重做、复制/粘贴/删除、升降半音、歌词输入、导入（JSON/MusicXML/MIDI）、输入法下拉（`自动` / `简谱` / `五线谱`）、视图切换、主题切换（auto 时）、语言切换（auto 时）。底部操作提示会随输入法切换为 `1–7 音符 … G 倚音` 或 `C D E F G A B 音符 … Shift+G 倚音`。**升号**按钮与 `#` 快捷键可为当前音符切换升号变音记号（例如 `4` → `#4`）；音符处于升号状态时按钮 `aria-pressed="true"`，休止符或没有有效音符时禁用。**倚音**按钮与 `G` 快捷键使用所选音级添加/移除当前音符的倚音；在音级下拉中选择 `2`、`3`、`4` 等可直接替换倚音音高，可撤销重做，并实时反映到简谱/五线谱与所有导出格式。`importEnabled: false` 隐藏导入按钮且 `importFile()` 返回 `false`；`exportEnabled: false` 隐藏导出菜单并禁用浏览器下载方法（原始序列化 API 仍可供宿主代码调用）；两者均可在运行时通过 `setImportEnabled()` / `setExportEnabled()` 切换。`themeEnabled: false` 时隐藏主题切换、忽略 `setTheme()` 并实时跟踪系统明暗模式；`languageEnabled: false` 时隐藏语言切换、忽略 `setLanguage()` 并实时跟踪浏览器/系统语言变化（`languagechange`）；重新开启后恢复配置/已存设置。
 
 ### 歌词编辑
 

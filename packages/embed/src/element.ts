@@ -2,10 +2,14 @@ import type { LoopRange, Score, Selection, ViewMode } from '@duoscore/core';
 import type { ScorePlayer } from '@duoscore/player';
 import {
   DuoScoreEditor,
+  normalizeInputMethodSetting,
+  resolveInputMethod,
   resolveView,
   type EditorConfig,
   type ExternalPlayheadState,
   type ExternalSyncOptions,
+  type InputMethod,
+  type InputMethodSetting,
   type KnownLanguage,
   type LanguageSetting,
   type PDFExportOptions,
@@ -22,6 +26,7 @@ import {
 
 export type DuoScoreElementAttribute =
   | 'view'
+  | 'input-method'
   | 'lang'
   | 'theme'
   | 'readonly'
@@ -60,7 +65,7 @@ type ElementEvent = (typeof ELEMENT_EVENTS)[number];
 /**
  * <duoscore-editor> Web Component.
  *
- * Attributes: view, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled, import-enabled, export-enabled, theme-enabled, language-enabled.
+ * Attributes: view, input-method, lang, theme, readonly, src, rate, shadow, width, autofocus, watermark, watermark-enabled, import-enabled, export-enabled, theme-enabled, language-enabled.
  * Events (bubbling CustomEvent): change, selectionChange, play, pause, stop, end,
  * loop, playStateChange, loopChange, viewChange, themeChange, languageChange,
  * cursorChange, playhead, rateChange.
@@ -69,6 +74,7 @@ export class DuoScoreElement extends HTMLElement {
   static get observedAttributes(): DuoScoreElementAttribute[] {
     return [
       'view',
+      'input-method',
       'lang',
       'theme',
       'readonly',
@@ -114,6 +120,9 @@ export class DuoScoreElement extends HTMLElement {
     switch (name) {
       case 'view':
         this.editor.setViewSetting((newValue || 'auto') as ViewSetting);
+        break;
+      case 'input-method':
+        this.editor.setInputMethod((newValue || 'auto') as InputMethodSetting);
         break;
       case 'lang':
         this.editor.setLanguage((newValue || 'auto') as LanguageSetting);
@@ -342,6 +351,19 @@ export class DuoScoreElement extends HTMLElement {
     return this.editor?.getView() ?? resolveView(this.getAttribute('view') || 'auto');
   }
 
+  setInputMethod(setting: InputMethodSetting, options?: { persist?: boolean }): void {
+    this.editor?.setInputMethod(setting, options);
+  }
+
+  getInputMethodSetting(): InputMethodSetting {
+    return this.editor?.getInputMethodSetting() ?? normalizeInputMethodSetting(this.getAttribute('input-method'));
+  }
+
+  getInputMethod(): InputMethod {
+    if (this.editor) return this.editor.getInputMethod();
+    return resolveInputMethod(normalizeInputMethodSetting(this.getAttribute('input-method')), this.getView());
+  }
+
   setLang(lang: LanguageSetting): void {
     this.editor?.setLanguage(lang);
   }
@@ -426,6 +448,9 @@ export class DuoScoreElement extends HTMLElement {
       container: this,
       shadow: useShadow,
       view: (this.getAttribute('view') || 'auto') as ViewSetting,
+      inputMethod: this.hasAttribute('input-method')
+        ? (this.getAttribute('input-method') as InputMethodSetting)
+        : undefined,
       lang: (this.getAttribute('lang') || 'auto') as LanguageSetting,
       theme: (this.getAttribute('theme') || 'auto') as ThemeSetting,
       readonly: this.isReadonlyAttribute(),
@@ -528,5 +553,5 @@ export function defineDuoscoreElement(tagName = 'duoscore-editor'): void {
   customElements.define(tagName, DuoScoreElement);
 }
 
-export type { KnownLanguage, ResolvedTheme, ScoreExportFormat, ViewSetting };
+export type { InputMethod, InputMethodSetting, KnownLanguage, ResolvedTheme, ScoreExportFormat, ViewSetting };
 export type { EditorConfig };

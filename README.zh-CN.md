@@ -15,7 +15,7 @@
 - **单一数据模型**：简谱与五线谱是同一个 `Score` 的两种纯 SVG 视图，共用印刷谱头部、标题/作者、连续选区色带与视图偏好记忆；移调、光标同步与循环播放只实现一次。
 - **零漂移播放与外部同步**：音符按 `AudioContext.currentTime` 提前 200ms 调度，高亮光标读取同一时钟；可用 `attachAudioElement()` 绑定 `<audio>` / `<video>`，或用 `setExternalPlayhead()` 由任意外部乐器时钟驱动播放，并自动滚动跟随当前音符。
 - **框选循环练习**：在音符上拖动或双击小节即可循环一句难点，连音线整体纳入，支持非连续多选与 0.5×–2× 变速。
-- **键盘优先的简谱输入**：1–7 音级、0 休止、附点、连音线、八度、时值、带 1–7 音级下拉的倚音、`#` 升号（♯ 变音记号）、歌曲名称/作者行内编辑、逐音符歌词、Shift/Ctrl 多选复制粘贴与完整撤销/重做。
+- **简谱 / 五线谱双输入法**：**简谱输入法**按当前调号使用 1–7 音级；**五线谱输入法**使用音名 `C D E F G A B`（C4 = 60）。工具栏**输入法**下拉（或 `inputMethod` API）默认自动跟随当前视图，也可手动覆盖并记住选择。两者均支持休止、附点、连音线、八度、时值、带 1–7 音级下拉的倚音、`#` 升号（♯ 变音记号）、歌曲名称/作者行内编辑、逐音符歌词、Shift/Ctrl 多选复制粘贴与完整撤销/重做。
 - **六种格式导入导出**：工具栏或 `importFile()` 可导入 JSON、MusicXML、MIDI；编辑器、Web Component 与 React ref 可导出 JSON、MusicXML、MIDI、SVG、PNG、PDF（支持水印）。
 - **随处嵌入，API 可控**：复制 `dist` CDN 单文件接入 Shadow DOM 隔离的 `<duoscore-editor>`，或通过 npm 在 React / Vue / 原生 JS 中使用，亦提供 iframe `postMessage` 桥接。导入导出、明暗模式/语言、水印与只读模式均可通过属性或运行时 API 开关；关闭明暗或语言开关后自动跟随系统配色与浏览器语言。
 - **默认双语与明暗主题**：内置中英文案，自动检测浏览器语言并记忆；明暗主题由 CSS 变量驱动，可覆盖品牌色。
@@ -36,6 +36,7 @@ const editor = createEditor({
   container: document.querySelector('#score')!,
   score: createDemoScore(),
   view: 'auto', // 'staff' | 'jianpu' | 'auto'（记住上次选择）
+  inputMethod: 'auto', // 'auto' 跟随视图 | 'jianpu'（1–7）| 'staff'（C D E F G A B）
   lang: 'auto', // auto | en | zh
   theme: 'auto', // auto | light | dark
   importEnabled: true,
@@ -96,7 +97,7 @@ AI coding agent 可以无头使用 DuoScore，也可以驱动真实浏览器编�
 
 - **无头数据与 SVG**：使用 `@duoscore/core`（`createEmptyScore`、`createNote`、`validateScore`、`transposeScore`）、`@duoscore/render`（`render`）与 `@duoscore/io`（`exportJSON`、`exportMusicXML`、`exportMIDI`、`exportSVG`；PNG/PDF 需要浏览器 Canvas），数据、SVG、MusicXML 与 MIDI 均无需浏览器。
 - **交互式编辑器**：挂载 `createEditor` 或 `<duoscore-editor>`，通过 `loadScore` / `setTitle` / `importFile` / `setLoopRange` / `setView` 修改，通过 `getScore()` 或 `change` 事件读取状态。`Score` JSON 是唯一数据源——不要解析渲染后的 SVG 或手改 `.ds-*` DOM 来改音符。
-- **确定性自动化**：显式传入 `view` / `lang` / `theme`，等待 `.ds-root` 出现，使用稳定选择器 `.ds-toolbar`、`.ds-score`、`[data-action="..."]`、`[data-note-index]`；Playwright 的 CSS 选择器可穿透 open Shadow DOM。工具栏钩子包含 `sharp`、`grace`、`grace-degree`、`import`、`import-file`、`export`、`watermark` 等。
+- **确定性自动化**：显式传入 `view` / `inputMethod` / `lang` / `theme`，等待 `.ds-root` 出现，使用稳定选择器 `.ds-toolbar`、`.ds-score`、`[data-action="..."]`、`[data-note-index]`；Playwright 的 CSS 选择器可穿透 open Shadow DOM。工具栏钩子包含 `input-method`、`sharp`、`grace`、`grace-degree`、`import`、`import-file`、`export`、`watermark` 等。五线谱输入法（`inputMethod: 'staff'`）输入 `C D E F G A B`（单独 `G` 输入 G 音，`Shift+G` 切换倚音）；简谱输入法输入 `1`–`7`，`G` 切换倚音。
 - **数据单位与特性**：`pitch` 为 MIDI 音高（`60 = C4`，休止符 `-1`），`duration` 以四分音符为 `1`，`key` 为相对 C 的半音偏移（`0 = 1=C`）；小节线由时值推导。可选 `note.grace = { pitch }` 表示倚音；变音记号由音高与调号推导（`#4` 即音级 4 升高半音）。可通过 `setImportEnabled`、`setExportEnabled`、`setThemeEnabled`、`setLanguageEnabled`、`setReadonly`、`setWatermark` 与 `setFollowPlayback` 开关对应功能。
 
 可以把下面这段提示词直接交给 AI Agent：
@@ -167,7 +168,7 @@ pnpm deploy:npm    # 仅发布 npm 包（按依赖顺序）
 
 当前发布版本：**`0.2.1`**。
 
-- **已完成**：简谱/五线谱双视图共享一个 `Score`，带印刷谱头部、增时线与连续选区色带；core Command/历史栈、移调、选区与示例曲（欢乐颂 / 铃儿响叮当 / 小星星 / 弥渡山歌）；键盘优先编辑（歌曲名称/作者、歌词、高低八度按钮、多选复制粘贴、带 1–7 音级下拉的倚音、`#` 升号变音记号）；AudioContext 播放、循环、变速、帧同步光标，以及外部音频/乐器同步与自动滚动；只读模式；导入 JSON/MusicXML/MIDI；导出 JSON/MusicXML/MIDI/SVG/PNG/PDF；可选水印；导入导出、明暗/语言（关闭后跟随系统）、只读、水印与自动滚动 API 开关；中英 i18n 与明暗主题；落地页（本地持久化在线 Demo）与双语文档站；`@duoscore/embed` Web Component / IIFE 产物与 `@duoscore/react`。
+- **已完成**：简谱/五线谱双视图共享一个 `Score`，带印刷谱头部、增时线与连续选区色带；core Command/历史栈、移调、选区与示例曲（欢乐颂 / 铃儿响叮当 / 小星星 / 弥渡山歌）；键盘优先编辑（简谱 1–7 / 五线谱 C–B 双输入法与自动/简谱/五线谱切换、歌曲名称/作者、歌词、高低八度按钮、多选复制粘贴、带 1–7 音级下拉的倚音、`#` 升号变音记号）；AudioContext 播放、循环、变速、帧同步光标，以及外部音频/乐器同步与自动滚动；只读模式；导入 JSON/MusicXML/MIDI；导出 JSON/MusicXML/MIDI/SVG/PNG/PDF；可选水印；导入导出、明暗/语言（关闭后跟随系统）、只读、水印与自动滚动 API 开关；中英 i18n 与明暗主题；落地页（本地持久化在线 Demo）与双语文档站；`@duoscore/embed` Web Component / IIFE 产物与 `@duoscore/react`。
 - **暂未包含**：OMR 或图片/PDF 曲谱导入、MIDI 实时录制、六线谱、和弦堆叠、多声部精细排版、账号与云存储；SoundFont 完整采样接入仍在路线图中（当前可注入自定义 `InstrumentSource`）。
 
 ## 协议

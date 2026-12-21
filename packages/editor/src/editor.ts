@@ -67,6 +67,14 @@ import {
   type TranslationCatalog,
   type Translator,
 } from './i18n';
+import {
+  getStoredInputMethodSetting,
+  normalizeInputMethodSetting,
+  resolveInputMethod,
+  setStoredInputMethodSetting,
+  type InputMethod,
+  type InputMethodSetting,
+} from './input-method';
 import { EDITOR_CSS } from './styles';
 import {
   applyThemeToElement,
@@ -83,6 +91,17 @@ import { normalizeViewMode, normalizeViewSetting, resolveView, setStoredView, ty
 export type ScoreExportFormat = 'json' | 'musicxml' | 'midi' | 'svg' | 'png' | 'pdf';
 export type ScoreExportOptions = PDFExportOptions | SVGExportOptions | PNGExportOptions;
 
+/** Semitone offset from C for staff letter-name input (C4 = 60). */
+const STAFF_INPUT_SEMITONES: Record<string, number> = {
+  c: 0,
+  d: 2,
+  e: 4,
+  f: 5,
+  g: 7,
+  a: 9,
+  b: 11,
+};
+
 function exportFileBaseName(title: string | undefined): string {
   const clean = (title ?? '')
     .trim()
@@ -98,6 +117,8 @@ export interface EditorConfig {
   score?: Score | string | unknown;
   /** `'auto'` (default) uses the saved preference or staff notation; explicit values force a view. */
   view?: ViewSetting;
+  /** Input method: `'auto'` (default) follows the current view; `'jianpu'` uses 1–7, `'staff'` uses C D E F G A B. */
+  inputMethod?: InputMethodSetting;
   lang?: LanguageSetting;
   theme?: ThemeSetting;
   readonly?: boolean;
@@ -275,6 +296,7 @@ export class DuoScoreEditor {
   private score: Score;
   private view: ViewMode;
   private viewSetting: ViewSetting;
+  private inputMethodSetting: InputMethodSetting;
   private readonlyMode: boolean;
   private cursor = 0;
   private selection: Selection | null = null;
@@ -283,6 +305,7 @@ export class DuoScoreEditor {
   private inputDuration = 1;
   private inputDot = false;
   private inputOctave = 0;
+  private inputStaffOctave = 4;
   private clipboard: Note[] = [];
 
   private langSetting: LanguageSetting;
@@ -318,6 +341,8 @@ export class DuoScoreEditor {
     this.host = config.container;
     this.viewSetting = normalizeViewSetting(config.view);
     this.view = resolveView(this.viewSetting);
+    const configuredInput = normalizeInputMethodSetting(config.inputMethod);
+    this.inputMethodSetting = configuredInput === 'auto' ? (getStoredInputMethodSetting() ?? 'auto') : configuredInput;
     this.readonlyMode = !!config.readonly;
     this.langSetting = normalizeLangSetting(config.lang);
     this.themeSetting = normalizeThemeSetting(config.theme);
@@ -386,6 +411,7 @@ export class DuoScoreEditor {
     this.inputDuration = 1;
     this.inputDot = false;
     this.inputOctave = 0;
+    this.inputStaffOctave = 4;
     this.playingIndex = null;
     this.history.clear();
     this.player.setScore(this.score, 0);
@@ -413,6 +439,26 @@ export class DuoScoreEditor {
 
   getView(): ViewMode {
     return this.view;
+  }
+
+  /** Change input method (`'auto'` follows the active view; `'jianpu'` uses 1–7; `'staff'` uses C–B). */
+  setInputMethod(setting: InputMethodSetting, options: { persist?: boolean } = {}): void {
+    const next = normalizeInputMethodSetting(setting);
+    if (options.persist) setStoredInputMethodSetting(next);
+    if (next === this.inputMethodSetting) {
+      this.syncToolbar();
+      return;
+    }
+    this.inputMethodSetting = next;
+    this.syncToolbar();
+  }
+
+  getInputMethodSetting(): InputMethodSetting {
+    return this.inputMethodSetting;
+  }
+
+  getInputMethod(): InputMethod {
+    return resolveInputMethod(this.inputMethodSetting, this.view);
   }
 
   private applyView(next: ViewMode): void {
@@ -1345,6 +1391,18 @@ export class DuoScoreEditor {
       </select>`,
       );
     }
+    if (!readonly) {
+      const inputMethod = this.inputMethodSetting;
+      parts.push(
+        this.fieldSelect(
+          'input-method',
+          t('toolbar.inputMethod'),
+          `<option value="auto"${inputMethod === 'auto' ? ' selected' : ''}>${esc(t('toolbar.inputAuto'))}</option>
+           <option value="jianpu"${inputMethod === 'jianpu' ? ' selected' : ''}>${esc(t('toolbar.inputJianpu'))}</option>
+           <option value="staff"${inputMethod === 'staff' ? ' selected' : ''}>${esc(t('toolbar.inputStaff'))}</option>`,
+        ),
+      );
+    }
     parts.push(
       `<div class="ds-segmented" role="group" aria-label="${esc(t('toolbar.view'))}">
         <button type="button" class="ds-seg-btn" data-action="view-staff" aria-pressed="${this.view === 'staff'}">${esc(
@@ -1457,6 +1515,9 @@ export class DuoScoreEditor {
       const durationSelect = q<HTMLSelectElement>('[data-action="duration"]');
       if (durationSelect) durationSelect.value = String(this.inputDuration);
 
+      const inputMethodSelect = q<HTMLSelectElement>('[data-action="input-method"]');
+      if (inputMethodSelect) inputMethodSelect.value = this.inputMethodSetting;
+
       const dotBtn = q<HTMLButtonElement>('[data-action="dot"]');
       if (dotBtn) {
         const pressed = activeNote ? isDottedDuration(activeNote.duration) : this.inputDot;
@@ -1521,6 +1582,8 @@ export class DuoScoreEditor {
       }
     }
 
+    const inputMethod = this.getInputMethod();
+    this.root.setAttribute('data-input-method', inputMethod);
     const jianpuBtn = q<HTMLButtonElement>('[data-action="view-jianpu"]');
     if (jianpuBtn) jianpuBtn.setAttribute('aria-pressed', String(this.view === 'jianpu'));
     const staffBtn = q<HTMLButtonElement>('[data-action="view-staff"]');
@@ -1542,7 +1605,9 @@ export class DuoScoreEditor {
       langBtn.setAttribute('aria-label', t('switch.language'));
     }
 
-    this.hintsMainEl.textContent = this.readonlyMode ? t('hints.readonly') : t('hints.edit');
+    this.hintsMainEl.textContent = this.readonlyMode
+      ? t('hints.readonly')
+      : t(inputMethod === 'staff' ? 'hints.editStaff' : 'hints.edit');
     if (this.selection && !this.selection.indices && this.loopEnabled) {
       this.hintsMetaEl.textContent = t('status.loop', {
         start: this.selection.start + 1,
@@ -1686,6 +1751,7 @@ export class DuoScoreEditor {
     if (!note || note.pitch === REST) return;
     const info = degreeFromPitch(note.pitch, this.score.key);
     if (info) this.inputOctave = info.octave;
+    this.inputStaffOctave = clamp(Math.floor(note.pitch / 12) - 1, -1, 9);
   }
 
   private resetSelection(emit = true): void {
@@ -1755,6 +1821,16 @@ export class DuoScoreEditor {
     this.insertNoteAtCursor(note, 'Insert note');
   }
 
+  private insertStaffNote(letter: string): void {
+    if (this.readonlyMode) return;
+    const semitone = STAFF_INPUT_SEMITONES[letter];
+    if (semitone === undefined) return;
+    const duration = normalizeDuration(this.inputDuration * (this.inputDot ? 1.5 : 1));
+    const pitch = normalizePitch(12 * (this.inputStaffOctave + 1) + semitone);
+    const note = createNote(pitch, duration);
+    this.insertNoteAtCursor(note, 'Insert note');
+  }
+
   private insertRest(): void {
     if (this.readonlyMode) return;
     const duration = normalizeDuration(this.inputDuration * (this.inputDot ? 1.5 : 1));
@@ -1783,7 +1859,11 @@ export class DuoScoreEditor {
   private changeOctave(delta: number): void {
     if (this.readonlyMode) return;
     if (this.cursor <= 0) {
-      this.inputOctave = clamp(this.inputOctave + delta, -3, 3);
+      if (this.getInputMethod() === 'staff') {
+        this.inputStaffOctave = clamp(this.inputStaffOctave + delta, -1, 9);
+      } else {
+        this.inputOctave = clamp(this.inputOctave + delta, -3, 3);
+      }
       this.syncToolbar();
       return;
     }
@@ -2247,6 +2327,10 @@ export class DuoScoreEditor {
         this.setGraceDegree(Number((el as HTMLSelectElement).value));
         this.focusScore();
         break;
+      case 'input-method':
+        this.setInputMethod((el as HTMLSelectElement).value as InputMethodSetting, { persist: true });
+        this.focusScore();
+        break;
       case 'import-file': {
         const input = el as HTMLInputElement;
         const file = input.files?.[0];
@@ -2384,7 +2468,17 @@ export class DuoScoreEditor {
       this.toggleSharp();
       return;
     }
-    if (event.key >= '1' && event.key <= '7') {
+    const inputMethod = this.getInputMethod();
+    if (inputMethod === 'staff') {
+      if (!event.shiftKey && event.key.length === 1) {
+        const letter = event.key.toLowerCase();
+        if (letter in STAFF_INPUT_SEMITONES) {
+          event.preventDefault();
+          this.insertStaffNote(letter);
+          return;
+        }
+      }
+    } else if (event.key >= '1' && event.key <= '7') {
       event.preventDefault();
       this.insertDegree(Number(event.key));
       return;

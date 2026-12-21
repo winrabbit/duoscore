@@ -212,3 +212,10 @@ editor.downloadPDF();
 
 - **编辑器截图**：`docs/assets/editor-demo.png` 更新为当前版本编辑器实拍：《弥渡山歌》简谱视图，展示新工具栏（升号、倚音音级下拉、导入/导出）、倚音、选中音符与歌词输入。
 - **README 同步**：中英文 README 补充当前 `0.2.1` 全部能力（倚音与升号、六种格式导入导出、水印、外部音频同步、只读模式、API 开关、Web Component/React 属性与方法、示例曲目），更新快速开始示例、包职责、AI Agent 指引与当前进度说明，并加入 npm 版本徽章。
+
+## 21. 五线谱输入法兼容
+
+- **双输入法**：新增 `inputMethod: 'auto' | 'jianpu' | 'staff'`（默认 `auto` 跟随当前视图）。简谱输入法使用 `1`–`7` 音级；五线谱输入法使用 `C D E F G A B` 自然音名，按科学音高绝对映射（C4 = 60、D4 = 62 … B4 = 71），与 `1=X` 调号无关；`↑/↓` 调整八度，停止输入时自动采用当前音符八度。
+- **快捷键冲突处理**：五线谱输入法下单独的 `G` 输入 G 音，`Shift+G` 或工具栏按钮切换倚音；简谱输入法保持 `G` 切换倚音。`0` 休止、`.` 附点、`#` 升号、`T` 连音、`L` 歌词、方向键、撤销重做、复制粘贴与循环等两者共用。
+- **工具栏与 API**：工具栏新增**输入法**下拉（`data-action="input-method"`，选项 `自动 / 简谱 / 五线谱`），手动选择写入 `localStorage` 键 `duoscore.inputMethod`；编辑器新增 `setInputMethod(setting, { persist? })`、`getInputMethod()`、`getInputMethodSetting()`，并导出 `INPUT_METHOD_STORAGE_KEY`、`resolveInputMethod()` 等工具；`<duoscore-editor>` 新增 `input-method` 属性及同名方法，`@duoscore/react` 新增 `inputMethod` prop 与 ref 方法。
+- **提示与文档**：底部操作提示随输入法切换为 `1–7 音符 … G 倚音` 或 `C D E F G A B 音符 … Shift+G 倚音`；落地页 Demo 说明与提示、中英文 API / 入门 / AI Agent / Web Component / React 文档、`AGENTS.md` 与 README 同步更新。
