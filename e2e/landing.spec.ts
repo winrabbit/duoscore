@@ -14,7 +14,8 @@ test.describe('landing page', () => {
       await readFile(new URL('../packages/editor/package.json', import.meta.url), 'utf8'),
     ) as { version: string };
     await expect(page.locator('.brand-version')).toHaveText(`v${editorPackage.version}`);
-    await expect(page.locator('.feature-card')).toHaveCount(12);
+    await expect(page.locator('.feature-card')).toHaveCount(13);
+    await expect(page.locator('.feature-link')).toHaveAttribute('href', /\/marketplace\/?$/);
     await expect(page.locator('.demo-editor .ds-root')).toBeVisible();
     await expect(page.locator('.demo-editor [data-note-index]')).toHaveCount(30);
     // The score title sits clearly below the editor toolbar with generous top whitespace

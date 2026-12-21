@@ -994,6 +994,10 @@ svg {
   grid-column: span 4;
 }
 
+.span-12 {
+  grid-column: span 12;
+}
+
 .feature-card {
   position: relative;
   display: flex;
@@ -1040,6 +1044,26 @@ svg {
   transition:
     transform 300ms ease,
     border-color 300ms ease;
+}
+
+.feature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  margin-top: 18px;
+  color: var(--duoscore-accent, #c2410c);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    gap 180ms ease,
+    color 180ms ease;
+}
+
+.feature-link:hover {
+  gap: 11px;
+  color: var(--duoscore-accent-hover, #9a3412);
 }
 
 .feature-card:hover {

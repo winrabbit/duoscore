@@ -89,6 +89,7 @@ const FEATURE_CARDS: Array<{ id: string; span: string }> = [
   { id: 'embed', span: 'span-4' },
   { id: 'i18n', span: 'span-4' },
   { id: 'mit', span: 'span-4' },
+  { id: 'plugins', span: 'span-12' },
 ];
 
 function ArrowIcon() {
@@ -249,6 +250,12 @@ function FeatureIcon({ id }: { id: string }) {
         <svg {...common}>
           <rect x="4" y="10" width="16" height="10" rx="2" />
           <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2" />
+        </svg>
+      );
+    case 'plugins':
+      return (
+        <svg {...common}>
+          <path d="M9 3h6v3a2 2 0 1 0 0 4v3h3a2 2 0 1 1 0 4h-3v4H9v-3a2 2 0 1 1 0-4V7h3V6a2 2 0 1 1-4 0V3Z" />
         </svg>
       );
     default:
@@ -638,6 +645,12 @@ export function App() {
                   </div>
                   <h3 className="feature-title">{t(`site.feature.${card.id}.title`)}</h3>
                   <p className="feature-body">{t(`site.feature.${card.id}.body`)}</p>
+                  {card.id === 'plugins' && (
+                    <a className="feature-link" href={MARKETPLACE_URL}>
+                      {t('site.feature.plugins.cta')}
+                      <ArrowIcon />
+                    </a>
+                  )}
                 </article>
               ))}
             </div>

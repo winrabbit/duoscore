@@ -250,3 +250,8 @@ editor.downloadPDF();
 - 使用新的「五线谱 + 1 2 3 连音符」橙色圆角图标替换旧的高音谱号 `𝄞` 品牌标识。
 - 落地页、文档站与插件市场统一部署 `favicon.ico`、`favicon-16/32/48/192/512.png`、`apple-touch-icon.png` 与 `site.webmanifest`，并更新各站 `<link rel="icon">` / `apple-touch-icon` / manifest 声明。
 - 落地页头部与页脚、插件市场头部品牌图标改为新 logo 图片；文档站 VitePress logo 与 favicon 同步替换。
+
+## 26. 落地页特性与 Demo 标题更新
+
+- Demo 标题改为「写五线谱或简谱，框选一句，循环跟练。」/ “Write staff or jianpu. Drag a phrase. Loop it.”，说明文案补充五线谱输入法、输入音效与双输入法切换。
+- 特性卡片新增「插件市场与 Open-core 扩展」（含跳转插件市场 CTA），并更新首屏介绍、双语/主题全站同步说明与相关特性文案。
