@@ -231,6 +231,20 @@ describe('staff rendering', () => {
     }
   });
 
+  it('reserves extra vertical row space when extension overlays are present', () => {
+    const score = createEmptyScore({
+      tracks: [{ name: 'M', notes: [createNote(60, 1, { lyric: 'la' }), createNote(62, 1)] }],
+    });
+    const layer = { id: 'test.overlay', render: () => '<text class="test-overlay">x</text>' };
+    const jianpuBase = layoutJianpu(score);
+    const jianpuExt = layoutJianpu(score, { extensions: [layer] });
+    expect(jianpuExt.measures[0].height).toBeGreaterThan(jianpuBase.measures[0].height);
+    const staffBase = renderWithLayout(score, { view: 'staff' });
+    const staffExt = renderWithLayout(score, { view: 'staff', extensions: [layer] });
+    expect(staffExt.measures[0].height).toBeGreaterThan(staffBase.measures[0].height);
+    expect(staffExt.result.svg).toContain('test-overlay');
+  });
+
   it('renders explicit note spelling in jianpu and staff views', () => {
     const score = createEmptyScore({
       key: 0,

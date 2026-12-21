@@ -23,7 +23,12 @@ describe('pitch marks plugin', () => {
         tracks: [
           {
             name: 'M',
-            notes: [createNote(64, 1), createNote(65, 1), createNote(67, 1), createNote(60, 1)],
+            notes: [
+              createNote(64, 1, { lyric: 'la' }),
+              createNote(65, 1, { lyric: 'la' }),
+              createNote(67, 1, { lyric: 'la' }),
+              createNote(60, 1, { lyric: 'la' }),
+            ],
           },
         ],
       }),
@@ -115,6 +120,15 @@ describe('pitch marks plugin', () => {
     expect(scoreEl.querySelector('.ds-view-jianpu')).toBeTruthy();
     expect(scoreEl.querySelector('.ds-pitch-ottava[data-ottava="8va"]')).toBeTruthy();
     expect(scoreEl.innerHTML).not.toContain('NaN');
+
+    // Below-note octave marks are placed below lyrics instead of overlapping them.
+    const lowOttava = root.querySelector('[data-pitch-button="ottava:15mb"]') as HTMLButtonElement;
+    lowOttava.click();
+    const lowMark = scoreEl.querySelector('.ds-pitch-ottava[data-ottava="15mb"]');
+    expect(lowMark).toBeTruthy();
+    const labelY = Number(lowMark?.querySelector('text')?.getAttribute('y'));
+    const lyricY = Number(scoreEl.querySelector('[data-note-index="0"] .ds-lyric')?.getAttribute('y'));
+    expect(labelY).toBeGreaterThan(lyricY + 8);
 
     // Clear removes marks.
     flat.click();

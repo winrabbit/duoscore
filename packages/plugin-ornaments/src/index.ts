@@ -342,12 +342,19 @@ function renderOverlay(context: RenderExtensionContext): string {
         parts.push(ornamentMarkup(data.ornament, box.x, baseY - (data.articulations?.length ?? 0) * 8 - 9));
       }
     } else {
-      const baseY = box.y + 30;
+      const rowTop = measure?.y ?? 0;
+      const baseY = Math.max(rowTop + 14, box.y - 48);
       data.articulations?.forEach((kind, index) => {
-        parts.push(articulationMarkup(kind, box.x, baseY + index * 8));
+        parts.push(articulationMarkup(kind, box.x, Math.max(rowTop + 12, baseY - index * 7)));
       });
       if (data.ornament) {
-        parts.push(ornamentMarkup(data.ornament, box.x, box.y - 34));
+        parts.push(
+          ornamentMarkup(
+            data.ornament,
+            box.x,
+            Math.max(rowTop + 12, baseY - (data.articulations?.length ?? 0) * 7 - 6),
+          ),
+        );
       }
     }
   }
@@ -360,12 +367,14 @@ function renderOverlay(context: RenderExtensionContext): string {
     if (data.slurEnd && openSlur && openSlur.index !== box.index) {
       const start = openSlur;
       const end = box;
-      const startOffset = view === 'staff' ? 25 : 30;
-      const endOffset = view === 'staff' ? 25 : 30;
-      const yStart = (view === 'staff' ? start.y : start.y) - startOffset;
-      const yEnd = (view === 'staff' ? end.y : end.y) - endOffset;
+      const startOffset = view === 'staff' ? 25 : 54;
+      const endOffset = view === 'staff' ? 25 : 54;
+      const yStart = start.y - startOffset;
+      const yEnd = end.y - endOffset;
       if (start.systemIndex === end.systemIndex) {
-        const y = Math.min(yStart, yEnd);
+        const startMeasure = measureOf(start);
+        const minY = view === 'jianpu' ? (startMeasure?.y ?? 0) + 14 : -Infinity;
+        const y = Math.max(Math.min(yStart, yEnd), minY);
         const mid = (start.x + end.x) / 2;
         const lift = view === 'staff' ? 10 : 8;
         parts.push(

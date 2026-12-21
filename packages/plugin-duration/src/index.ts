@@ -299,9 +299,9 @@ function renderOverlay(context: RenderExtensionContext): string {
     if (data.fermata) {
       let arcY: number;
       if (staffView) {
-        arcY = Math.max(measure ? measure.y + 8 : 0, box.y - 32);
+        arcY = Math.max(measure ? measure.y + 12 : 0, box.y - 32);
       } else {
-        arcY = Math.max(measure ? measure.y + 10 : 0, box.y - 42);
+        arcY = Math.max(measure ? measure.y + 16 : 0, box.y - 58);
       }
       parts.push(
         `<g class="ds-dur-fermata"><path d="M ${(box.x - 7).toFixed(1)} ${arcY.toFixed(

@@ -197,6 +197,9 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
   const header = renderHeader(score, width, padding, options, 'jianpu');
 
   const rows: JianpuRow[] = [];
+  const hasExtensions = (options.extensions?.length ?? 0) > 0;
+  const extensionTop = hasExtensions ? 26 : 0;
+  const extensionBottom = hasExtensions ? 26 : 0;
   let cursorTop = header.height + 2;
   const totalRows = rawRows.length;
 
@@ -217,13 +220,13 @@ export function layoutJianpu(score: Score, options: RenderOptions = {}): RenderL
       x += measureLayout.width;
     }
     const hasLyrics = showLyrics && rowMeasures.some((m) => m.measure.notes.some((n) => !!n.note.lyric));
-    const height = hasLyrics ? ROW_HEIGHT_LYRICS : ROW_HEIGHT_NO_LYRICS;
+    const height = (hasLyrics ? ROW_HEIGHT_LYRICS : ROW_HEIGHT_NO_LYRICS) + extensionTop + extensionBottom;
     rows.push({
       measures: rowMeasures,
       hasLyrics,
       top: cursorTop,
       height,
-      baseline: cursorTop + BASELINE_OFFSET,
+      baseline: cursorTop + extensionTop + BASELINE_OFFSET,
     });
     cursorTop += height;
   });

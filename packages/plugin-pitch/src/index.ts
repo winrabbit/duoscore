@@ -277,6 +277,7 @@ function renderOttava(context: RenderExtensionContext): string {
   const measureByKey = new Map<string, MeasureBox>();
   for (const measure of context.measures) measureByKey.set(`${measure.systemIndex}:${measure.index}`, measure);
   const parts: string[] = [];
+  const hasLyrics = notes.some((note) => !!note.lyric);
   let run: { kind: OttavaKind; boxes: NoteBox[] } | null = null;
 
   const flush = (): void => {
@@ -288,17 +289,19 @@ function renderOttava(context: RenderExtensionContext): string {
     const first = runBoxes[0];
     const last = runBoxes[runBoxes.length - 1];
     const measure = measureByKey.get(`${first.systemIndex}:${first.measureIndex}`);
+    const rowTop = measure?.y ?? 0;
+    const rowBottom = measure ? measure.y + measure.height : context.height;
     const staffView = context.view === 'staff';
     const above = kind === '8va' || kind === '15ma';
     let lineY: number;
     if (staffView) {
       lineY = above
-        ? Math.max(measure ? measure.y + 6 : 0, Math.min(...runBoxes.map((box) => box.y)) - 28)
-        : Math.max(...runBoxes.map((box) => box.y)) + 26;
+        ? Math.max(rowTop + 18, Math.min(...runBoxes.map((box) => box.y)) - 28)
+        : Math.min(Math.max(...runBoxes.map((box) => box.y)) + 26, rowBottom - 15);
     } else {
       lineY = above
-        ? Math.max(measure ? measure.y + 6 : 0, Math.min(...runBoxes.map((box) => box.y)) - 44)
-        : Math.max(...runBoxes.map((box) => box.y)) + 36;
+        ? Math.max(rowTop + 18, Math.min(...runBoxes.map((box) => box.y)) - 44)
+        : Math.min(Math.max(...runBoxes.map((box) => box.y)) + (hasLyrics ? 58 : 46), rowBottom - 14);
     }
     const x1 = first.x - 8;
     const x2 = last.x + 8;

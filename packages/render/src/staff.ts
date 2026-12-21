@@ -215,6 +215,9 @@ export function layoutStaff(score: Score, options: RenderOptions = {}): RenderLa
   const rawRows = packRows(measures, score, contentWidth, showLyrics);
 
   const rows: StaffRow[] = [];
+  const hasExtensions = (options.extensions?.length ?? 0) > 0;
+  const extensionTop = hasExtensions ? 16 : 0;
+  const extensionBottom = hasExtensions ? 14 : 0;
   let cursorTop = header.height + 4;
   const totalRows = rawRows.length;
 
@@ -234,9 +237,9 @@ export function layoutStaff(score: Score, options: RenderOptions = {}): RenderLa
     }
     const rightX = x;
     const hasLyrics = showLyrics && rowMeasures.some((m) => m.measure.notes.some((n) => !!n.note.lyric));
-    const staffTop = cursorTop + STAFF_TOP_OFFSET;
+    const staffTop = cursorTop + extensionTop + STAFF_TOP_OFFSET;
     const staffBottom = staffTop + STAFF_HEIGHT;
-    const height = hasLyrics ? 104 : 78;
+    const height = (hasLyrics ? 104 : 78) + extensionTop + extensionBottom;
     rows.push({
       measures: rowMeasures,
       hasLyrics,
